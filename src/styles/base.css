@@ -1,0 +1,309 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--ink);
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--f-hand);
+  font-size: var(--t-hint);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+h1, h2, p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a {
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Focus: always visible for keyboard, never for mouse. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---------------- chapter shell ---------------- */
+.chapter {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y;
+  display: grid;
+  align-content: center;
+  padding: var(--safe-top) var(--s-4) var(--safe-bottom);
+}
+
+/* colour wipe (23): starts as the previous chapter's colour,
+   collapses away when the chapter first arrives */
+.wipe {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fg);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.chapter.is-wiped .wipe,
+.chapter[data-chapter="arrival"] .wipe {
+  transform: scaleY(0);
+}
+
+/* ---------------- headline letters ---------------- */
+.headline {
+  position: relative;
+  z-index: var(--z-stage);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.headline .word {
+  display: block;
+}
+
+.ltr {
+  display: inline-block;
+  position: relative;
+  text-align: center;
+  will-change: transform;
+  transform-origin: 50% 50%;
+  touch-action: none;
+}
+.ltr.is-hot {
+  color: var(--accent);
+}
+.ltr.is-gone {
+  opacity: 0;
+}
+
+/* ---------------- hints ---------------- */
+.hint {
+  font-family: var(--f-hand);
+  font-size: var(--t-hint);
+  color: var(--hint);
+  max-width: 60ch;
+  position: relative;
+  z-index: var(--z-stage);
+}
+.hint-main {
+  font-size: calc(var(--t-hint) * 1.25);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  text-decoration-skip-ink: none;
+}
+.howto {
+  opacity: 0.78;
+  margin-top: var(--s-2);
+}
+html.is-touch .howto [data-mouse],
+html:not(.is-touch) .howto [data-touch] {
+  display: none;
+}
+
+/* ---------------- fixed UI ---------------- */
+.ui {
+  position: fixed;
+  z-index: var(--z-ui);
+  color: var(--fg);
+  font-family: var(--f-hand);
+  font-size: var(--t-small);
+  transition: color 260ms var(--ease-out);
+}
+.ui-counter {
+  top: max(var(--s-3), env(safe-area-inset-top));
+  left: var(--s-4);
+  line-height: 48px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.ui-counter b {
+  font-weight: 700;
+  color: var(--accent);
+  display: inline-block;
+}
+.ui-mute {
+  top: max(var(--s-2), env(safe-area-inset-top));
+  right: var(--s-2);
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+.ui-mute svg {
+  width: 24px;
+  height: 24px;
+}
+.ui-mute .wave {
+  transition: opacity 200ms var(--ease-out);
+}
+.ui-mute[aria-pressed="false"] .wave {
+  opacity: 0;
+}
+.ui-mute[aria-pressed="true"] .cross {
+  opacity: 0;
+}
+.ui-chapter {
+  left: var(--s-4);
+  bottom: max(var(--s-3), env(safe-area-inset-bottom));
+  line-height: 48px;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.ui-skip {
+  right: var(--s-4);
+  bottom: max(var(--s-3), env(safe-area-inset-bottom));
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--accent);
+}
+.ui-toast {
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + var(--s-2));
+  transform: translate(-50%, 12px);
+  opacity: 0;
+  font-size: var(--t-hint);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+}
+.ui-toast.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+html.is-reel .ui-counter,
+html.is-reel .ui-chapter,
+html.is-reel .ui-skip {
+  display: none;
+}
+
+/* ---------------- custom cursor (fine pointers only) ---------------- */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor:not(.is-touch),
+  html.has-cursor:not(.is-touch) * {
+    cursor: none !important;
+  }
+  html.has-cursor:not(.is-touch) .cursor {
+    display: block;
+  }
+}
+.cursor-dot,
+.cursor-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+}
+.cursor-dot {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--accent);
+}
+.cursor-ring {
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border: 2px solid var(--accent);
+  transform: scale(0.2);
+  opacity: 0;
+}
+.cursor.is-play .cursor-ring {
+  transform: scale(1);
+  opacity: 1;
+}
+.cursor.is-play .cursor-dot {
+  transform: scale(0.6);
+}
+.cursor.is-down .cursor-ring {
+  transform: scale(0.8);
+}
+.cursor.is-hidden {
+  opacity: 0;
+}
+
+/* ---------------- fx canvas ---------------- */
+.fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-fx);
+  pointer-events: none;
+}
+
+/* ---------------- reduced motion ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .wipe {
+    display: none;
+  }
+}

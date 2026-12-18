@@ -1,0 +1,36 @@
+// One requestAnimationFrame for the whole site. Subscribers get (dt seconds, now ms).
+// The loop sleeps when nothing is subscribed and asks to keep running.
+
+const subs = new Set();
+let raf = 0;
+let last = 0;
+
+function frame(now) {
+  raf = 0;
+  const dt = Math.min((now - (last || now)) / 1000, 1 / 20);
+  last = now;
+  let busy = false;
+  for (const fn of subs) {
+    if (fn(dt, now) !== false) busy = true;
+  }
+  if (busy) raf = requestAnimationFrame(frame);
+  else last = 0;
+}
+
+export function wake() {
+  if (!raf) raf = requestAnimationFrame(frame);
+}
+
+// fn returns false when it has nothing left to animate this frame.
+export function addTick(fn) {
+  subs.add(fn);
+  wake();
+  return () => subs.delete(fn);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    last = 0;
+    wake();
+  }
+});

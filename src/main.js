@@ -1,0 +1,43 @@
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/chapters.css';
+
+import './core/env.js';
+import { loadFont } from './core/fonts.js';
+import { initUI } from './core/ui.js';
+import { initCursor } from './core/cursor.js';
+import { initReel } from './core/reel.js';
+import { on } from './core/input.js';
+import { sound } from './core/sound.js';
+import { initChapters, manager } from './core/chapters.js';
+import { initFx } from './fx/canvas.js';
+import { initScramble } from './fx/scramble.js';
+import { inkDrop } from './fx/ink.js';
+import './fx/trail.js';
+
+// hints and counter use Shantell Sans; fetch it right after the arrival font
+loadFont('hand');
+
+initFx();
+initUI();
+initCursor();
+initReel();
+initScramble();
+initChapters();
+
+// Ink drop (24): a tap on empty space inside a chapter. Chapters that used the
+// tap for something else mark the event with playClaimed.
+const NOT_EMPTY = '.ltr, button, a, input, label, .pluck, .big-red, [data-noink]';
+on('down', (e) => {
+  if (e.playClaimed || e.button > 0) return;
+  const t = e.target;
+  if (!(t instanceof Element) || t.closest(NOT_EMPTY) || !t.closest('.chapter')) return;
+  if (t.closest('#press')) return; // the glass page stays clean
+  inkDrop(e.clientX, e.clientY);
+  sound.tick(18);
+});
+
+document.querySelector('.ui-skip').addEventListener('click', (e) => {
+  e.preventDefault();
+  manager.goTo('press');
+});

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-active="arrival">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Don't touch anything | IONROOK</title>
+    <meta name="description" content="A page made of letters you can break. They fix themselves. Built by IONROOK, a studio that builds systems that sell." />
+    <meta name="theme-color" content="#16130f" />
+    <link rel="canonical" href="https://play.ionrook.com/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://play.ionrook.com/" />
+    <meta property="og:title" content="Don't touch anything | IONROOK" />
+    <meta property="og:description" content="A page made of letters you can break. They fix themselves." />
+    <!-- PLACEHOLDER: replace /og.png with a real 1200x630 image -->
+    <meta property="og:image" content="https://play.ionrook.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Don't touch anything | IONROOK" />
+    <meta name="twitter:description" content="A page made of letters you can break. They fix themselves." />
+    <meta name="twitter:image" content="https://play.ionrook.com/og.png" />
+
+    <!-- PLACEHOLDER favicon: replace with the IONROOK mark -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a class="ui ui-skip" href="#press" data-scramble><span class="scr">skip to the button</span></a>
+    <p class="ui ui-counter" aria-live="polite">things you broke: <b>0</b></p>
+    <button class="ui ui-mute" type="button" aria-pressed="true" aria-label="Sound is on. Mute">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
+        <path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+        <path class="cross" d="M16 9.5l5 5M21 9.5l-5 5" />
+      </svg>
+    </button>
+    <p class="ui ui-chapter" aria-hidden="true">arrival, 1 of 8</p>
+    <p class="ui ui-toast" role="status" aria-live="polite"></p>
+
+    <main>
+      <section class="chapter is-active" id="arrival" data-chapter="arrival" aria-labelledby="h-arrival">
+        <div class="wipe" aria-hidden="true"></div>
+        <p class="arrival-count" aria-hidden="true"><span>000</span></p>
+        <h1 class="headline" id="h-arrival" aria-label="Don’t touch anything">
+          <span class="word">DON’T</span><span class="word">TOUCH</span><span class="word">ANYTHING</span>
+        </h1>
+        <div class="arrival-foot">
+          <p class="hint hint-main">you’re going to touch it, aren’t you.</p>
+          <button class="enter" type="button" data-scramble><span class="scr">tap to enter</span></button>
+        </div>
+      </section>
+
+      <section class="chapter" id="gravity" data-chapter="gravity" aria-labelledby="h-gravity" data-word="gravity">
+        <div class="wipe" aria-hidden="true"></div>
+        <h2 class="headline" id="h-gravity" aria-label="Gravity"><span class="word">GRAVITY</span></h2>
+        <div class="chapter-copy">
+          <p class="hint hint-main">it was fine until you showed up.</p>
+          <p class="hint howto"><span data-mouse>get close. grab one. throw it.</span><span data-touch>touch it. grab one. throw it.</span></p>
+        </div>
+        <div class="dominoes" aria-hidden="true"><span class="word">IIIIIIIIIIII</span></div>
+      </section>
+
+      <section class="chapter" id="rubber" data-chapter="rubber" aria-labelledby="h-rubber">
+        <div class="wipe" aria-hidden="true"></div>
+        <h2 class="headline" id="h-rubber" aria-label="Rubber"><span class="word">RUBBER</span></h2>
+        <div class="pluck" data-playable aria-hidden="true">
+          <svg preserveAspectRatio="none"><path /></svg>
+        </div>
+        <div class="chapter-copy">
+          <p class="hint hint-main">pull. harder.</p>
+          <p class="hint howto"><span data-mouse>drag a letter. click one a lot. pluck the line.</span><span data-touch>drag a letter. tap one a lot. pluck the line.</span></p>
+        </div>
+      </section>
+
+      <section class="chapter" id="magnet" data-chapter="magnet" aria-labelledby="h-magnet" data-play-right>
+        <div class="wipe" aria-hidden="true"></div>
+        <h2 class="headline" id="h-magnet" aria-label="Magnet"><span class="word">MAGNET</span></h2>
+        <div class="chapter-copy">
+          <p class="hint hint-main">it likes you.</p>
+          <p class="hint howto"><span data-mouse>hold shift to push it away. hold the mouse down for a black hole.</span><span data-touch>hold still for a black hole. two fingers to push it away.</span></p>
+        </div>
+      </section>
+
+      <section class="chapter" id="chaos" data-chapter="chaos" aria-labelledby="h-chaos">
+        <div class="wipe" aria-hidden="true"></div>
+        <h2 class="headline" id="h-chaos" aria-label="Chaos"><span class="word">CHAOS</span></h2>
+        <div class="chapter-copy">
+          <p class="hint hint-main">go on. make a mess.</p>
+          <p class="hint howto"><span data-mouse>double click. hold. shake the mouse. type.</span><span data-touch>double tap. hold. shake your phone. type.</span></p>
+          <div class="chapter-tools">
+            <button class="tool type-btn" type="button" data-scramble><span class="scr">type</span></button>
+            <button class="tool tilt-btn" type="button" hidden data-scramble><span class="scr">enable shake</span></button>
+          </div>
+          <label class="sr-only" for="chaos-input">Type letters to drop them into the pile</label>
+          <input class="type-input" id="chaos-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" />
+        </div>
+      </section>
+
+      <section class="chapter" id="world" data-chapter="world" aria-labelledby="h-world">
+        <div class="wipe" aria-hidden="true"></div>
+        <div class="world-stage">
+          <svg class="strings" aria-hidden="true"></svg>
+          <h2 class="headline" id="h-world" aria-label="World"><span class="word">WORLD</span></h2>
+        </div>
+        <div class="chapter-copy">
+          <p class="hint hint-main">tilt your phone. we dare you.</p>
+          <p class="hint howto"><span data-mouse>move the mouse. drag the empty bits. press the moon.</span><span data-touch>tilt it. drag the empty bits. press the moon.</span></p>
+          <div class="chapter-tools">
+            <button class="tool moon" type="button" aria-pressed="false" aria-label="Flip gravity">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor" /></svg>
+            </button>
+            <button class="tool tilt-btn" type="button" hidden data-scramble><span class="scr">enable tilt</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="press" data-chapter="press" aria-labelledby="h-press">
+        <div class="wipe" aria-hidden="true"></div>
+        <h2 class="sr-only" id="h-press">Don’t press</h2>
+        <p class="press-hint">seriously. don’t.</p>
+        <button class="big-red" type="button" aria-label="The button. Don’t press it."></button>
+      </section>
+
+      <section class="chapter" id="end" data-chapter="end" aria-labelledby="h-end">
+        <div class="wipe" aria-hidden="true"></div>
+        <h2 class="end-line" id="h-end">We build websites people can’t stop touching.</h2>
+        <p class="end-brand"><span class="end-mark">IONROOK.</span> <span class="end-tag">We build systems that sell.</span></p>
+        <div class="end-actions">
+          <a class="btn btn-primary" href="https://ionrook.com/contact" data-scramble><span class="scr">Start a project</span></a>
+          <button class="btn btn-ghost play-again" type="button" data-scramble><span class="scr">Play again</span></button>
+        </div>
+        <p class="end-credits">
+          Built by IONROOK. Set in Anybody, Shantell Sans, Bricolage Grotesque, Climate Crisis, Fraunces and Instrument Serif. Physics by matter-js.
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

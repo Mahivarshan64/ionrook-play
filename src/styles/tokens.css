@@ -1,0 +1,124 @@
+/* ==========================================================
+   Tokens. Two base colours, one accent per chapter.
+   Contrast (WCAG 2.x, measured):
+     Bone on Ink ........ 15.2:1  AA/AAA
+     Bubblegum on Ink ...  7.9:1  AA text
+     Butter on Ink ...... 12.6:1  AA text
+     Signal on Ink ......  5.0:1  AA text
+     Cobalt on Bone .....  4.8:1  AA text
+     Copper on Ink ......  4.1:1  large text only -> hints use Bone + copper mark
+     Copper on Bone .....  3.7:1  large text only -> hints use Ink + copper mark
+     Tomato on Bone .....  2.7:1  fails text      -> hints use Ink + tomato mark
+   --hint is the colour hint TEXT uses; --accent is used for marks,
+   touched letters, cursor ring and particles.
+   ========================================================== */
+
+@font-face {
+  font-family: "Anybody";
+  src: url("/fonts/anybody.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+
+:root {
+  --ink: #16130f;
+  --bone: #ede8df;
+  --copper: #b5603a;
+  --tomato: #ff4a2b;
+  --bubblegum: #ff7eb6;
+  --cobalt: #2d4bff;
+  --butter: #ffd02e;
+  --signal: #ff2e1f;
+
+  /* active theme (fixed UI reads these) */
+  --bg: var(--ink);
+  --fg: var(--bone);
+  --accent: var(--copper);
+  --hint: var(--bone);
+
+  /* type */
+  --f-arrival: "Anybody", "Arial Black", sans-serif;
+  --f-hand: "Shantell Sans", "Comic Sans MS", "Chalkboard SE", sans-serif;
+  --f-magnet: "Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --f-chaos: "Climate Crisis", "Arial Black", sans-serif;
+  --f-world: "Fraunces", Georgia, serif;
+  --f-serif: "Instrument Serif", Georgia, serif;
+
+  --t-headline: clamp(6rem, 17vw, 22rem);
+  --t-ending: clamp(2.25rem, 6vw, 5.5rem);
+  --t-hint: 14px;
+  --t-small: 13px;
+
+  /* spacing, 4pt rhythm */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 112px;
+
+  /* reel safe area */
+  --safe-top: 12dvh;
+  --safe-bottom: 20dvh;
+
+  /* layers */
+  --z-stage: 1;
+  --z-fx: 20;
+  --z-ui: 30;
+  --z-glass: 40;
+  --z-cursor: 50;
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --tap: 140ms;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --t-hint: 16px;
+    --t-small: 14px;
+    --safe-top: 8dvh;
+    --safe-bottom: 8dvh;
+  }
+}
+
+/* -------- chapter themes --------
+   A section carries its own theme. :root[data-active] carries the
+   theme of the chapter on screen so fixed UI (counter, cursor,
+   mute) always matches. */
+[data-chapter="arrival"], :root[data-active="arrival"] {
+  --bg: var(--ink); --fg: var(--bone); --accent: var(--copper); --hint: var(--bone);
+}
+[data-chapter="gravity"], :root[data-active="gravity"] {
+  --bg: var(--bone); --fg: var(--ink); --accent: var(--tomato); --hint: var(--ink);
+}
+[data-chapter="rubber"], :root[data-active="rubber"] {
+  --bg: var(--ink); --fg: var(--bone); --accent: var(--bubblegum); --hint: var(--bubblegum);
+}
+[data-chapter="magnet"], :root[data-active="magnet"] {
+  --bg: var(--bone); --fg: var(--ink); --accent: var(--cobalt); --hint: var(--cobalt);
+}
+[data-chapter="chaos"], :root[data-active="chaos"] {
+  --bg: var(--ink); --fg: var(--bone); --accent: var(--butter); --hint: var(--butter);
+}
+[data-chapter="world"], :root[data-active="world"] {
+  --bg: var(--bone); --fg: var(--ink); --accent: var(--tomato); --hint: var(--ink);
+}
+[data-chapter="press"], :root[data-active="press"] {
+  --bg: var(--ink); --fg: var(--bone); --accent: var(--signal); --hint: var(--bone);
+}
+[data-chapter="end"], :root[data-active="end"] {
+  --bg: var(--bone); --fg: var(--ink); --accent: var(--copper); --hint: var(--ink);
+}
+
+/* One accent on screen at a time: a chapter that is not active
+   drops its accent back to its text colour. */
+.chapter:not(.is-active) {
+  --accent: var(--fg);
+  --hint: var(--fg);
+}

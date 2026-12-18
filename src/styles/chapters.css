@@ -1,0 +1,467 @@
+/* ==========================================================
+   Chapter layouts. Phone first: everything playable sits between
+   12% from the top and 20% from the bottom (reel safe area).
+   Laptop up: headlines bleed off alternating edges on purpose.
+   ========================================================== */
+
+.chapter {
+  padding-left: 4vw;
+  padding-right: 4vw;
+  row-gap: var(--s-5);
+}
+
+.chapter-copy {
+  position: relative;
+  z-index: var(--z-stage);
+  max-width: 34ch;
+}
+.chapter-tools {
+  display: flex;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  flex-wrap: wrap;
+}
+.tool {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--f-hand);
+  font-size: var(--t-hint);
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--tap) var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.tool:active {
+  transform: scale(0.94);
+}
+.tool[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.tool svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------------- 1. arrival ---------------- */
+#arrival .headline {
+  font-family: var(--f-arrival);
+  font-weight: 900;
+  font-size: var(--t-headline);
+}
+.arrival-count {
+  font-family: var(--f-arrival);
+  font-weight: 300;
+  font-stretch: 60%;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--accent);
+}
+.arrival-foot {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.enter {
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  margin-left: calc(var(--s-5) * -1);
+  font-size: calc(var(--t-hint) * 1.15);
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--fg);
+  transition: transform var(--tap) var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.enter .scr {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 2px;
+}
+.enter:hover,
+.enter:focus-visible {
+  background: var(--fg);
+  color: var(--bg);
+}
+.enter:active {
+  transform: scale(0.95);
+}
+.frag {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  will-change: transform;
+}
+.ltr.has-frags {
+  color: transparent;
+}
+.ltr.has-frags .frag {
+  color: var(--fg);
+}
+
+/* ---------------- 2. gravity ---------------- */
+#gravity .headline {
+  font-family: var(--f-arrival);
+  font-weight: 900;
+  font-size: var(--t-headline);
+}
+.dominoes {
+  position: absolute;
+  z-index: var(--z-stage);
+  right: 4vw;
+  bottom: var(--safe-bottom);
+  font-family: var(--f-arrival);
+  font-weight: 800;
+  font-stretch: 50%;
+  font-size: clamp(3rem, 9vw, 7rem);
+  line-height: 0.8;
+  letter-spacing: 0.34em;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: nowrap;
+}
+.dominoes .word {
+  display: block;
+}
+
+/* ---------------- 3. rubber ---------------- */
+#rubber .headline {
+  font-family: var(--f-hand);
+  font-weight: 800;
+  font-size: var(--t-headline);
+  line-height: 0.9;
+  letter-spacing: 0;
+}
+.pluck {
+  position: relative;
+  z-index: var(--z-stage);
+  height: 72px;
+  margin: calc(var(--s-2) * -1) 0;
+  touch-action: none;
+}
+.pluck svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pluck path {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke 160ms var(--ease-out);
+}
+.pluck.is-hot path {
+  stroke: var(--accent);
+}
+
+/* ---------------- 4. magnet ---------------- */
+#magnet .headline {
+  font-family: var(--f-magnet);
+  font-weight: 800;
+  font-size: var(--t-headline);
+  letter-spacing: -0.04em;
+}
+
+/* ---------------- 5. chaos ---------------- */
+#chaos .headline {
+  font-family: var(--f-chaos);
+  font-weight: 400;
+  font-size: var(--t-headline);
+  letter-spacing: 0;
+  font-variation-settings: "YEAR" 1979;
+}
+.type-input {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px; /* no iOS zoom on focus */
+  pointer-events: none;
+}
+.type-btn[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* ---------------- 6. world ---------------- */
+.world-stage {
+  position: relative;
+  z-index: var(--z-stage);
+  transform-origin: 50% 50%;
+}
+.strings {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.strings line {
+  stroke: var(--fg);
+  stroke-width: 2;
+}
+#world .headline {
+  font-family: var(--f-world);
+  font-weight: 800;
+  font-size: var(--t-headline);
+  line-height: 0.9;
+  letter-spacing: 0;
+}
+
+/* ---------------- 7. don't press ---------------- */
+#press {
+  justify-items: center;
+  text-align: center;
+  row-gap: var(--s-7);
+}
+.press-hint {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.75rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+.big-red {
+  width: clamp(152px, 38vw, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 12px 0 #8f1a10;
+  transform: translateY(0);
+  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out);
+}
+.big-red:hover {
+  transform: translateY(2px);
+  box-shadow: 0 10px 0 #8f1a10;
+}
+.big-red:active,
+.big-red.is-pressed {
+  transform: translateY(10px);
+  box-shadow: 0 2px 0 #8f1a10;
+}
+.big-red:focus-visible {
+  outline-color: var(--bone);
+  outline-offset: 10px;
+}
+
+/* ---------------- 8. behind the glass ---------------- */
+#end {
+  align-content: center;
+  row-gap: var(--s-6);
+}
+.end-line {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--t-ending);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  max-width: 14ch;
+}
+.end-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4em;
+  font-size: clamp(1.25rem, 3vw, 2rem);
+}
+.end-mark {
+  font-family: var(--f-arrival);
+  font-weight: 900;
+  font-stretch: 125%;
+  letter-spacing: 0.02em;
+}
+.end-tag {
+  font-family: var(--f-serif);
+  font-style: italic;
+}
+.end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.btn {
+  min-height: 52px;
+  padding: 0 var(--s-5);
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font-family: var(--f-arrival);
+  font-weight: 700;
+  font-size: 18.67px; /* 14pt bold = WCAG large text */
+  text-decoration: none;
+  border: 2px solid var(--ink);
+  transition: transform var(--tap) var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--bone);
+}
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: var(--ink);
+}
+.btn-ghost {
+  color: var(--ink);
+}
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  background: var(--ink);
+  color: var(--bone);
+}
+.end-credits {
+  font-size: var(--t-small);
+  max-width: 60ch;
+  opacity: 0.8;
+}
+
+/* ==========================================================
+   Tablet: same as phone, more air.
+   ========================================================== */
+@media (min-width: 640px) {
+  .chapter-copy {
+    max-width: 40ch;
+  }
+}
+
+/* ==========================================================
+   Laptop and up: asymmetric, bleeding headlines.
+   ========================================================== */
+@media (min-width: 1024px) {
+  .chapter {
+    padding-left: 0;
+    padding-right: 0;
+    align-content: center;
+  }
+  .chapter-copy,
+  .arrival-foot,
+  .arrival-count {
+    padding-left: 6vw;
+  }
+
+  /* arrival: stacked, left, "ANYTHING" runs off the right edge */
+  #arrival {
+    grid-template-columns: 1fr auto;
+    align-content: center;
+  }
+  #arrival .headline {
+    grid-column: 1 / -1;
+    margin-left: 7vw;
+  }
+  #arrival .arrival-count {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 6vw 0 0;
+    text-align: right;
+  }
+  #arrival .arrival-foot {
+    grid-column: 2;
+    justify-items: end;
+    text-align: right;
+    padding: 0 6vw 0 0;
+  }
+  #arrival .enter {
+    margin: 0 calc(var(--s-5) * -1) 0 0;
+  }
+}
+
+/* wide enough to tuck counter and hint into the space beside DON'T / TOUCH */
+@media (min-width: 1280px) {
+  #arrival {
+    row-gap: 0;
+  }
+  #arrival .headline {
+    grid-row: 1;
+  }
+  #arrival .arrival-count {
+    grid-row: 1;
+    align-self: start;
+    position: relative;
+    z-index: 2;
+    margin-top: 2vw;
+  }
+  #arrival .arrival-foot {
+    grid-row: 1;
+    align-self: center;
+    position: relative;
+    z-index: 2;
+    margin-top: -6vw;
+  }
+}
+
+@media (min-width: 1024px) {
+
+  /* gravity: bleeds off the left */
+  #gravity .headline {
+    margin-left: -3vw;
+    order: 2;
+  }
+  #gravity .chapter-copy {
+    order: 1;
+  }
+
+  /* rubber: pushed right, bleeds right */
+  #rubber .headline {
+    margin-left: 22vw;
+  }
+  #rubber .pluck {
+    margin-left: 22vw;
+    width: 56vw;
+  }
+  #rubber .chapter-copy {
+    margin-left: 16vw;
+  }
+
+  /* magnet: bleeds off the left, copy on the right */
+  #magnet .headline {
+    margin-left: -7vw;
+  }
+  #magnet .chapter-copy {
+    justify-self: end;
+    padding: 0 6vw 0 0;
+    text-align: right;
+  }
+
+  /* chaos: wide face, off the right */
+  #chaos .headline {
+    margin-left: 8vw;
+  }
+
+  /* world: hangs from the top, copy bottom right */
+  #world .world-stage {
+    padding-left: 10vw;
+  }
+  #world .chapter-copy {
+    justify-self: end;
+    padding: 0 6vw 0 0;
+    text-align: right;
+  }
+  #world .chapter-tools {
+    justify-content: flex-end;
+  }
+
+  #end {
+    padding-left: 6vw;
+    padding-right: 6vw;
+  }
+  .end-line {
+    max-width: 18ch;
+  }
+}

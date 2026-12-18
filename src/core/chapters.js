@@ -1,0 +1,170 @@
+// Chapter manager.
+// - lazy: a chapter's fonts + module load when it is within ~1 screen
+// - active: only the most-visible chapter runs; the rest are paused
+// - wipe (23): the first time a chapter arrives, its colour sweeps in
+// - deep links: ?ch=gravity etc. jumps straight there
+
+import gsap from 'gsap';
+import { env, onEnvChange } from './env.js';
+import { addTick, wake } from './loop.js';
+import { loadFonts } from './fonts.js';
+import { ui } from './ui.js';
+import { theme } from '../fx/canvas.js';
+import { setTrailWord } from '../fx/trail.js';
+
+export const CHAPTERS = [
+  { id: 'arrival', name: 'arrival', fonts: ['anybody', 'hand'], font: '"Anybody"', load: () => import('../chapters/arrival.js') },
+  { id: 'gravity', name: 'gravity', fonts: ['anybody'], font: '"Anybody"', load: () => import('../chapters/gravity.js') },
+  { id: 'rubber', name: 'rubber', fonts: ['hand'], font: '"Shantell Sans"', load: () => import('../chapters/rubber.js') },
+  { id: 'magnet', name: 'magnet', fonts: ['magnet'], font: '"Bricolage Grotesque"', load: () => import('../chapters/magnet.js') },
+  { id: 'chaos', name: 'chaos', fonts: ['chaos'], font: '"Climate Crisis"', load: () => import('../chapters/chaos.js') },
+  { id: 'world', name: 'world', fonts: ['world'], font: '"Fraunces"', load: () => import('../chapters/world.js') },
+  { id: 'press', name: "don't press", fonts: ['serif', 'anybody'], font: '"Instrument Serif"', load: () => import('../chapters/press.js') },
+  { id: 'end', name: 'behind the glass', fonts: ['serif', 'anybody'], font: '"Instrument Serif"', load: () => import('../chapters/ending.js') },
+];
+
+const state = new Map(); // id -> { def, section, instance, loading, ratio }
+let active = null;
+
+function word(section) {
+  return section.querySelector('.headline')?.getAttribute('aria-label') || section.dataset.word || '';
+}
+
+async function ensure(id) {
+  const s = state.get(id);
+  if (!s || s.instance || s.loading) return s?.loading;
+  s.loading = (async () => {
+    await loadFonts(s.def.fonts);
+    const mod = await s.def.load();
+    s.instance = mod.default(s.section, manager);
+    if (active === id) s.instance.activate?.();
+    wake();
+  })();
+  return s.loading;
+}
+
+function setActive(id) {
+  if (id === active) return;
+  const prev = active && state.get(active);
+  prev?.section.classList.remove('is-active');
+  prev?.instance?.deactivate?.();
+  active = id;
+  const s = state.get(id);
+  s.section.classList.add('is-active');
+  document.documentElement.dataset.active = id;
+  theme.refresh();
+  const idx = CHAPTERS.findIndex((c) => c.id === id);
+  ui.setChapter(idx + 1, CHAPTERS.length, s.def.name);
+  setTrailWord(word(s.section), s.def.font + ', sans-serif');
+  if (s.instance) s.instance.activate?.();
+  else ensure(id);
+  wake();
+}
+
+function wipe(section, instant = false) {
+  if (section.classList.contains('is-wiped')) return;
+  section.classList.add('is-wiped');
+  const layer = section.querySelector('.wipe');
+  if (!layer) return;
+  if (instant || env.reduced) {
+    gsap.set(layer, { scaleY: 0 });
+    return;
+  }
+  gsap.fromTo(layer, { scaleY: 1 }, { scaleY: 0, duration: 0.75, ease: 'power3.inOut' });
+}
+
+export const manager = {
+  get active() {
+    return active;
+  },
+  instance(id) {
+    return state.get(id)?.instance;
+  },
+  section(id) {
+    return state.get(id)?.section;
+  },
+  goTo(id, { instant = false } = {}) {
+    const s = state.get(id);
+    if (!s) return;
+    const i = CHAPTERS.findIndex((c) => c.id === id);
+    CHAPTERS.slice(0, i + 1).forEach((c) => wipe(state.get(c.id).section, true));
+    ensure(id);
+    s.section.scrollIntoView({ behavior: instant || env.reduced ? 'auto' : 'smooth', block: 'start' });
+  },
+  wipe,
+  // "Play again": re-arm wipes, reset chapters, back to the top
+  resetAll() {
+    for (const s of state.values()) {
+      s.instance?.reset?.();
+      if (s.def.id !== 'arrival') {
+        s.section.classList.remove('is-wiped');
+        const layer = s.section.querySelector('.wipe');
+        if (layer) gsap.set(layer, { scaleY: 1 });
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  },
+};
+
+export function initChapters() {
+  for (const def of CHAPTERS) {
+    const section = document.getElementById(def.id);
+    if (section) state.set(def.id, { def, section, instance: null, loading: null, ratio: 0 });
+  }
+
+  // 1) preload when near
+  const near = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.isIntersecting && ensure(e.target.id)),
+    { rootMargin: '120% 0px 120% 0px' }
+  );
+  // 2) pick the active chapter by visible area
+  const vis = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) state.get(e.target.id).ratio = e.intersectionRect.height;
+      let best = null;
+      let bestH = 0;
+      for (const [id, s] of state) {
+        if (s.ratio > bestH) {
+          bestH = s.ratio;
+          best = id;
+        }
+      }
+      if (best) setActive(best);
+    },
+    { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] }
+  );
+  // 3) wipe once the chapter's top passes 70% of the screen
+  const wiper = new IntersectionObserver(
+    (entries) => entries.forEach((e) => e.isIntersecting && wipe(e.target)),
+    { rootMargin: '0px 0px -30% 0px' }
+  );
+
+  for (const s of state.values()) {
+    near.observe(s.section);
+    vis.observe(s.section);
+    wiper.observe(s.section);
+  }
+
+  addTick((dt, now) => {
+    const s = active && state.get(active);
+    if (!s?.instance?.update) return false;
+    return s.instance.update(dt, now) !== false;
+  });
+
+  onEnvChange((reason) => {
+    for (const s of state.values()) s.instance?.resize?.(reason);
+    wake();
+  });
+
+  // deep link
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const map = { end: 'end', ending: 'end', press: 'press', button: 'press' };
+  const start = env.startChapter && (map[env.startChapter] || env.startChapter);
+  if (start && state.has(start)) {
+    ensure(start).then(() => manager.goTo(start, { instant: true }));
+    // fonts may shift layout once more after load
+    setTimeout(() => manager.goTo(start, { instant: true }), 400);
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
