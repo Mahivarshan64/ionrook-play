@@ -9,6 +9,7 @@ import { initCursor } from './core/cursor.js';
 import { initReel } from './core/reel.js';
 import { on } from './core/input.js';
 import { sound } from './core/sound.js';
+import { wake } from './core/loop.js';
 import { initChapters, manager } from './core/chapters.js';
 import { initFx } from './fx/canvas.js';
 import { initScramble } from './fx/scramble.js';
@@ -17,6 +18,11 @@ import './fx/trail.js';
 
 // hints and counter use Shantell Sans; fetch it right after the arrival font
 loadFont('hand');
+
+// the frame loop sleeps when idle; any touch, click or move wakes it
+on('down', wake);
+on('move', wake);
+on('up', wake);
 
 initFx();
 initUI();

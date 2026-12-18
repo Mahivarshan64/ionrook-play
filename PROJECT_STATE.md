@@ -18,8 +18,13 @@ Live status of play.ionrook.com. Update after every phase.
 - DON'T PRESS: Voronoi cracks spread in signal red from the press point with a short shake, then shards (pre-rendered per shard) fall with matter-js, released outward from the impact; counter adds one per shard; page swaps to the ending behind the glass.
 - ENDING: serif line, IONROOK mark, Start a project / Play again (resets every chapter, back to top), credits.
 
+### Phase 3: MAGNET
+- MAGNET (5, 6, 9, 17 all done): springs, no physics engine. Letters lean in and nearly stick when close, spring home when the pointer leaves; Shift / right-click / two fingers push them away; fish-eye on real axes (wght up at the lens, wdth + opsz squeezed in the ring) plus scale; hold the mouse still 340ms (phone: one finger still 480ms) for a black hole that drifts after the pointer, spirals the word in (counts each swallowed letter) and spits it back out on release.
+- Phone gesture note: the brief maps both repel and black hole to "two fingers". They can not share a gesture, so on touch: two fingers = repel, one finger held still = black hole (mirrors "hold the mouse button" on desktop).
+- Fix: input events now wake the sleeping frame loop on touch devices too.
+
 ## Next
-- Phase 3: MAGNET (cling, repel, fish-eye, black hole). GRAVITY and RUBBER extras landed early in phase 2.
+- Phase 4: CHAOS (explode, melt, shake, type, scroll skew) and WORLD (strings, moon, tilt, spin).
 
 ## Known issues / decisions
 - Accent contrast: Tomato on Bone (2.7:1) and Copper on Ink/Bone (4.1 / 3.7:1) fail AA for small text, so hint text stays Ink/Bone in ARRIVAL, GRAVITY, WORLD, ENDING with the accent as an underline. Touched headline letters still turn accent (large, transient).

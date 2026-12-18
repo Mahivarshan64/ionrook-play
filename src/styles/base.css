@@ -142,9 +142,10 @@ a {
   text-underline-offset: 6px;
   text-decoration-skip-ink: none;
 }
+/* full colour, not faded: opacity would drop cobalt below AA */
 .howto {
-  opacity: 0.78;
   margin-top: var(--s-2);
+  font-weight: 400;
 }
 html.is-touch .howto [data-mouse],
 html:not(.is-touch) .howto [data-touch] {

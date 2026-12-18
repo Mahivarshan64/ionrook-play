@@ -434,7 +434,7 @@
 
   /* magnet: bleeds off the left, copy on the right */
   #magnet .headline {
-    margin-left: -7vw;
+    margin-left: -2.5vw;
   }
   #magnet .chapter-copy {
     justify-self: end;
