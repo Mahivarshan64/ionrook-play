@@ -16,9 +16,18 @@ Last updated: 2026-12-18. All six build phases are done and committed. Nothing h
 | 4 CHAOS, WORLD | done |
 | 5 Cross-chapter fx, reduced motion, a11y, performance, Lighthouse, responsive QA | done |
 | 6 vercel.json, README | done |
+| Toy box 1: audit of the 28 + fixes | done (2026-12-18) |
+| Toy box 2: finds, counter, toasts, rotating hints, ending verdict | done |
+| Toy box 3: SATISFYING + BAD WEBSITE (29 to 37) | done |
+| Toy box 4: secrets (38 to 40) | done |
+| Toy box 5: reel tools (new deep links, per-toy links, toasts in reel mode) | done |
 
 Measured results:
-- Lighthouse on mobile, production build:
+- After the toy-box pass: Lighthouse mobile, production build:
+  - Performance 100, accessibility 100, best practices 100, SEO 100.
+  - LCP 1.5s, TBT 10ms, CLS 0.007.
+  - Entry is 60 KB gzip. SATISFYING is a 5.9 KB lazy chunk, BAD WEBSITE 3.3 KB.
+- Before the toy-box pass: Lighthouse on mobile, production build:
   - Performance 94 to 98 over three clean runs. One run that overlapped a build scored 60, which was noise.
   - Accessibility 100, best practices 100, SEO 100.
   - LCP about 2.1 to 2.5s, CLS 0.04, TBT 30 to 150ms.
@@ -269,6 +278,12 @@ src/core/chapters.js       chapter list, lazy load, active chapter (Intersection
 src/core/ui.js             counter, toast, chapter label, mute button
 src/core/cursor.js         custom dot/ring cursor (fine pointers only)
 src/core/reel.js           ?reel=1 touch ripples
+src/core/finds.js          the 40 finds: registry, localStorage, onFind, hints, ending verdict
+src/core/hints.js          rotating hint line per chapter (unfound interactions)
+src/core/toybox.js         toy chapter frame: squash headline + run only on-screen toys
+src/core/secrets.js        38 cheat-code balls, 39 asleep, 40 earthquake
+
+src/toys/*.js              one file per toy: bubbles, sand, slime, rope, cookie, popups, loader, closex, form
 
 src/chapters/arrival.js    1
 src/chapters/gravity.js    2, 3, 4, 10, 14
@@ -276,6 +291,8 @@ src/chapters/rubber.js     7, 8, 11, 13
 src/chapters/magnet.js     5, 6, 9, 17
 src/chapters/chaos.js      15, 16, 20, 21 (+22 via fx/warp.js)
 src/chapters/world.js      12, 18, 19, 27
+src/chapters/satisfying.js 29-32 (toy chapter: bubbles, sand, slime, rope)
+src/chapters/bad.js        33-37 (toy chapter: cookie, popups, loader, closex, form)
 src/chapters/press.js      28 (snapshot + hand-off to fx/shatter.js)
 src/chapters/ending.js     play again, focus
 
@@ -319,10 +336,13 @@ Do not use VS Code "Open with Live Server". The site needs Vite to resolve the n
 | `?ch=magnet` | MAGNET |
 | `?ch=chaos` | CHAOS |
 | `?ch=world` | WORLD |
+| `?ch=satisfying` | SATISFYING |
+| `?ch=bad` | BAD WEBSITE |
+| `?ch=bubbles`, `?ch=sand`, `?ch=slime`, `?ch=rope`, `?ch=cookie`, `?ch=popups`, `?ch=loader`, `?ch=close`, `?ch=form` | that single toy, centred on screen |
 | `?ch=press` | the red button |
 | `?ch=end` | the ending |
 
-**Reel mode:** `?reel=1` hides the counter, chapter number and skip link, and shows touch ripples. Combine them, e.g. `/?ch=rubber&reel=1`.
+**Reel mode:** `?reel=1` hides the counters (broken and found), chapter number and skip link, and shows touch ripples. Find toasts still show, placed just under Instagram's covered top strip (12.9% down on a 390x844 phone). `?fresh=1` forgets saved finds. Combine them, e.g. `/?ch=sand&reel=1&fresh=1`.
 
 **Test checklist:**
 - Every chapter on a phone (touch versions of every interaction).
@@ -344,6 +364,11 @@ ionrook.com itself is never touched.
 ---
 
 ## 7. Next 3 things, in order
+
+(Updated after the toy-box pass. Real-device checks now also cover:
+- the new toys on a phone, especially sand frame rate on mid-range Android and the slime and loader drags;
+- three device shakes for the earthquake;
+- the 20s sleep, which needs the phone left alone with the screen on.)
 
 1. **Deploy.**
    - Mahi pushes to GitHub, imports the repo in Vercel and adds `play.ionrook.com` with its CNAME.

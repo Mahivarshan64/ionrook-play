@@ -14,6 +14,15 @@ Where the build deliberately differs from the brief below (full reasons in PROJE
 - **Tilt and shake buttons (Step 5):** shown only on iOS touch devices, the only place a permission prompt is needed.
 - **Reduced motion:** uses `transition: none`, never a blanket duration (that breaks headline measuring).
 
+Toy-box pass (2026-12-18), also done and committed:
+- Audit of the 28, with fixes: frame-loop doubling, scramble on touch, long-press hardening.
+- 40 finds with toasts, a found counter, rotating hints and an ending verdict.
+- Two new chapters, SATISFYING (29 to 32) and BAD WEBSITE (33 to 37).
+- Secrets 38 to 40.
+- Per-toy deep links.
+
+See PROJECT_STATE.md sections 1b to 1e. The interaction list below now runs 1 to 40.
+
 The commit author email is already set in this repo's git config. Never push; Mahi pushes.
 
 ---
