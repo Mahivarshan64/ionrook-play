@@ -1,11 +1,86 @@
-// Stub: replaced in a later phase. Splits and fits the headline so the page renders.
-import { headline } from '../core/letters.js';
+// 7. DON'T PRESS (28): one red button. Press it and the screen cracks from
+// that point, then falls away in glass shards onto the ending behind it.
+
+import { shatter } from '../fx/shatter.js';
+import { sound } from '../core/sound.js';
+import { ui } from '../core/ui.js';
+import { manager } from '../core/chapters.js';
+
+const INK = '#16130f';
+const BONE = '#ede8df';
+const SIGNAL = '#ff2e1f';
+const SIGNAL_BASE = '#8f1a10';
 
 export default function create(section) {
-  const head = section.querySelector('.headline:not(.sr-only)') ? headline(section) : null;
+  const btn = section.querySelector('.big-red');
+  const hint = section.querySelector('.press-hint');
+  let breaking = false;
+
+  // the glass shows exactly this screen: ink, the line, the pressed button
+  function paint(ctx, w, h) {
+    ctx.fillStyle = INK;
+    ctx.fillRect(0, 0, w, h);
+    const hr = hint.getBoundingClientRect();
+    const cs = getComputedStyle(hint);
+    ctx.fillStyle = BONE;
+    ctx.font = `italic 400 ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(hint.textContent, hr.left + hr.width / 2, hr.top + hr.height / 2);
+    const br = btn.getBoundingClientRect();
+    const cx = br.left + br.width / 2;
+    const cy = br.top + br.height / 2;
+    const r = br.width / 2;
+    ctx.fillStyle = SIGNAL_BASE;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 2, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = SIGNAL;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  btn.addEventListener('pointerdown', (e) => {
+    e.playClaimed = true;
+    sound.click();
+  });
+
+  btn.addEventListener('click', (e) => {
+    if (breaking) return;
+    breaking = true;
+    btn.classList.add('is-pressed');
+
+    // line the chapter up with the screen so the glass matches what you see
+    const top = section.getBoundingClientRect().top;
+    if (Math.abs(top) > 2) window.scrollBy(0, top);
+
+    const br = btn.getBoundingClientRect();
+    const fromPointer = e.detail > 0 && e.clientX > 0;
+    const point = fromPointer ? { x: e.clientX, y: e.clientY } : { x: br.left + br.width / 2, y: br.top + br.height / 2 };
+
+    sound.crack();
+    shatter({
+      point,
+      paint,
+      crackColor: SIGNAL,
+      edgeColor: 'rgba(237, 232, 223, 0.35)',
+      onBroken(count) {
+        sound.glass();
+        ui.broke(count);
+        manager.goTo('end', { instant: true });
+      },
+      onDone() {
+        breaking = false;
+        btn.classList.remove('is-pressed');
+        document.querySelector('#end .end-line')?.focus?.({ preventScroll: true });
+      },
+    });
+  });
+
   return {
-    resize() {
-      head?.layout();
+    reset() {
+      btn.classList.remove('is-pressed');
     },
   };
 }

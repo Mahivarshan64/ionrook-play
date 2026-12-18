@@ -119,13 +119,16 @@
   font-stretch: 50%;
   font-size: clamp(3rem, 9vw, 7rem);
   line-height: 0.8;
-  letter-spacing: 0.34em;
   user-select: none;
   -webkit-user-select: none;
   white-space: nowrap;
 }
 .dominoes .word {
   display: block;
+}
+/* gaps are margins, not letter-spacing, so each domino's body is only its ink */
+.dominoes .ltr {
+  margin-left: 0.36em;
 }
 
 /* ---------------- 3. rubber ---------------- */

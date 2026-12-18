@@ -11,8 +11,15 @@ Live status of play.ionrook.com. Update after every phase.
 - ARRIVAL: fragments assemble with a 000 to 100 counter; touch a letter to knock it askew (counts as broken), fixes itself after 2.6s with "fixed it. again."; "tap to enter" unlocks sound and scrolls to GRAVITY.
 - Fonts self-hosted, Latin subset, every requested axis confirmed through the Google Fonts API (Anybody wdth/wght, Shantell BNCE/INFM, Bricolage opsz/wdth/wght, Climate Crisis YEAR, Fraunces SOFT/WONK).
 
+### Phase 2: strongest reels
+- `src/core/physics.js`: shared matter-js rig. Letters are home / loose / returning; 120Hz substeps; cursor is a static circle walked along the pointer path each substep so it really shoves; grab + flick via constraint; impact squash (scale + real variable axis) with thuds pitched by size; auto rebuild after 3.4s of quiet with "fixed it. again."; body cap (60 phone / 140 laptop); "keepBody" letters for dominoes.
+- GRAVITY (2, 3, 4, 10, 14 all done): proximity drop, cursor push, squash on impact (Anybody wdth), grab and flick, domino row of I's on the floor.
+- RUBBER (7, 8, 11, 13 all done): drag stretch with volume preserved and rubbery resistance, wobbly snap-back, BNCE/INFM axes follow tension, tap to inflate then pop into particles and regrow, jelly wobble on hover/tap, pluckable ruled line (Karplus-Strong note picked by where you pull; mouse can strum it).
+- DON'T PRESS: Voronoi cracks spread in signal red from the press point with a short shake, then shards (pre-rendered per shard) fall with matter-js, released outward from the impact; counter adds one per shard; page swaps to the ending behind the glass.
+- ENDING: serif line, IONROOK mark, Start a project / Play again (resets every chapter, back to top), credits.
+
 ## Next
-- Phase 2: gravity drop + cursor push, rubber stretch + inflate/pop, don't press + shatter, ending.
+- Phase 3: MAGNET (cling, repel, fish-eye, black hole). GRAVITY and RUBBER extras landed early in phase 2.
 
 ## Known issues / decisions
 - Accent contrast: Tomato on Bone (2.7:1) and Copper on Ink/Bone (4.1 / 3.7:1) fail AA for small text, so hint text stays Ink/Bone in ARRIVAL, GRAVITY, WORLD, ENDING with the accent as an underline. Touched headline letters still turn accent (large, transient).

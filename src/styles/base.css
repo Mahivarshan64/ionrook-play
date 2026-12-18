@@ -209,24 +209,36 @@ html:not(.is-touch) .howto [data-touch] {
   text-underline-offset: 4px;
   text-decoration-color: var(--accent);
 }
+/* sits under the counter, as if the counter said it */
 .ui-toast {
-  left: 50%;
-  bottom: calc(var(--safe-bottom) + var(--s-2));
-  transform: translate(-50%, 12px);
+  left: var(--s-4);
+  top: calc(max(var(--s-3), env(safe-area-inset-top)) + 40px);
+  transform: translateY(-6px);
   opacity: 0;
   font-size: var(--t-hint);
+  font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
   transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
 }
 .ui-toast.is-on {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
+}
+/* reel mode hides the counter, so the line takes its place */
+html.is-reel .ui-toast {
+  top: max(var(--s-3), env(safe-area-inset-top));
+  line-height: 48px;
 }
 html.is-reel .ui-counter,
 html.is-reel .ui-chapter,
 html.is-reel .ui-skip {
   display: none;
+}
+/* already at (or past) the button */
+:root[data-active="press"] .ui-skip,
+:root[data-active="end"] .ui-skip {
+  visibility: hidden;
 }
 
 /* ---------------- custom cursor (fine pointers only) ---------------- */

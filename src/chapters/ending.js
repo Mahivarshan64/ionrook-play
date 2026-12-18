@@ -1,11 +1,19 @@
-// Stub: replaced in a later phase. Splits and fits the headline so the page renders.
-import { headline } from '../core/letters.js';
+// 8. BEHIND THE GLASS: the offer. "Play again" resets every chapter and
+// goes back to the top.
+
+import { sound } from '../core/sound.js';
+import { manager } from '../core/chapters.js';
 
 export default function create(section) {
-  const head = section.querySelector('.headline:not(.sr-only)') ? headline(section) : null;
-  return {
-    resize() {
-      head?.layout();
-    },
-  };
+  const again = section.querySelector('.play-again');
+  const line = section.querySelector('.end-line');
+  line.setAttribute('tabindex', '-1'); // focus target after the glass falls
+
+  again.addEventListener('click', () => {
+    sound.click();
+    manager.resetAll();
+    document.querySelector('#arrival .enter')?.focus({ preventScroll: true });
+  });
+
+  return {};
 }
