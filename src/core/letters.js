@@ -112,6 +112,9 @@ export function headline(section, fitOpts) {
     el,
     letters,
     layout() {
+      // unlock widths first: fit() corrects against live DOM widths, and
+      // widths locked by the previous measure() would skew it on re-layout
+      letters.forEach((l) => (l.el.style.width = ''));
       fit(el, fitOpts);
       measure(letters, section);
       return letters;

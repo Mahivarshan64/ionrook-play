@@ -109,6 +109,11 @@ export default function create(section) {
       active = true;
       wake();
     },
+    keyboard() {
+      for (const l of head.letters) {
+        rig.loosen(l, { vx: (Math.random() - 0.5) * 6, vy: -4 - Math.random() * 6, spin: (Math.random() - 0.5) * 0.2 });
+      }
+    },
     deactivate() {
       active = false;
       rig.setCursor(null, false);

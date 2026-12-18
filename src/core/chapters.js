@@ -38,9 +38,25 @@ async function ensure(id) {
     const mod = await s.def.load();
     s.instance = mod.default(s.section, manager);
     if (active === id) s.instance.activate?.();
+    wireKeyboard(s);
     wake();
   })();
   return s.loading;
+}
+
+// Keyboard play: Tab to a chapter's word, Enter or Space breaks it the way
+// that chapter breaks things.
+function wireKeyboard(s) {
+  const h = s.section.querySelector('.headline');
+  if (!h || !s.instance.keyboard) return;
+  h.tabIndex = 0;
+  h.setAttribute('aria-describedby', 'kbd-help');
+  h.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    s.instance.keyboard();
+    wake();
+  });
 }
 
 function setActive(id) {

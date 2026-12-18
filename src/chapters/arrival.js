@@ -178,6 +178,10 @@ export default function create(section) {
   return {
     activate() {},
     deactivate() {},
+    keyboard() {
+      const l = letters[(Math.random() * letters.length) | 0];
+      knock(l, Math.random() < 0.5 ? 1 : -1);
+    },
     update(dt, now) {
       if (askew && now - lastTouch > REBUILD_MS) rebuild();
       let busy = askew > 0;

@@ -188,6 +188,14 @@ export default function create(section) {
       active = true;
       wake();
     },
+    keyboard() {
+      for (const l of letters) {
+        Body.setVelocity(l.body, { x: (Math.random() - 0.5) * 34, y: -6 - Math.random() * 8 });
+        Body.setAngularVelocity(l.body, (Math.random() - 0.5) * 0.4);
+      }
+      sound.whoosh(0.3, true);
+      poke();
+    },
     deactivate() {
       active = false;
       end();

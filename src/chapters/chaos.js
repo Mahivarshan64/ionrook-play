@@ -212,6 +212,11 @@ export default function create(section) {
     activate() {
       active = true;
     },
+    keyboard() {
+      const cx = letters.reduce((s, l) => s + l.hx, 0) / letters.length;
+      const cy = letters.reduce((s, l) => s + l.hy, 0) / letters.length;
+      explode({ x: cx, y: cy + 30 });
+    },
     deactivate() {
       active = false;
       rig.setCursor(null, false);

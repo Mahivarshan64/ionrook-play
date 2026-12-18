@@ -4,7 +4,7 @@
 
 const REGISTRY = {
   anybody: { family: 'Anybody', url: '/fonts/anybody.woff2', d: { weight: '100 900', stretch: '50% 150%' } },
-  hand: { family: 'Shantell Sans', url: '/fonts/shantell.woff2', d: { weight: '300 800' } },
+  hand: { family: 'Shantell Sans', url: '/fonts/shantell.woff2', d: { weight: '400 800' } },
   magnet: { family: 'Bricolage Grotesque', url: '/fonts/bricolage.woff2', d: { weight: '200 800', stretch: '75% 100%' } },
   chaos: { family: 'Climate Crisis', url: '/fonts/climate.woff2', d: { weight: '400' } },
   world: { family: 'Fraunces', url: '/fonts/fraunces.woff2', d: { weight: '100 900' } },

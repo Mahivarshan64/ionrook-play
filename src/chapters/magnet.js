@@ -65,8 +65,8 @@ export default function create(section) {
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);
 
-  function openHole(p) {
-    hole = { x: p.x, y: p.y, t: 0 };
+  function openHole(p, fixed = false) {
+    hole = { x: p.x, y: p.y, t: 0, fixed };
     stopHum = sound.hum();
     const h = hole;
     addFx({
@@ -126,6 +126,13 @@ export default function create(section) {
     activate() {
       active = true;
     },
+    keyboard() {
+      if (hole) return;
+      const cx = letters.reduce((s, l) => s + l.hx, 0) / letters.length;
+      const cy = letters.reduce((s, l) => s + l.hy, 0) / letters.length;
+      openHole({ x: cx, y: cy }, true);
+      setTimeout(() => hole && spit(), 1300);
+    },
     deactivate() {
       active = false;
       press = null;
@@ -146,6 +153,8 @@ export default function create(section) {
       }
       if (hole) {
         hole.t += dt;
+      }
+      if (hole && !hole.fixed) {
         hole.x += (p.x - hole.x) * Math.min(1, dt * 4); // drifts after the pointer
         hole.y += (p.y - hole.y) * Math.min(1, dt * 4);
       }

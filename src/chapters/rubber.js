@@ -251,6 +251,12 @@ export default function create(section) {
     activate() {
       active = true;
     },
+    // keep pressing Enter: the same letter inflates until it pops
+    keyboard() {
+      const live = letters.filter((l) => !l.popped);
+      const l = live.find((x) => x.inf.target > 0) || live[(Math.random() * live.length) | 0];
+      if (l) inflate(l);
+    },
     deactivate() {
       active = false;
       endDrag();

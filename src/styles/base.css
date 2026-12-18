@@ -60,10 +60,14 @@ a {
 }
 
 /* Focus: always visible for keyboard, never for mouse. */
+/* text colour, not accent: tomato on bone is under the 3:1 a focus ring needs */
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--fg);
   outline-offset: 4px;
   border-radius: 2px;
+}
+.headline:focus-visible {
+  outline-offset: 12px;
 }
 :focus:not(:focus-visible) {
   outline: none;
@@ -326,7 +330,10 @@ html.is-reel .ui-skip {
   *,
   *::before,
   *::after {
-    transition-duration: 1ms !important;
+    /* none, not a 1ms duration: transition-property defaults to "all", so a
+       blanket duration would make font-size and width transition too and
+       every layout read right after a write would see the old value */
+    transition: none !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

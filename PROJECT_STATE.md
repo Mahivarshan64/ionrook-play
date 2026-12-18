@@ -29,12 +29,20 @@ Live status of play.ionrook.com. Update after every phase.
 - iOS-only "enable shake" / "enable tilt" buttons (Chrome exposes the same API but needs no prompt, so it is hidden there).
 - Fixes: [hidden] beats author display rules; fallen letters never block buttons.
 
+### Phase 5: accessibility, reduced motion, performance, QA
+- Keyboard play: Tab reaches each chapter's word (visible focus ring in the text colour, 3:1 on both grounds); Enter or Space breaks it the way that chapter does (arrival knocks a letter, gravity drops the word, rubber inflates, magnet opens a black hole and spits, chaos explodes, world flings). Described by a hidden line for screen readers.
+- Buttons all carry labels; counter no longer announces every break (too noisy for screen readers).
+- Reduced motion: no assembly, no wipe, no shake or scroll warp, springs settle instantly, glass skips straight to the ending. Fixed a real bug found here: the old blanket 1ms transition made font-size transition too, so every headline was measured at the wrong size. Transitions are now off under reduced motion.
+- Fixed: re-layout (phone URL bar resize) measured against widths locked by the previous pass.
+- Shantell Sans trimmed from 174 KB to 92.5 KB (SPAC pinned, weight 400 to 800, BNCE and INFM kept). Contextual alternates were dropped in the trim.
+- Lighthouse mobile on the production build: performance 94 to 98 across three clean runs, accessibility 100, best practices 100, SEO 100 after adding robots.txt (was 92 without it). LCP 2.5s, CLS 0.04, TBT 150ms. Entry bundle 55 KB gzip; matter-js loads only with the physics chapters (26 KB gzip).
+- Responsive QA at 390x844, 768x1024, 1440x900 and 1920x1080: no horizontal overflow, no console errors, every chapter reviewed by screenshot. Hints now wrap without orphans.
+
 ## Next
-- Phase 5: reduced motion pass, accessibility, performance + Lighthouse, responsive QA at 390x844, 768x1024, 1440x900, 1920x1080.
+- Phase 6: vercel.json, README (run + deploy to play.ionrook.com).
 
 ## Known issues / decisions
 - Accent contrast: Tomato on Bone (2.7:1) and Copper on Ink/Bone (4.1 / 3.7:1) fail AA for small text, so hint text stays Ink/Bone in ARRIVAL, GRAVITY, WORLD, ENDING with the accent as an underline. Touched headline letters still turn accent (large, transient).
-- Shantell Sans file is 174 KB (all four axes). Candidate for axis-trimming in the performance pass.
 - OG image and favicon are placeholders.
 
 ## QA tooling
