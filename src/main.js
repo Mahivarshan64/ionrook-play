@@ -36,7 +36,7 @@ initWarp();
 
 // Ink drop (24): a tap on empty space inside a chapter. Chapters that used the
 // tap for something else mark the event with playClaimed.
-const NOT_EMPTY = '.ltr, button, a, input, label, .pluck, .big-red, [data-noink]';
+const NOT_EMPTY = '.ltr, button, a, input, label, .pluck, .big-red, [data-noink], [data-toy]';
 on('down', (e) => {
   if (e.playClaimed || e.button > 0) return;
   const t = e.target;

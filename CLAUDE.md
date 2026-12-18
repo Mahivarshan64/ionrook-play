@@ -64,9 +64,13 @@ Chapters and interactions (numbers match my build plan):
 4. MAGNET (5, 6, 9, 17): letters cling to the cursor and spring home; hold Shift/right-click (phone: two-finger hold) to repel; fish-eye bulge under the cursor; hold the button (phone: hold two fingers) for a black hole that swallows letters and spits them back.
 5. CHAOS (15, 16, 20, 21, 22): double-click/tap to explode a word that slowly regathers; long-press to melt it; shake the mouse (phone: shake the device) to scatter; type on the keyboard (phone: on-screen "type" button) and your letters rain into the pile; scroll fast and text stretches and skews with speed.
 6. WORLD (12, 18, 19, 27): words hang on strings and swing; a moon button flips gravity; mouse position (phone: tilt) tilts gravity; drag the background to spin the whole stage.
-7. DON'T PRESS (28): one red button alone on the page. Pressing it cracks the screen from that point, then it shatters into falling glass (Voronoi shards with physics).
-8. BEHIND THE GLASS: "We build websites people can't stop touching." IONROOK, "We build systems that sell." Buttons: "Start a project" -> https://ionrook.com/contact and "Play again". Small credits.
+7. SATISFYING (29, 30, 31, 32), added in the toy-box pass: bubble wrap of IONROOK letters (pop, drag to pop a row, refills); a word that dissolves into cellular sand and reassembles; a slime blob (spring mesh) to poke, squish and pull; a word hanging from three ropes you swipe to cut, which crashes and squashes. Hint: "you've earned this."
+8. BAD WEBSITE (33, 34, 35, 36, 37), added in the toy-box pass: a cookie banner whose Accept runs away ("fine. accepted."); SUBSCRIBE / 50% OFF popup whack-a-mole with a kill counter; a loader you spin by hand until the page "loads"; a modal whose X shrinks on every miss and explodes when hit; an endless form you blast through with Enter. Ends on "we build the opposite." (Instrument Serif italic). Hint: "every website you hate, in one place."
+9. DON'T PRESS (28): one red button alone on the page. Pressing it cracks the screen from that point, then it shatters into falling glass (Voronoi shards with physics).
+10. BEHIND THE GLASS: "We build websites people can't stop touching." IONROOK, "We build systems that sell." Buttons: "Start a project" -> https://ionrook.com/contact and "Play again". Small credits.
 Across all chapters: colour wipe on chapter change (23), ink drop on empty space (24), scramble on menu words (25), echo trail of ghost letters behind the cursor (26).
+Secrets (toy-box pass): Konami code, or tapping the IONROOK name 7 times on phone, turns every letter into a bouncing ball for 10 seconds (38); 20 seconds idle and the letters fall asleep, droop and snore, and any move wakes them with a jolt (39); three hard shakes in a row trigger earthquake mode: the page shakes and everything falls (40).
+Finds (toy-box pass): every interaction 1 to 40 is a "find". "found N of 40" sits next to the broken counter, a toast names each new find, each chapter rotates a hint for one unfound interaction, and the ending reads the count (under 10 "you barely touched it.", 10 to 30 "not bad.", all "you touched everything. we should talk.").
 
 ========================================
 STEP 3 — COLOUR (strict)
@@ -80,6 +84,8 @@ Each chapter gets ONE accent. Never show two accents on screen at the same time.
 | MAGNET      | Bone       | Ink  | Cobalt  #2D4BFF        |
 | CHAOS       | Ink        | Bone | Butter  #FFD02E        |
 | WORLD       | Bone       | Ink  | Tomato  #FF4A2B        |
+| SATISFYING  | Ink        | Bone | Butter  #FFD02E        |
+| BAD WEBSITE | Bone       | Ink  | Tomato  #FF4A2B        |
 | DON'T PRESS | Ink        | Bone | Signal red #FF2E1F (the button and the crack only) |
 | ENDING      | Bone       | Ink  | Copper  #B5603A (back to the IONROOK brand) |
 Rules: no gradients, no glows, no neon, no purple. Accent goes on the letter being touched, the cursor ring, hints, and particles. All tokens live in tokens.css as CSS variables and switch per chapter. Check text contrast (WCAG AA) for every pairing.
@@ -143,7 +149,7 @@ No exclamation marks. No emojis.
 ========================================
 STEP 8 — REEL TOOLS (important for content)
 ========================================
-- Deep links to jump straight to a chapter for recording: ?ch=gravity, ?ch=rubber, ?ch=magnet, ?ch=chaos, ?ch=world, ?ch=press, ?ch=end.
+- Deep links to jump straight to a chapter for recording: ?ch=gravity, ?ch=rubber, ?ch=magnet, ?ch=chaos, ?ch=world, ?ch=satisfying, ?ch=bad, ?ch=press, ?ch=end. Add &fresh=1 to start from zero finds.
 - Reel mode: ?reel=1 hides the counter, chapter number and skip link, and shows a soft visible ripple wherever a finger touches, so viewers can see the taps in the recording.
 - A thin chapter counter bottom-left and a "skip to the button" link bottom-right (hidden in reel mode).
 - Meta tags: title "Don't touch anything | IONROOK", description, Open Graph image placeholder (1200x630, tell me to replace it), favicon from the IONROOK logo if I give it to you, otherwise a placeholder.

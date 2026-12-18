@@ -109,6 +109,12 @@
 [data-chapter="world"], :root[data-active="world"] {
   --bg: var(--bone); --fg: var(--ink); --accent: var(--tomato); --hint: var(--ink);
 }
+[data-chapter="satisfying"], :root[data-active="satisfying"] {
+  --bg: var(--ink); --fg: var(--bone); --accent: var(--butter); --hint: var(--butter);
+}
+[data-chapter="bad"], :root[data-active="bad"] {
+  --bg: var(--bone); --fg: var(--ink); --accent: var(--tomato); --hint: var(--ink);
+}
 [data-chapter="press"], :root[data-active="press"] {
   --bg: var(--ink); --fg: var(--bone); --accent: var(--signal); --hint: var(--bone);
 }

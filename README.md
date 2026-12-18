@@ -33,9 +33,12 @@ To check the production build locally:
 | `?ch=magnet` | MAGNET |
 | `?ch=chaos` | CHAOS |
 | `?ch=world` | WORLD |
+| `?ch=satisfying` | SATISFYING: bubble wrap, sand, slime, cut the rope |
+| `?ch=bad` | BAD WEBSITE: cookie banner, popups, loader, shrinking x, endless form |
 | `?ch=press` | the red button |
 | `?ch=end` | the ending |
-| `?reel=1` | hides the counter, chapter number and skip link, and shows a ripple wherever a finger touches |
+| `?reel=1` | hides the counters, chapter number and skip link, and shows a ripple wherever a finger touches; find toasts still show |
+| `?fresh=1` | forgets saved finds, so a recording starts at "found 0 of 40" |
 
 Combine them: `https://play.ionrook.com/?ch=rubber&reel=1`.
 

@@ -21,6 +21,8 @@ export const CHAPTERS = [
   { id: 'magnet', name: 'magnet', fonts: ['magnet'], font: '"Bricolage Grotesque"', load: () => import('../chapters/magnet.js') },
   { id: 'chaos', name: 'chaos', fonts: ['chaos'], font: '"Climate Crisis"', load: () => import('../chapters/chaos.js') },
   { id: 'world', name: 'world', fonts: ['world'], font: '"Fraunces"', load: () => import('../chapters/world.js') },
+  { id: 'satisfying', name: 'satisfying', fonts: ['anybody', 'hand'], font: '"Anybody"', load: () => import('../chapters/satisfying.js') },
+  { id: 'bad', name: 'bad website', fonts: ['magnet', 'serif', 'hand'], font: '"Bricolage Grotesque"', load: () => import('../chapters/bad.js') },
   { id: 'press', name: "don't press", fonts: ['serif', 'anybody'], font: '"Instrument Serif"', load: () => import('../chapters/press.js') },
   { id: 'end', name: 'behind the glass', fonts: ['serif', 'anybody'], font: '"Instrument Serif"', load: () => import('../chapters/ending.js') },
 ];
@@ -180,7 +182,7 @@ export function initChapters() {
 
   // deep link
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  const map = { end: 'end', ending: 'end', press: 'press', button: 'press' };
+  const map = { end: 'end', ending: 'end', press: 'press', button: 'press', bad: 'bad', 'bad-website': 'bad' };
   const start = env.startChapter && (map[env.startChapter] || env.startChapter);
   if (start && state.has(start)) {
     ensure(start).then(() => manager.goTo(start, { instant: true }));
