@@ -10,6 +10,7 @@ const INK = '#16130f';
 const BONE = '#ede8df';
 const SIGNAL = '#ff2e1f';
 const SIGNAL_BASE = '#8f1a10';
+import { find } from '../core/finds.js';
 
 export default function create(section) {
   const btn = section.querySelector('.big-red');
@@ -49,6 +50,7 @@ export default function create(section) {
   btn.addEventListener('click', (e) => {
     if (breaking) return;
     breaking = true;
+    find('press');
     btn.classList.add('is-pressed');
 
     // line the chapter up with the screen so the glass matches what you see

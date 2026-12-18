@@ -4,6 +4,9 @@
 import { addFx, theme } from './canvas.js';
 import { env } from '../core/env.js';
 import { input, on } from '../core/input.js';
+import { find } from '../core/finds.js';
+
+let spawned = 0;
 
 let word = 'TOUCH';
 let font = '"Anybody", sans-serif';
@@ -73,6 +76,7 @@ on('move', (e) => {
   lastX = e.clientX;
   lastY = e.clientY;
   if (ghosts.length > 28) ghosts.shift();
+  if (++spawned >= 30) find('trail');
   const fast = Math.min(1, input.speed / 2400);
   ghosts.push({
     ch: word[idx++ % word.length],

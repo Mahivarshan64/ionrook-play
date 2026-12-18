@@ -10,6 +10,7 @@ import { sound } from '../core/sound.js';
 import { ui } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { manager } from '../core/chapters.js';
+import { find } from '../core/finds.js';
 
 const REBUILD_MS = 2600;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -114,6 +115,7 @@ export default function create(section) {
   // ---------- touch: knock a letter askew ----------
   function knock(l, dir) {
     if (!assembled) return;
+    find('touch');
     lastTouch = performance.now();
     l.dy.v -= 260;
     l.sy.v -= 4;
@@ -157,6 +159,7 @@ export default function create(section) {
   enter.addEventListener('click', () => {
     sound.unlock();
     sound.click();
+    find('touch');
     manager.goTo('gravity');
   });
 

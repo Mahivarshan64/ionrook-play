@@ -12,6 +12,7 @@ import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
 import { ui } from '../core/ui.js';
 import { wake } from '../core/loop.js';
+import { find } from '../core/finds.js';
 import { addFx, theme } from '../fx/canvas.js';
 
 const BASE = { wght: 620, wdth: 100, opsz: 96 };
@@ -34,6 +35,8 @@ export default function create(section) {
   let hole = null; // {x, y, t}
   let stopHum = null;
   let wasLive = false;
+  let clingT = 0;
+  const lensed = new Set(); // letters the lens has passed over this sweep
 
   const R = () => (env.compact ? Math.max(170, innerWidth * 0.5) : Math.min(380, innerWidth * 0.26));
   const HOLD_MS = () => (env.touch ? 480 : 340);
@@ -67,6 +70,7 @@ export default function create(section) {
 
   function openHole(p, fixed = false) {
     hole = { x: p.x, y: p.y, t: 0, fixed };
+    if (!fixed) find('hole');
     stopHum = sound.hum();
     const h = hole;
     addFx({
@@ -229,6 +233,20 @@ export default function create(section) {
         paint(l, l.ox.x, l.oy.x, l.rot.x, s, s);
         if (!(l.ox.idle && l.oy.idle && l.sc.idle && l.rot.idle)) busy = true;
       }
+      // finds: a held cling, a push away, the lens swept across the word
+      let near = false;
+      for (const l of letters) {
+        const d = Math.hypot(p.x - l.hx, p.y - l.hy);
+        if (d < rad * 0.6) near = true;
+        if (live && !hole && d < Math.max(l.w, l.h) * 0.6) lensed.add(l);
+      }
+      if (live && near && !hole) {
+        if (repel) find('repel');
+        else if ((clingT += dt) > 0.8) find('cling');
+      } else clingT = 0;
+      if (!live) lensed.clear();
+      else if (lensed.size >= Math.ceil(letters.length * 0.8)) find('lens');
+
       if (live !== wasLive) {
         wasLive = live;
         busy = true;

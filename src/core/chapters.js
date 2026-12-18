@@ -11,6 +11,8 @@ import { loadFonts } from './fonts.js';
 import { ui } from './ui.js';
 import { theme } from '../fx/canvas.js';
 import { setTrailWord } from '../fx/trail.js';
+import { showHints, primeHints } from './hints.js';
+import { find } from './finds.js';
 
 export const CHAPTERS = [
   { id: 'arrival', name: 'arrival', fonts: ['anybody', 'hand'], font: '"Anybody"', load: () => import('../chapters/arrival.js') },
@@ -25,6 +27,7 @@ export const CHAPTERS = [
 
 const state = new Map(); // id -> { def, section, instance, loading, ratio }
 let active = null;
+let wipedSeen = 0; // chapters whose wipe actually played this visit
 
 function word(section) {
   return section.querySelector('.headline')?.getAttribute('aria-label') || section.dataset.word || '';
@@ -72,6 +75,7 @@ function setActive(id) {
   const idx = CHAPTERS.findIndex((c) => c.id === id);
   ui.setChapter(idx + 1, CHAPTERS.length, s.def.name);
   setTrailWord(word(s.section), s.def.font + ', sans-serif');
+  showHints(id, s.section);
   if (s.instance) s.instance.activate?.();
   else ensure(id);
   wake();
@@ -80,6 +84,7 @@ function setActive(id) {
 function wipe(section, instant = false) {
   if (section.classList.contains('is-wiped')) return;
   section.classList.add('is-wiped');
+  if (!instant && ++wipedSeen >= 4) find('wipe');
   const layer = section.querySelector('.wipe');
   if (!layer) return;
   if (instant || env.reduced) {
@@ -123,6 +128,7 @@ export const manager = {
 };
 
 export function initChapters() {
+  primeHints();
   for (const def of CHAPTERS) {
     const section = document.getElementById(def.id);
     if (section) state.set(def.id, { def, section, instance: null, loading: null, ratio: 0 });

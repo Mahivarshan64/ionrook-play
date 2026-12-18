@@ -15,6 +15,7 @@ import { ui } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { burst } from '../fx/particles.js';
 import { gooFilter } from '../fx/goo.js';
+import { find } from '../core/finds.js';
 
 const { Bodies, Body } = Matter;
 const YEAR_COLD = 1979;
@@ -34,6 +35,7 @@ export default function create(section) {
   layer.setAttribute('aria-hidden', 'true');
   section.appendChild(layer);
   const typed = []; // {el, body, w, h, born}
+  let typedCount = 0;
 
   const rig = createRig(section, letters, {
     gravity: 2.2,
@@ -57,6 +59,7 @@ export default function create(section) {
 
   // ---------- explode (15) ----------
   function explode(p) {
+    find('explode');
     let n = 0;
     for (const l of letters) {
       const dx = l.hx - p.x;
@@ -80,6 +83,7 @@ export default function create(section) {
   // ---------- shake (20) ----------
   function scatter() {
     if (!active) return;
+    find('shake');
     for (const l of letters) {
       const vx = (Math.random() - 0.5) * 46;
       const vy = -14 - Math.random() * 22;
@@ -96,6 +100,7 @@ export default function create(section) {
   // ---------- melt (16) ----------
   function startMelt() {
     melt.target = YEAR_HOT;
+    find('melt');
     head.el.style.filter = env.reduced ? '' : gooFilter();
     sound.melt();
     if (!melt.counted) {
@@ -162,6 +167,7 @@ export default function create(section) {
     Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.3);
     rig.addExtra(body);
     typed.push({ el, body, w, h });
+    if (++typedCount >= 3) find('type');
     sound.tick(size);
     wake();
   }

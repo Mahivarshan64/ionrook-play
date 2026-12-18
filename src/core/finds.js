@@ -1,0 +1,118 @@
+// Finds: every interaction on the site is something to discover.
+// find(id) records it once (localStorage, try/catch), bumps "found N of 40"
+// and slides in a toast with its name. hintFor(chapter) hands the rotating
+// hint line one interaction the visitor hasn't found yet.
+
+import { env } from './env.js';
+
+const KEY = 'ionrook-play-finds';
+
+// n matches the interaction numbers in CLAUDE.md.
+// hint: [mouse, touch]; a single string serves both.
+export const FINDS = [
+  { id: 'touch', n: 1, ch: 'arrival', name: 'you touched it. obviously.', hint: 'touch a letter. go on.' },
+  { id: 'drop', n: 2, ch: 'gravity', name: 'gravity’s enemy', hint: ['get close to a letter.', 'touch near a letter.'] },
+  { id: 'shove', n: 3, ch: 'gravity', name: 'bulldozer', hint: ['push the fallen ones around.', 'drag a finger through the pile.'] },
+  { id: 'squash', n: 4, ch: 'gravity', name: 'heavy landing', hint: 'throw one at the floor. hard.' },
+  { id: 'flick', n: 10, ch: 'gravity', name: 'throwing letters now. great.', hint: 'grab one and throw it.' },
+  { id: 'domino', n: 14, ch: 'gravity', name: 'domino theory', hint: 'knock over the row of i’s.' },
+  { id: 'stretch', n: 7, ch: 'rubber', name: 'rubber band menace', hint: 'drag a letter. further.' },
+  { id: 'pop', n: 8, ch: 'rubber', name: 'you popped it. happy?', hint: ['click one letter a lot.', 'tap one letter a lot.'] },
+  { id: 'jelly', n: 11, ch: 'rubber', name: 'jelly enthusiast', hint: ['hover over a few letters.', 'tap a few letters.'] },
+  { id: 'pluck', n: 13, ch: 'rubber', name: 'one-string orchestra', hint: 'pluck the line. a few times.' },
+  { id: 'cling', n: 5, ch: 'magnet', name: 'it really does like you', hint: ['hover near the word.', 'rest a finger near the word.'] },
+  { id: 'repel', n: 6, ch: 'magnet', name: 'restraining order', hint: ['hold shift.', 'use two fingers.'] },
+  { id: 'lens', n: 9, ch: 'magnet', name: 'looked closer', hint: ['sweep across the whole word.', 'slide a finger across the whole word.'] },
+  { id: 'hole', n: 17, ch: 'magnet', name: 'event horizon', hint: ['hold the mouse down. stay still.', 'hold one finger still.'] },
+  { id: 'explode', n: 15, ch: 'chaos', name: 'demolition expert', hint: ['double click.', 'double tap.'] },
+  { id: 'melt', n: 16, ch: 'chaos', name: 'you melted it. on purpose.', hint: 'try holding it.' },
+  { id: 'shake', n: 20, ch: 'chaos', name: 'shaking it won’t fix it.', hint: ['shake the mouse.', 'shake your phone.'] },
+  { id: 'type', n: 21, ch: 'chaos', name: 'you added letters. bold.', hint: ['type something.', 'press type. type something.'] },
+  { id: 'warp', n: 22, ch: 'cross', name: 'speed reader', hint: 'scroll fast. really fast.' },
+  { id: 'swing', n: 12, ch: 'world', name: 'puppeteer', hint: 'swing a letter right over the top.' },
+  { id: 'moon', n: 18, ch: 'world', name: 'upside down, on purpose.', hint: 'press the moon.' },
+  { id: 'tilt', n: 19, ch: 'world', name: 'tilted', hint: ['move the mouse to one side.', 'tilt your phone.'] },
+  { id: 'spin', n: 27, ch: 'world', name: 'you spun the world.', hint: 'drag the empty bits.' },
+  { id: 'press', n: 28, ch: 'press', name: 'you pressed it. we said don’t.', hint: 'there’s a button at the end.' },
+  { id: 'wipe', n: 23, ch: 'cross', name: 'still scrolling', hint: 'keep scrolling.' },
+  { id: 'ink', n: 24, ch: 'cross', name: 'ink blot test', hint: 'tap the empty space.' },
+  { id: 'scramble', n: 25, ch: 'cross', name: 'decoder ring', hint: ['hover the small words.', 'tap the small words.'] },
+  { id: 'trail', n: 26, ch: 'cross', name: 'you leave a trail.', hint: ['move fast.', 'drag a finger across the page.'] },
+  { id: 'bubble', n: 29, ch: 'satisfying', name: 'professional popper', hint: ['drag across the bubbles.', 'run a finger along a row.'] },
+  { id: 'sand', n: 30, ch: 'satisfying', name: 'sandcastle demolition', hint: ['drag through the sand.', 'drag a finger through the sand.'] },
+  { id: 'slime', n: 31, ch: 'satisfying', name: 'don’t eat the slime.', hint: 'pull the slime. let go.' },
+  { id: 'rope', n: 32, ch: 'satisfying', name: 'cut loose', hint: 'swipe through all three ropes.' },
+  { id: 'cookie', n: 33, ch: 'bad', name: 'cookie catcher', hint: 'accept the cookies. if you can.' },
+  { id: 'whack', n: 34, ch: 'bad', name: 'popup assassin', hint: 'smack the popups.' },
+  { id: 'loader', n: 35, ch: 'bad', name: 'it finally loaded.', hint: 'spin the loader. faster.' },
+  { id: 'close', n: 36, ch: 'bad', name: 'found the x.', hint: 'close the popup. the x shrinks.' },
+  { id: 'form', n: 37, ch: 'bad', name: 'form survivor', hint: ['fill in the form. hit enter fast.', 'fill in the form. hit next fast.'] },
+  { id: 'cheat', n: 38, ch: 'secret', name: 'cheat code', hint: ['there’s a famous code. up, up.', 'tap the ionrook name seven times.'] },
+  { id: 'sleep', n: 39, ch: 'secret', name: 'you left. they slept.', hint: 'leave it alone for a while.' },
+  { id: 'quake', n: 40, ch: 'secret', name: 'seismic event', hint: ['shake the mouse. three times, quickly.', 'shake your phone hard. three times.'] },
+];
+
+export const TOTAL = FINDS.length;
+const byId = new Map(FINDS.map((f) => [f.id, f]));
+
+let found = new Set();
+try {
+  if (new URLSearchParams(location.search).get('fresh') === '1') localStorage.removeItem(KEY);
+  const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+  if (Array.isArray(raw)) found = new Set(raw.filter((id) => byId.has(id)));
+} catch {
+  /* storage blocked: finds last for this visit only */
+}
+
+const listeners = new Set();
+export function onFind(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify([...found]));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function find(id) {
+  const f = byId.get(id);
+  if (!f || found.has(id)) return false;
+  found.add(id);
+  save();
+  for (const fn of listeners) fn(f, found.size);
+  return true;
+}
+
+export const finds = {
+  get count() {
+    return found.size;
+  },
+  has: (id) => found.has(id),
+  get all() {
+    return found.size === TOTAL;
+  },
+};
+
+export function hintText(f) {
+  const h = f.hint;
+  return Array.isArray(h) ? h[env.touch ? 1 : 0] : h;
+}
+
+// Unfound finds for a chapter, falling back to the page-wide ones.
+export function unfound(ch) {
+  const own = FINDS.filter((f) => f.ch === ch && !found.has(f.id));
+  if (own.length) return own;
+  return FINDS.filter((f) => f.ch === 'cross' && !found.has(f.id));
+}
+
+// The ending reads the count.
+export function verdict(n = found.size) {
+  if (n >= TOTAL) return 'you touched everything. we should talk.';
+  if (n >= 31) return 'nearly all of it. we noticed.';
+  if (n >= 10) return 'not bad.';
+  return 'you barely touched it.';
+}

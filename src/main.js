@@ -16,6 +16,7 @@ import { initScramble } from './fx/scramble.js';
 import { inkDrop } from './fx/ink.js';
 import { initWarp } from './fx/warp.js';
 import './fx/trail.js';
+import { find } from './core/finds.js';
 
 // hints and counter use Shantell Sans; fetch it right after the arrival font
 loadFont('hand');
@@ -42,6 +43,7 @@ on('down', (e) => {
   if (!(t instanceof Element) || t.closest(NOT_EMPTY) || !t.closest('.chapter')) return;
   if (t.closest('#press')) return; // the glass page stays clean
   inkDrop(e.clientX, e.clientY);
+  find('ink');
   sound.tick(18);
 });
 

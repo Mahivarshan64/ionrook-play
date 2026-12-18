@@ -1,13 +1,21 @@
-// 8. BEHIND THE GLASS: the offer. "Play again" resets every chapter and
-// goes back to the top.
+// BEHIND THE GLASS: the offer. The score line reads how much the visitor
+// found. "Play again" resets every chapter and goes back to the top.
 
 import { sound } from '../core/sound.js';
 import { manager } from '../core/chapters.js';
+import { finds, onFind, verdict, TOTAL } from '../core/finds.js';
 
 export default function create(section) {
   const again = section.querySelector('.play-again');
   const line = section.querySelector('.end-line');
+  const score = section.querySelector('.end-score');
   line.setAttribute('tabindex', '-1'); // focus target after the glass falls
+
+  const write = () => {
+    score.textContent = `found ${finds.count} of ${TOTAL}. ${verdict()}`;
+  };
+  write();
+  onFind(write);
 
   again.addEventListener('click', () => {
     sound.click();
@@ -15,5 +23,7 @@ export default function create(section) {
     document.querySelector('#arrival .enter')?.focus({ preventScroll: true });
   });
 
-  return {};
+  return {
+    activate: write,
+  };
 }

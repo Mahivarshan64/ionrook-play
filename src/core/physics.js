@@ -122,7 +122,10 @@ export function createRig(section, letters, opts = {}) {
       x = l.rest.x;
       y = l.rest.y;
     }
-    if (l.state === 'home' && !silent) ui.broke(1);
+    if (l.state === 'home' && !silent) {
+      ui.broke(1);
+      o.onLoosen?.(l);
+    }
     l.state = 'loose';
     l.counted = !silent;
     l.body = makeBody(l, x, y, a);
@@ -221,6 +224,7 @@ export function createRig(section, letters, opts = {}) {
     const nvx = Math.max(-cap, Math.min(cap, vx * k));
     const nvy = Math.max(-cap, Math.min(cap, vy * k));
     if (Math.hypot(nvx, nvy) > 4) Body.setVelocity(grab.body, { x: nvx, y: nvy });
+    if (Math.hypot(nvx, nvy) > 14) o.onFlick?.();
     grab = null;
     poke();
   }
@@ -250,13 +254,18 @@ export function createRig(section, letters, opts = {}) {
       const b = pair.bodyB.parent || pair.bodyB;
       const rel = Math.hypot(a.velocity.x - b.velocity.x, a.velocity.y - b.velocity.y);
       if (rel < 2.5) continue;
+      const byCursor = a.label === 'cursor' || b.label === 'cursor';
       for (const body of [a, b]) {
         const l = bodyToLetter.get(body);
         if (!l) continue;
         const amt = Math.min(0.32, rel * 0.022);
         l.sq.v += amt * 40;
-        if (a.label === 'cursor' || b.label === 'cursor') continue;
+        if (byCursor) {
+          o.onShove?.(l, rel);
+          continue;
+        }
         sound.thud(l.size, Math.min(1, rel / 16));
+        if (rel > 11) o.onHardImpact?.(l, rel);
       }
     }
   });
@@ -289,6 +298,7 @@ export function createRig(section, letters, opts = {}) {
         ui.broke(1);
         l.el.classList.add('is-hot');
         poke();
+        o.onTopple?.(letters.filter((d) => d.keepBody && d.counted).length);
       }
     }
 

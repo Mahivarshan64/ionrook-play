@@ -297,6 +297,49 @@ export const sound = {
 
   // Synthesised glass break (no sample shipped): a noise burst plus a shower
   // of short, inharmonic high pings scattered over ~1.2s.
+  // a find: two soft notes a fifth apart
+  chime() {
+    if (!ready() || !gate('chime', 200)) return;
+    const t = ctx.currentTime;
+    tone(t, { type: 'triangle', from: 784, dur: 0.22, gain: 0.14 });
+    tone(t + 0.09, { type: 'triangle', from: 1175, dur: 0.34, gain: 0.12 });
+  },
+
+  // bubble wrap: a crisp snap, slightly different every time
+  bubble() {
+    if (!ready() || !gate('bubble', 18)) return;
+    const t = ctx.currentTime;
+    noise(t, 0.035, { type: 'bandpass', freq: rand(2600, 4200), q: 2.5, gain: 0.55, attack: 0.001 });
+    tone(t, { type: 'sine', from: rand(900, 1300), to: 260, dur: 0.05, gain: 0.18, glide: 0.04 });
+  },
+
+  // dry grains pouring; amt 0..1
+  sand(amt = 0.5) {
+    if (!ready() || !gate('sand', 70)) return;
+    noise(ctx.currentTime, 0.09, { type: 'highpass', freq: 4200, gain: 0.05 + amt * 0.12, attack: 0.01 });
+  },
+
+  // scissors through rope
+  snip() {
+    if (!ready() || !gate('snip', 40)) return;
+    const t = ctx.currentTime;
+    noise(t, 0.04, { type: 'highpass', freq: 3500, gain: 0.5, attack: 0.001 });
+    tone(t, { type: 'square', from: 2600, to: 1400, dur: 0.025, gain: 0.06 });
+  },
+
+  // three rising notes: the page "loaded"
+  cheer() {
+    if (!ready() || !gate('cheer', 400)) return;
+    const t = ctx.currentTime;
+    [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.08, { type: 'triangle', from: f, dur: 0.25, gain: 0.13 }));
+  },
+
+  // a tiny snore: low filtered noise swelling and falling
+  snore() {
+    if (!ready() || !gate('snore', 900)) return;
+    noise(ctx.currentTime, 0.7, { type: 'lowpass', freq: 260, q: 4, gain: 0.08, attack: 0.35 });
+  },
+
   glass() {
     if (!ctx || ctx.state !== 'running' || muted) return;
     const t = ctx.currentTime;

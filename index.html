@@ -29,7 +29,7 @@
   <body>
     <p id="kbd-help" class="sr-only">Press Enter to break it. It fixes itself.</p>
     <a class="ui ui-skip" href="#press" data-scramble><span class="scr">skip to the button</span></a>
-    <p class="ui ui-counter">things you broke: <b>0</b></p>
+    <p class="ui ui-counter"><span>things you broke: <b class="n-broke">0</b></span> <span class="ui-found">found <b class="n-found">0</b> of <span class="n-total">40</span></span></p>
     <button class="ui ui-mute" type="button" aria-pressed="true" aria-label="Sound is on. Mute">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
@@ -39,6 +39,7 @@
     </button>
     <p class="ui ui-chapter" aria-hidden="true">arrival, 1 of 8</p>
     <p class="ui ui-toast" role="status" aria-live="polite"></p>
+    <p class="ui ui-find" role="status" aria-live="polite"><b class="find-name"></b> <span class="find-count"></span></p>
 
     <main>
       <section class="chapter is-active" id="arrival" data-chapter="arrival" aria-labelledby="h-arrival">
@@ -58,7 +59,7 @@
         <h2 class="headline" id="h-gravity" aria-label="Gravity"><span class="word">GRAVITY</span></h2>
         <div class="chapter-copy">
           <p class="hint hint-main">it was fine until you showed up.</p>
-          <p class="hint howto"><span data-mouse>get close. grab one. throw it.</span><span data-touch>touch it. grab one. throw it.</span></p>
+          <p class="hint howto" aria-live="off"></p>
         </div>
         <div class="dominoes" aria-hidden="true"><span class="word">IIIIIIIIIIII</span></div>
       </section>
@@ -71,7 +72,7 @@
         </div>
         <div class="chapter-copy">
           <p class="hint hint-main">pull. harder.</p>
-          <p class="hint howto"><span data-mouse>drag a letter. click one a lot. pluck the line.</span><span data-touch>drag a letter. tap one a lot. pluck the line.</span></p>
+          <p class="hint howto" aria-live="off"></p>
         </div>
       </section>
 
@@ -80,7 +81,7 @@
         <h2 class="headline" id="h-magnet" aria-label="Magnet"><span class="word">MAGNET</span></h2>
         <div class="chapter-copy">
           <p class="hint hint-main">it likes you.</p>
-          <p class="hint howto"><span data-mouse>hold shift to push it away. hold the mouse down for a black hole.</span><span data-touch>hold still for a black hole. two fingers to push it away.</span></p>
+          <p class="hint howto" aria-live="off"></p>
         </div>
       </section>
 
@@ -89,7 +90,7 @@
         <h2 class="headline" id="h-chaos" aria-label="Chaos"><span class="word">CHAOS</span></h2>
         <div class="chapter-copy">
           <p class="hint hint-main">go on. make a mess.</p>
-          <p class="hint howto"><span data-mouse>double click. hold. shake the mouse. type.</span><span data-touch>double tap. hold. shake your phone. type.</span></p>
+          <p class="hint howto" aria-live="off"></p>
           <div class="chapter-tools">
             <button class="tool type-btn" type="button" data-scramble><span class="scr">type</span></button>
             <button class="tool tilt-btn" type="button" hidden data-scramble><span class="scr">enable shake</span></button>
@@ -107,7 +108,7 @@
         </div>
         <div class="chapter-copy">
           <p class="hint hint-main">tilt your phone. we dare you.</p>
-          <p class="hint howto"><span data-mouse>move the mouse. drag the empty bits. press the moon.</span><span data-touch>tilt it. drag the empty bits. press the moon.</span></p>
+          <p class="hint howto" aria-live="off"></p>
           <div class="chapter-tools">
             <button class="tool moon" type="button" aria-pressed="false" aria-label="Flip gravity">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" fill="currentColor" /></svg>
@@ -127,6 +128,7 @@
       <section class="chapter" id="end" data-chapter="end" aria-labelledby="h-end">
         <div class="wipe" aria-hidden="true"></div>
         <h2 class="end-line" id="h-end">We build websites people can’t stop touching.</h2>
+        <p class="end-score" aria-live="polite"></p>
         <p class="end-brand"><span class="end-mark">IONROOK.</span> <span class="end-tag">We build systems that sell.</span></p>
         <div class="end-actions">
           <a class="btn btn-primary" href="https://ionrook.com/contact" data-scramble><span class="scr">Start a project</span></a>

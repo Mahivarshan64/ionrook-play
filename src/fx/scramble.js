@@ -1,11 +1,16 @@
 // Scramble (25): small UI words decode themselves on hover and focus.
 
 import { env } from '../core/env.js';
+import { find } from '../core/finds.js';
+
+let runs = 0;
 
 const GLYPHS = 'abcdefghijkmnopqrstuvwxyz/\\_-=+*';
 
 function run(el) {
-  if (env.reduced || el._scr) return;
+  if (el._scr) return;
+  if (++runs >= 3) find('scramble');
+  if (env.reduced) return;
   const text = el.dataset.text;
   const w = el.getBoundingClientRect().width;
   el.style.display = 'inline-block';

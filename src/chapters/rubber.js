@@ -12,6 +12,7 @@ import { sound } from '../core/sound.js';
 import { ui } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { burst } from '../fx/particles.js';
+import { find } from '../core/finds.js';
 
 const NOTES = [196, 220, 261.63, 293.66, 329.63, 392, 440]; // G major pentatonic-ish, left to right
 const POP_REGROW = 2.2;
@@ -44,7 +45,10 @@ export default function create(section) {
   };
   const letterOf = (t) => letters.find((l) => l.el === t || l.el.contains(t));
 
+  let wobbles = 0;
+  let twangs = 0;
   function jelly(l, k = 1) {
+    if (++wobbles >= 8) find('jelly');
     l.jx.v += 4 * k;
     l.jy.v -= 4 * k;
     wake();
@@ -114,6 +118,7 @@ export default function create(section) {
     });
     sound.pop(l.size);
     ui.broke(1);
+    find('pop');
     l.popped = true;
     anyPopped = true;
     l.regrow = env.reduced ? 0.6 : POP_REGROW;
@@ -159,6 +164,7 @@ export default function create(section) {
     line.t = 0;
     line.vib = true;
     line.freq = noteAt(line.gx, amp);
+    if (++twangs >= 3) find('pluck');
     sound.pluck(line.freq, Math.min(1, Math.abs(amp) / (line.h * 0.5) + 0.25));
     pluckEl.classList.add('is-hot');
     wake();
@@ -285,6 +291,7 @@ export default function create(section) {
           if (tension > 0.72 && !l.hardCounted) {
             l.hardCounted = true;
             ui.broke(1);
+            find('stretch');
           }
         }
         busy = true;

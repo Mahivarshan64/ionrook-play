@@ -12,6 +12,7 @@ import { sound } from '../core/sound.js';
 import { ui } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { Spring } from '../core/spring.js';
+import { find } from '../core/finds.js';
 
 const { Engine, Bodies, Body, Composite, Constraint, Query, Events } = Matter;
 const STEP = 1000 / 120;
@@ -37,6 +38,7 @@ export default function create(section) {
   let spin = null; // {x, a0}
   const angle = new Spring(0, { k: 14, d: 5.5 }); // stage rotation, springs home slowly
   let angleVel = 0;
+  let tiltT = 0;
   const cursor = Bodies.circle(-9999, -9999, 26, { isStatic: true });
   Composite.add(world, cursor);
   let lines = [];
@@ -157,7 +159,10 @@ export default function create(section) {
     flipped = !flipped;
     moonBtn.setAttribute('aria-pressed', String(flipped));
     sound.whoosh(0.5, flipped);
-    if (flipped) ui.broke(letters.length);
+    if (flipped) {
+      ui.broke(letters.length);
+      find('moon');
+    }
     for (const l of letters) Body.setAngularVelocity(l.body, (Math.random() - 0.5) * 0.2);
     poke();
   });
@@ -210,6 +215,7 @@ export default function create(section) {
         angle.target = angle.x;
         angleVel = (deg / Math.max(dt, 1 / 120)) * 0.6;
         if (Math.abs(angle.x) > 50) messy = true;
+        if (Math.abs(angle.x) > 90) find('spin');
       } else {
         angle.step(dt);
       }
@@ -222,6 +228,10 @@ export default function create(section) {
       let gx = 0;
       if (motion.enabled && env.touch) gx = motion.tiltX * 1.3;
       else if (!env.touch && inside && input.present) gx = ((input.x - r.left) / r.width - 0.5) * 1.6;
+      // a real lean, held for a second, counts as finding the tilt
+      if (Math.abs(gx) > 0.55) {
+        if ((tiltT += dt) > 1) find('tilt');
+      } else tiltT = 0;
       const gy = flipped ? -G : G;
       const a = (-angle.x * Math.PI) / 180;
       engine.gravity.x = gx * Math.cos(a) - gy * Math.sin(a);
@@ -261,6 +271,7 @@ export default function create(section) {
         if (!l.swung && Math.abs(tip) > Math.PI / 2.2) {
           l.swung = true;
           ui.broke(1);
+          find('swing');
           poke();
         }
         const ax = b.position.x + (-Math.sin(b.angle) * -l.h * 0.43);

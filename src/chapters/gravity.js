@@ -9,9 +9,11 @@ import { input } from '../core/input.js';
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
 import { wake } from '../core/loop.js';
+import { find } from '../core/finds.js';
 
 export default function create(section) {
   const head = headline(section, { fill: 0.92, maxVh: 0.22 });
+  let shoves = 0;
   const domEl = section.querySelector('.dominoes');
   const dominoes = split(domEl);
   const all = [...head.letters, ...dominoes];
@@ -34,6 +36,12 @@ export default function create(section) {
     friction: 0.75,
     density: 0.005,
     rebuildMs: 3600,
+    onLoosen: (l) => !l.keepBody && find('drop'),
+    // a real shove, not the brush of a letter dropping past the pointer
+    onShove: (l, rel) => rel > 5 && ++shoves >= 6 && find('shove'),
+    onHardImpact: () => find('squash'),
+    onFlick: () => find('flick'),
+    onTopple: (n) => n >= 4 && find('domino'),
     floor: () => section.clientHeight * (env.compact ? 0.8 : 0.93),
     // squash: wider on impact through the real wdth axis, plus a scale squash
     squash(l, q) {
