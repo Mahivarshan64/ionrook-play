@@ -184,7 +184,18 @@ export function initChapters() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const map = { end: 'end', ending: 'end', press: 'press', button: 'press', bad: 'bad', 'bad-website': 'bad' };
   const start = env.startChapter && (map[env.startChapter] || env.startChapter);
-  if (start && state.has(start)) {
+  // a single toy: ?ch=sand, ?ch=cookie ... lands on that station, centred
+  const TOYS = { close: 'closex', x: 'closex', bubble: 'bubbles', bubblewrap: 'bubbles', popup: 'popups', cookies: 'cookie', loading: 'loader' };
+  const toy = start && !state.has(start) && /^[a-z-]+$/.test(start) && document.querySelector(`[data-toy="${TOYS[start] || start}"]`);
+  if (toy) {
+    const id = toy.closest('.chapter').id;
+    const centre = () => {
+      CHAPTERS.slice(0, CHAPTERS.findIndex((c) => c.id === id) + 1).forEach((c) => wipe(state.get(c.id).section, true));
+      toy.scrollIntoView({ behavior: 'auto', block: 'center' });
+    };
+    ensure(id).then(centre);
+    setTimeout(centre, 400);
+  } else if (start && state.has(start)) {
     ensure(start).then(() => manager.goTo(start, { instant: true }));
     // fonts may shift layout once more after load
     setTimeout(() => manager.goTo(start, { instant: true }), 400);
