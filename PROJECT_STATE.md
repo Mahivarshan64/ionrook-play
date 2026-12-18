@@ -1,56 +1,316 @@
 # PROJECT_STATE
 
-Live status of play.ionrook.com. Update after every phase.
+Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-## Done
+Last updated: 2026-12-18. All six build phases are done and committed. Nothing has been pushed; Mahi pushes.
 
-### Phase 1: foundation + ARRIVAL
-- Vite + plain JS modules. Deps: matter-js, gsap. Dev dep: vite.
-- `src/core`: env flags (reel, reduced motion, touch, breakpoints, body caps), one rAF loop that sleeps when idle, font loader (Anybody preloaded, every other face fetched by the FontFace API when its chapter is near), unified pointer input (velocity, multi-touch, shake, device motion/tilt behind iOS permission), Web Audio synth (thud, tick, click, pop, squeak, boing, inflate, pluck via Karplus-Strong, whoosh, hum, melt, crack, synthesised glass), springs, letter type system (split, phone fit with canvas measureText + one DOM correction, home measurement, throttled transform + font-variation writes), chapter manager (lazy-loads chapter code, runs only the most visible chapter, colour wipe once per chapter, deep links), fixed UI (counter, mute, chapter counter, skip link, toast), custom cursor, reel ripple.
-- `src/fx`: shared overlay canvas (draws only while something is alive), particles, ink drop, ghost-letter trail, scramble.
-- ARRIVAL: fragments assemble with a 000 to 100 counter; touch a letter to knock it askew (counts as broken), fixes itself after 2.6s with "fixed it. again."; "tap to enter" unlocks sound and scrolls to GRAVITY.
-- Fonts self-hosted, Latin subset, every requested axis confirmed through the Google Fonts API (Anybody wdth/wght, Shantell BNCE/INFM, Bricolage opsz/wdth/wght, Climate Crisis YEAR, Fraunces SOFT/WONK).
+---
 
-### Phase 2: strongest reels
-- `src/core/physics.js`: shared matter-js rig. Letters are home / loose / returning; 120Hz substeps; cursor is a static circle walked along the pointer path each substep so it really shoves; grab + flick via constraint; impact squash (scale + real variable axis) with thuds pitched by size; auto rebuild after 3.4s of quiet with "fixed it. again."; body cap (60 phone / 140 laptop); "keepBody" letters for dominoes.
-- GRAVITY (2, 3, 4, 10, 14 all done): proximity drop, cursor push, squash on impact (Anybody wdth), grab and flick, domino row of I's on the floor.
-- RUBBER (7, 8, 11, 13 all done): drag stretch with volume preserved and rubbery resistance, wobbly snap-back, BNCE/INFM axes follow tension, tap to inflate then pop into particles and regrow, jelly wobble on hover/tap, pluckable ruled line (Karplus-Strong note picked by where you pull; mouse can strum it).
-- DON'T PRESS: Voronoi cracks spread in signal red from the press point with a short shake, then shards (pre-rendered per shard) fall with matter-js, released outward from the impact; counter adds one per shard; page swaps to the ending behind the glass.
-- ENDING: serif line, IONROOK mark, Start a project / Play again (resets every chapter, back to top), credits.
+## 1. Status at a glance
 
-### Phase 3: MAGNET
-- MAGNET (5, 6, 9, 17 all done): springs, no physics engine. Letters lean in and nearly stick when close, spring home when the pointer leaves; Shift / right-click / two fingers push them away; fish-eye on real axes (wght up at the lens, wdth + opsz squeezed in the ring) plus scale; hold the mouse still 340ms (phone: one finger still 480ms) for a black hole that drifts after the pointer, spirals the word in (counts each swallowed letter) and spits it back out on release.
-- Phone gesture note: the brief maps both repel and black hole to "two fingers". They can not share a gesture, so on touch: two fingers = repel, one finger held still = black hole (mirrors "hold the mouse button" on desktop).
-- Fix: input events now wake the sleeping frame loop on touch devices too.
+| Phase | State |
+| --- | --- |
+| 1 Setup, core systems, ARRIVAL | done |
+| 2 Gravity drop, cursor push, rubber stretch, inflate/pop, don't press + shatter, ending | done |
+| 3 Rest of GRAVITY, RUBBER, MAGNET | done |
+| 4 CHAOS, WORLD | done |
+| 5 Cross-chapter fx, reduced motion, a11y, performance, Lighthouse, responsive QA | done |
+| 6 vercel.json, README | done |
 
-### Phase 4: CHAOS + WORLD
-- CHAOS (15, 16, 20, 21, 22 all done): double click / double tap explodes from the tap point, slow regather (soft return springs); long-press melts through the real YEAR axis 1979 to 2048 plus the goo filter and a sag, refreezes on release; mouse shake or device shake scatters; keyboard (phone: "type" button + hidden input) drops letters into the pile, capped and cleared on rebuild; scroll warp skews and stretches every headline with scroll speed (gsap ScrollTrigger velocity, elastic spring back).
-- WORLD (12, 18, 19, 27 all done): each letter is a matter-js pendulum on its own SVG string, staggered lengths; moon flips gravity; mouse x (phone: tilt) leans gravity; drag empty space to spin the stage, gravity stays screen-down so letters re-find down; Fraunces SOFT / WONK follow swing speed; letters collide and clack; after a quiet spell gravity, spin and moon reset with "fixed it. again."
-- iOS-only "enable shake" / "enable tilt" buttons (Chrome exposes the same API but needs no prompt, so it is hidden there).
-- Fixes: [hidden] beats author display rules; fallen letters never block buttons.
+Measured results:
+- Lighthouse on mobile, production build:
+  - Performance 94 to 98 over three clean runs. One run that overlapped a build scored 60, which was noise.
+  - Accessibility 100, best practices 100, SEO 100.
+  - LCP about 2.1 to 2.5s, CLS 0.04, TBT 30 to 150ms.
+- Bundle: the entry is 55 KB gzip and includes gsap + ScrollTrigger. matter-js is a separate lazy chunk of 26 KB gzip that loads only with the physics chapters.
+- Screenshots at 390x844, 768x1024, 1440x900 and 1920x1080 show no horizontal overflow and no console errors in any chapter.
 
-### Phase 5: accessibility, reduced motion, performance, QA
-- Keyboard play: Tab reaches each chapter's word (visible focus ring in the text colour, 3:1 on both grounds); Enter or Space breaks it the way that chapter does (arrival knocks a letter, gravity drops the word, rubber inflates, magnet opens a black hole and spits, chaos explodes, world flings). Described by a hidden line for screen readers.
-- Buttons all carry labels; counter no longer announces every break (too noisy for screen readers).
-- Reduced motion: no assembly, no wipe, no shake or scroll warp, springs settle instantly, glass skips straight to the ending. Fixed a real bug found here: the old blanket 1ms transition made font-size transition too, so every headline was measured at the wrong size. Transitions are now off under reduced motion.
-- Fixed: re-layout (phone URL bar resize) measured against widths locked by the previous pass.
-- Shantell Sans trimmed from 174 KB to 92.5 KB (SPAC pinned, weight 400 to 800, BNCE and INFM kept). Contextual alternates were dropped in the trim.
-- Lighthouse mobile on the production build: performance 94 to 98 across three clean runs, accessibility 100, best practices 100, SEO 100 after adding robots.txt (was 92 without it). LCP 2.5s, CLS 0.04, TBT 150ms. Entry bundle 55 KB gzip; matter-js loads only with the physics chapters (26 KB gzip).
-- Responsive QA at 390x844, 768x1024, 1440x900 and 1920x1080: no horizontal overflow, no console errors, every chapter reviewed by screenshot. Hints now wrap without orphans.
+---
 
-### Phase 6: deploy setup
-- vercel.json: Vite build to dist, long cache on hashed assets, 30-day cache on fonts, basic security headers.
-- README: how to run, how to test on a phone, reel links, step-by-step deploy to play.ionrook.com on Vercel.
-- public/og.png: a real 1200x630 placeholder share card set in the site's own type, so links don't preview broken before the final image exists.
+## 2. What's built, by chapter and interaction number
 
-## Next
-- All six phases are done. Open items are Mahi's: final OG image, IONROOK favicon, push to GitHub, connect Vercel, add the play CNAME, test on a real phone (see README).
+**1. ARRIVAL** (`src/chapters/arrival.js`)
+- (1) Each glyph splits into 3 clip-path fragments that fly in (gsap, expo.out, 1.05s plus a 0.7s random stagger) while a counter ticks 000 to 100.
+- Touching a letter knocks it askew. That counts as broken, and it fixes itself 2.6s after the last touch with "fixed it. again."
+- The letters flinch on hover.
+- "tap to enter" unlocks sound and scrolls to GRAVITY.
 
-## Known issues / decisions
-- Accent contrast: Tomato on Bone (2.7:1) and Copper on Ink/Bone (4.1 / 3.7:1) fail AA for small text, so hint text stays Ink/Bone in ARRIVAL, GRAVITY, WORLD, ENDING with the accent as an underline. Touched headline letters still turn accent (large, transient).
-- OG image (public/og.png) and favicon (public/favicon.svg) are placeholders to replace.
-- Glass break is synthesised with Web Audio; no CC0 sample was downloaded.
-- Phone gestures: two fingers = repel, one finger held still = black hole (the brief gave both to two fingers).
+**2. GRAVITY** (`src/chapters/gravity.js`, built on the physics rig)
+- (2) Letters drop loose when the pointer is within `max(w,h)*0.5 + 54px` (48px on touch).
+- (3) The cursor is a solid static circle: radius 26 on mouse, 34 on touch. It is walked along the pointer path every substep, so it really shoves letters.
+- (4) Squash on impact uses the real `wdth` axis plus a scale squash, with a thud pitched by letter size.
+- (10) Grab with pointer capture and flick to throw.
+- (14) A row of 12 "I" dominoes stands on the floor; each one that topples counts.
 
-## QA tooling
-- Screenshots via puppeteer-core driving local Chrome (kept outside the repo).
+**3. RUBBER** (`src/chapters/rubber.js`, springs only, no physics engine)
+- (7) Drag stretches a letter. Volume is preserved, with rubbery resistance, and it snaps back with a wobble.
+- (8) Each tap inflates by 0.2. The 5th tap pops the letter into particles, and it regrows after 2.2s.
+- (11) Jelly wobble on hover and tap. The BNCE and INFM axes follow the tension.
+- (13) A pluckable ruled line. Karplus-Strong note, G pentatonic from left to right; the mouse can strum it.
+
+**4. MAGNET** (`src/chapters/magnet.js`, springs only)
+- (5) Letters cling to the cursor and spring home.
+- (6) Repel with Shift, right-click, or two fingers on touch.
+- (9) Fish-eye on real axes: `wght` rises at the lens, `wdth` and `opsz` squeeze in the ring, plus scale.
+- (17) Black hole: hold the mouse still 340ms (one finger still 480ms on touch).
+  - It drifts after the pointer and spirals the letters in, counting each one swallowed.
+  - It spits them out on release.
+
+**5. CHAOS** (`src/chapters/chaos.js`, physics rig)
+- (15) Double click or double tap explodes the word from that point. It regathers slowly (return spring k 55, d 10).
+- (16) Long-press, 520ms, melts the word through the real `YEAR` axis (1979 to 2048), plus the goo filter and a sag. It refreezes on release.
+- (20) A mouse shake or a device shake scatters the letters.
+- (21) Typing drops your letters into the pile. On phone there is a "type" button with a hidden input. Typed letters are capped and cleared on rebuild.
+- (22) Fast scrolling skews and stretches every headline (`src/fx/warp.js`, ScrollTrigger velocity, elastic return).
+
+**6. WORLD** (`src/chapters/world.js`, matter-js pendulums)
+- (12) Each letter hangs on its own SVG string, with staggered lengths.
+- (18) The moon button flips gravity.
+- (19) Mouse x leans gravity; on phone, tilt does.
+- (27) Dragging empty space spins the stage (angle spring k 14, d 5.5). Gravity stays screen-down, so letters re-find down.
+- The Fraunces SOFT and WONK axes follow swing speed.
+- After 4.2s of quiet, everything resets.
+
+**7. DON'T PRESS** (`src/chapters/press.js` + `src/fx/shatter.js`)
+- (28) Pressing the red button sends Voronoi cracks out from the press point in signal red, with a short shake.
+- The screen then breaks into shards that fall with matter-js. Each shard adds one to the counter.
+- The page swaps to the ending behind the glass.
+
+**8. ENDING** (`src/chapters/ending.js`)
+- The serif line, the IONROOK mark and tagline, "Start a project" (https://ionrook.com/contact) and "Play again".
+- Play again resets every chapter and goes back to the top.
+- Credits.
+
+**Cross-chapter effects**
+- (23) Colour wipe on chapter change, once per chapter at 70% visibility (`src/core/chapters.js`).
+- (24) Ink drop on empty space (`src/fx/ink.js`, wired in `src/main.js`).
+- (25) Scramble on menu words with `data-scramble` (`src/fx/scramble.js`).
+- (26) A ghost-letter echo trail behind the cursor (`src/fx/trail.js`).
+
+**Everywhere**
+- The counter "things you broke: N" and the "fixed it. again." toast.
+- Mute toggle, remembered in localStorage inside try/catch.
+- Custom cursor on fine pointers only.
+- Keyboard play: Tab reaches each word, and Enter or Space breaks it the chapter's way.
+- Reduced motion is honoured.
+- Deep links and reel mode.
+
+---
+
+## 3. Not done, unverified, or placeholder
+
+| Item | Where | State |
+| --- | --- | --- |
+| Share image is a placeholder (a real 1200x630 card in the site's type, but not final art) | `public/og.png` | replace, same name and size |
+| Favicon is a placeholder (ink square, bone "I", copper dot) | `public/favicon.svg`, linked in `index.html` | replace with the IONROOK mark |
+| Glass break is synthesised, not a CC0 sample | `glass()` in `src/core/sound.js` | works; swap in a sample if wanted |
+| iOS tilt and shake never tested on a real iPhone (needs HTTPS) | `motion` in `src/core/input.js`; the buttons live in `index.html` (WORLD, CHAOS) | test after deploy |
+| Frame rate on a real mid-range Android never measured; the shatter is the heaviest moment | `src/fx/shatter.js`, `src/core/physics.js` | test after deploy |
+| Reel safe area (top 12%, bottom 20%) checked by screenshot only, not in a real Instagram recording | layout padding in `src/styles/base.css` (`.chapter`) | check in a real recording |
+| Shantell Sans lost its contextual alternates when trimmed | `public/fonts/shantell.woff2` | accepted |
+| The WORLD hint "tilt your phone. we dare you." also shows on desktop (fixed copy from the brief) | `index.html` | fine; desktop howto says to move the mouse |
+| No analytics (not in the brief) | none | add if Mahi wants reel-to-visit tracking |
+
+No known broken behaviour.
+
+---
+
+## 4. Decisions not in CLAUDE.md, or changed from the brief
+
+**Gestures**
+- The brief gave both repel and the black hole to "two fingers" on phone. One gesture can't do both, so: **two fingers = repel, one finger held still = black hole.** This mirrors "hold the mouse button" on desktop.
+- The "enable tilt" and "enable shake" buttons appear only on iOS touch devices. Android Chrome needs no permission prompt, so they stay hidden there.
+- The physics cap is 60 bodies on phone and 140 on laptop (`env.bodyCap`). DPR is capped at 2.
+
+**Colour and contrast**
+- Contrast on the backgrounds:
+
+  | Pairing | Ratio | Small text? |
+  | --- | --- | --- |
+  | Tomato on Bone | 2.75 | fails AA |
+  | Copper on Ink | 4.14 | fails AA |
+  | Copper on Bone | 3.66 | fails AA |
+  | Bone on Ink | 15.17 | passes |
+  | Butter on Ink | 12.62 | passes |
+  | Bubblegum on Ink | 7.86 | passes |
+  | Signal red on Ink | 4.99 | passes |
+  | Cobalt on Bone | 4.83 | passes |
+
+- So hint text in ARRIVAL, GRAVITY, WORLD and the ENDING uses the text colour with the accent as an underline. RUBBER, MAGNET and CHAOS hints use the accent itself.
+- Touched headline letters still turn the accent, since they are large and only briefly coloured.
+- A chapter that isn't active sets its accent to its text colour, so two accents are never on screen during a scroll.
+- The keyboard focus ring uses the text colour, not the accent: Tomato fails 3:1 on Bone.
+- The wipe colour is the chapter's text colour.
+- The press chapter uses signal red `#FF2E1F` on the button and the cracks, with `#8F1A10` for the button's base.
+
+**Fonts**
+- All are self-hosted in `public/fonts`, Latin subset. Anybody is preloaded; the rest load through the FontFace API when a chapter comes within 120% of the viewport.
+- Every axis the brief asked for was confirmed to exist.
+- Shantell Sans was trimmed from 174 KB to 92.5 KB: SPAC pinned at 0, weight 400 to 800, BNCE and INFM kept, kerning only. Its descriptor in `src/core/fonts.js` is `'400 800'`.
+- "seriously. don't." on the press chapter is in Instrument Serif italic.
+
+**Type sizing**
+- On phone and tablet, `fit()` in `src/core/letters.js` sizes each word with canvas `measureText`, then makes one DOM correction:
+  - phone: 92% of the width
+  - tablet: 86%
+  - capped by `maxVh` (ARRIVAL uses 0.2)
+- On laptop and up, the CSS clamp from the brief applies.
+- `layout()` unlocks letter widths before fitting. Without this, a resize (such as the phone's address bar collapsing) would measure stale widths.
+
+**Reduced motion**
+- `transition: none` under reduced motion, not a 1ms duration. Because `transition-property` defaults to `all`, a 1ms duration made font-size transition too and broke every headline measurement.
+- No assembly, no wipe, no shake, no scroll warp.
+- Springs snap.
+- The press button goes straight to the ending.
+- Physics still reacts to touch.
+
+**Physics values**
+- Shared rig (`src/core/physics.js`):
+  - 120Hz substeps
+  - frictionAir 0.012
+  - default return spring k 150, d 15
+  - squash spring k 520, d 16
+- GRAVITY: gravity 2.4, restitution 0.08, friction 0.75, density 0.005, rebuild after 3.6s of quiet. The floor is 80% of the section height on phone and 93% on laptop.
+- CHAOS: gravity 2.2, restitution 0.22, friction 0.5, density 0.004, rebuild after 4.2s.
+- WORLD: gravity 1.7, string stiffness 0.9, damping 0.02, grab constraint stiffness 0.2, reset after 4.2s of quiet.
+- Spring values (k / d):
+
+  | Chapter | Part | k | d |
+  | --- | --- | --- | --- |
+  | RUBBER | stretch | 260 | 7 |
+  | RUBBER | jelly | 340 | 9 |
+  | RUBBER | inflation | 180 | 11 |
+  | MAGNET | offset | 120 | 11 |
+  | MAGNET | scale | 240 | 15 |
+  | MAGNET | rotation | 90 | 9 |
+  | ARRIVAL | rotation | 160 | 9 |
+  | ARRIVAL | drop | 200 | 13 |
+  | ARRIVAL | squash | 420 | 14 |
+
+**What counts as broken**
+- Each knocked arrival letter, each fallen gravity letter, each toppled domino, each rubber pop, each letter a black hole swallows, each letter scattered in chaos.
+- In WORLD, each letter swung past horizontal, and every letter on a moon flip.
+- Each glass shard.
+
+**Everything else**
+- The toast sits under the counter at top-left. In reel mode, where the counter is hidden, it takes the counter's place.
+- The counter is not an aria-live region; announcing every break was too noisy. The toast is `role=status`.
+- Keyboard play is described by a hidden line, `#kbd-help`, in `index.html`.
+- `public/robots.txt` allows everything.
+- `vercel.json`:
+  - hashed `/assets` cached for one year, immutable
+  - `/fonts` cached for 30 days
+  - nosniff, referrer-policy and permissions-policy headers
+
+---
+
+## 5. File map
+
+```
+index.html                 all markup, meta/OG tags, every chapter section, fixed UI, hidden kbd help
+vercel.json                Vercel build (vite, dist) + cache and security headers
+README.md                  run, phone test, reel links, deploy steps for Mahi
+CLAUDE.md                  the original brief (permanent), plus an "after the build" note at the top
+PROJECT_STATE.md           this file
+
+src/main.js                entry: imports styles, boots fx/ui/cursor/reel/scramble/chapters/warp, ink drop on empty space
+
+src/core/env.js            flags: reel, start chapter, reduced motion, touch, breakpoints, compact, body cap, dpr; onEnvChange
+src/core/loop.js           one shared rAF loop that sleeps when idle (addTick, wake)
+src/core/fonts.js          font registry + lazy FontFace loading
+src/core/input.js          pointer/touch/mouse state, velocity, multi-touch, shake, device motion + iOS permission
+src/core/sound.js          Web Audio synth: thud, tick, click, pop, squeak, boing, inflate, pluck, whoosh, hum, melt, crack, glass; mute
+src/core/spring.js         Spring class (under-damped, snaps under reduced motion)
+src/core/letters.js        split words into letters, phone fit, measure homes, paint transforms, throttled axis writes
+src/core/physics.js        shared matter-js rig: loose/return states, cursor body, grab/flick, squash, auto rebuild, extras
+src/core/chapters.js       chapter list, lazy load, active chapter (IntersectionObserver), wipe, deep links, keyboard play, goTo/resetAll
+src/core/ui.js             counter, toast, chapter label, mute button
+src/core/cursor.js         custom dot/ring cursor (fine pointers only)
+src/core/reel.js           ?reel=1 touch ripples
+
+src/chapters/arrival.js    1
+src/chapters/gravity.js    2, 3, 4, 10, 14
+src/chapters/rubber.js     7, 8, 11, 13
+src/chapters/magnet.js     5, 6, 9, 17
+src/chapters/chaos.js      15, 16, 20, 21 (+22 via fx/warp.js)
+src/chapters/world.js      12, 18, 19, 27
+src/chapters/press.js      28 (snapshot + hand-off to fx/shatter.js)
+src/chapters/ending.js     play again, focus
+
+src/fx/canvas.js           shared overlay canvas + theme colours
+src/fx/particles.js        bursts
+src/fx/ink.js              24 ink drop
+src/fx/trail.js            26 ghost-letter trail
+src/fx/scramble.js         25 scramble
+src/fx/shatter.js          Voronoi cracks + falling glass shards
+src/fx/goo.js              SVG goo filter (chaos melt)
+src/fx/warp.js             22 scroll-speed skew/stretch
+
+src/styles/tokens.css      colours, per-chapter theme vars, type scale, spacing, z-layers, Anybody @font-face
+src/styles/base.css        reset, chapter frame and safe areas, letters, fixed UI, cursor, focus, reduced motion
+src/styles/chapters.css    per-chapter layout and type
+
+public/fonts/*.woff2       anybody, shantell, bricolage, climate, fraunces, instrument-italic
+public/og.png              placeholder share card
+public/favicon.svg         placeholder favicon
+public/robots.txt          allow all
+```
+
+---
+
+## 6. Run, test, deploy
+
+**Run:** `npm install`, then `npm run dev`, then open http://localhost:5173.
+
+**Phone on the same wifi:** run `npm run dev -- --host` and open the Network address it prints. iOS tilt and shake need HTTPS, so they only work on the deployed site.
+
+Do not use VS Code "Open with Live Server". The site needs Vite to resolve the npm imports.
+
+**Production check:** `npm run build`, then `npm run preview`.
+
+**Deep links:**
+
+| Link | Opens |
+| --- | --- |
+| `?ch=gravity` | GRAVITY |
+| `?ch=rubber` | RUBBER |
+| `?ch=magnet` | MAGNET |
+| `?ch=chaos` | CHAOS |
+| `?ch=world` | WORLD |
+| `?ch=press` | the red button |
+| `?ch=end` | the ending |
+
+**Reel mode:** `?reel=1` hides the counter, chapter number and skip link, and shows touch ripples. Combine them, e.g. `/?ch=rubber&reel=1`.
+
+**Test checklist:**
+- Every chapter on a phone (touch versions of every interaction).
+- Keyboard: Tab to each word, then Enter.
+- Reduced motion turned on in OS settings.
+- The mute toggle survives a reload.
+- Play again resets everything.
+
+**Deploy:** full steps are in README.md.
+1. Push to GitHub.
+2. Import the repo in Vercel. Settings are auto-detected from `vercel.json`.
+3. Add the domain `play.ionrook.com` in Vercel.
+4. Add the CNAME record `play` pointing to `cname.vercel-dns.com` (or exactly what Vercel shows) at ionrook.com's DNS host.
+
+ionrook.com itself is never touched.
+
+**QA tooling:** puppeteer-core scripts drove local Chrome. They lived in the session scratchpad, not the repo. Recreate them if needed: viewport screenshots per chapter, plus `emulateMediaFeatures` for reduced motion. Lighthouse ran via `npx lighthouse --form-factor=mobile` against `npm run preview`.
+
+---
+
+## 7. Next 3 things, in order
+
+1. **Deploy.**
+   - Mahi pushes to GitHub, imports the repo in Vercel and adds `play.ionrook.com` with its CNAME.
+   - Then swap in the final `public/og.png` and the IONROOK favicon (`public/favicon.svg`, plus a PNG/ICO fallback if wanted) and redeploy.
+2. **Real-device pass on the live HTTPS site.**
+   - iPhone: tilt and shake permission buttons, sound unlock, the two-finger and one-finger-hold gestures in MAGNET.
+   - Mid-range Android: frame rate during GRAVITY and the shatter.
+   - Record one test reel per chapter with `?reel=1` and check nothing important sits in Instagram's top 12% or bottom 20%.
+   - Fix what turns up; likely tuning in `src/core/physics.js` (body cap, substeps) or `src/fx/shatter.js` (shard count).
+3. **Reel production and the funnel.**
+   - Decide the reel order (strongest first: gravity drop, rubber pop, don't press).
+   - Optionally add privacy-friendly analytics (e.g. Plausible) to see reel-to-visit-to-"Start a project" clicks. Add it to `index.html`; the CSP-free setup in `vercel.json` needs no change.

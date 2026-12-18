@@ -2,6 +2,20 @@
 
 This file is the permanent brief for this repo. Read it, then read PROJECT_STATE.md for where the build stands.
 
+## After the build (read first)
+
+All six phases in Step 9 are done and committed (2026-12-18). Do not rebuild or re-scaffold anything. Step 1 (folder, git, installs) and the phase-by-phase instructions are history. New work starts from section 7 of PROJECT_STATE.md.
+
+Where the build deliberately differs from the brief below (full reasons in PROJECT_STATE.md, section 4):
+- **Phone gestures (Step 2, MAGNET):** two fingers = repel; one finger held still = black hole. The brief gave both to two fingers.
+- **Hint text colour (Step 3):** in ARRIVAL, GRAVITY, WORLD and ENDING, hints use the text colour with the accent as an underline. Tomato and Copper fail WCAG AA for small text.
+- **Shantell Sans (Step 4):** trimmed to weight 400 to 800 with SPAC pinned. Keep the descriptor in src/core/fonts.js in step with the file.
+- **Glass (Step 6):** synthesised with Web Audio; no sample file.
+- **Tilt and shake buttons (Step 5):** shown only on iOS touch devices, the only place a permission prompt is needed.
+- **Reduced motion:** uses `transition: none`, never a blanket duration (that breaks headline measuring).
+
+The commit author email is already set in this repo's git config. Never push; Mahi pushes.
+
 ---
 
 You are building play.ionrook.com, a playable typography site for IONROOK, a premium web design and automation studio ("We build systems that sell"). The site exists to go viral as Instagram reels: one reel per interaction, viewers comment PLAY, get the link by DM, play with it, then see IONROOK's offer at the end. It must be funny, satisfying to touch, and look studio-made. Nothing about it can look like a template.
