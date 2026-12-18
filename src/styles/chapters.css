@@ -192,16 +192,41 @@
   font-size: 16px; /* no iOS zoom on focus */
   pointer-events: none;
 }
+.typed {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-stage);
+  pointer-events: none;
+  overflow: hidden;
+}
+.typed-ltr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--f-chaos);
+  font-variation-settings: "YEAR" 1979;
+  line-height: 0.9;
+  color: var(--accent);
+  will-change: transform;
+}
 .type-btn[aria-pressed="true"] {
   background: var(--fg);
   color: var(--bg);
 }
 
 /* ---------------- 6. world ---------------- */
+/* flipped gravity sends letters up past the top edge: let them hang over
+   the chapter above instead of being cut off (sideways stays clipped) */
+#world {
+  overflow: hidden;
+  overflow: clip visible;
+}
 .world-stage {
   position: relative;
   z-index: var(--z-stage);
   transform-origin: 50% 50%;
+  padding-top: clamp(96px, 20dvh, 240px); /* room for the strings */
+  touch-action: pan-y;
 }
 .strings {
   position: absolute;

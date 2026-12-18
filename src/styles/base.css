@@ -30,6 +30,11 @@ h1, h2, p {
   margin: 0;
 }
 
+/* author display rules must never beat the hidden attribute */
+[hidden] {
+  display: none !important;
+}
+
 button {
   font: inherit;
   color: inherit;
@@ -108,6 +113,11 @@ a {
 .headline .word {
   display: block;
 }
+/* scroll warp (22): set from fx/warp.js while scrolling fast */
+.headline {
+  transform: skewY(var(--warp-skew, 0deg)) scaleY(var(--warp-stretch, 1));
+  transform-origin: 50% 50%;
+}
 
 .ltr {
   display: inline-block;
@@ -122,6 +132,11 @@ a {
 }
 .ltr.is-gone {
   opacity: 0;
+}
+/* fallen letters are grabbed by physics hit-tests, not DOM targets,
+   so they never block the buttons they land on */
+.ltr.is-loose {
+  pointer-events: none;
 }
 
 /* ---------------- hints ---------------- */

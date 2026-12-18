@@ -14,6 +14,7 @@ import { initChapters, manager } from './core/chapters.js';
 import { initFx } from './fx/canvas.js';
 import { initScramble } from './fx/scramble.js';
 import { inkDrop } from './fx/ink.js';
+import { initWarp } from './fx/warp.js';
 import './fx/trail.js';
 
 // hints and counter use Shantell Sans; fetch it right after the arrival font
@@ -30,6 +31,7 @@ initCursor();
 initReel();
 initScramble();
 initChapters();
+initWarp();
 
 // Ink drop (24): a tap on empty space inside a chapter. Chapters that used the
 // tap for something else mark the event with playClaimed.

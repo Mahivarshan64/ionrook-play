@@ -138,10 +138,13 @@ window.addEventListener('contextmenu', (e) => {
 });
 
 // ---- device motion (shake) + orientation (tilt), behind iOS permission ----
+// Only iOS Safari really gates motion behind a prompt. Chrome exposes the same
+// function but delivers events without it, so the button is iOS-only.
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const motion = {
   enabled: false,
   needsPermission:
-    typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function',
+    isIOS && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function',
   tiltX: 0, // -1..1 left/right
   tiltY: 0, // -1..1 forward/back
 };

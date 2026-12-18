@@ -23,8 +23,14 @@ Live status of play.ionrook.com. Update after every phase.
 - Phone gesture note: the brief maps both repel and black hole to "two fingers". They can not share a gesture, so on touch: two fingers = repel, one finger held still = black hole (mirrors "hold the mouse button" on desktop).
 - Fix: input events now wake the sleeping frame loop on touch devices too.
 
+### Phase 4: CHAOS + WORLD
+- CHAOS (15, 16, 20, 21, 22 all done): double click / double tap explodes from the tap point, slow regather (soft return springs); long-press melts through the real YEAR axis 1979 to 2048 plus the goo filter and a sag, refreezes on release; mouse shake or device shake scatters; keyboard (phone: "type" button + hidden input) drops letters into the pile, capped and cleared on rebuild; scroll warp skews and stretches every headline with scroll speed (gsap ScrollTrigger velocity, elastic spring back).
+- WORLD (12, 18, 19, 27 all done): each letter is a matter-js pendulum on its own SVG string, staggered lengths; moon flips gravity; mouse x (phone: tilt) leans gravity; drag empty space to spin the stage, gravity stays screen-down so letters re-find down; Fraunces SOFT / WONK follow swing speed; letters collide and clack; after a quiet spell gravity, spin and moon reset with "fixed it. again."
+- iOS-only "enable shake" / "enable tilt" buttons (Chrome exposes the same API but needs no prompt, so it is hidden there).
+- Fixes: [hidden] beats author display rules; fallen letters never block buttons.
+
 ## Next
-- Phase 4: CHAOS (explode, melt, shake, type, scroll skew) and WORLD (strings, moon, tilt, spin).
+- Phase 5: reduced motion pass, accessibility, performance + Lighthouse, responsive QA at 390x844, 768x1024, 1440x900, 1920x1080.
 
 ## Known issues / decisions
 - Accent contrast: Tomato on Bone (2.7:1) and Copper on Ink/Bone (4.1 / 3.7:1) fail AA for small text, so hint text stays Ink/Bone in ARRIVAL, GRAVITY, WORLD, ENDING with the accent as an underline. Touched headline letters still turn accent (large, transient).

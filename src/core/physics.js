@@ -51,12 +51,13 @@ export function createRig(section, letters, opts = {}) {
   Composite.add(world, cursor);
   const cur = { x: -9999, y: -9999, fromX: -9999, fromY: -9999, on: false };
 
+  const ret = o.returnSpring || { k: 150, d: 15 };
   for (const l of letters) {
     l.state = 'home';
     l.body = null;
-    l.sx = new Spring(0, { k: 150, d: 15 });
-    l.sy = new Spring(0, { k: 150, d: 15 });
-    l.sa = new Spring(0, { k: 150, d: 14 });
+    l.sx = new Spring(0, ret);
+    l.sy = new Spring(0, ret);
+    l.sa = new Spring(0, { k: ret.k, d: ret.d - 1 });
     l.sq = new Spring(0, { k: 520, d: 16 });
   }
 
@@ -129,6 +130,7 @@ export function createRig(section, letters, opts = {}) {
     Body.setAngularVelocity(l.body, spin);
     bodyToLetter.set(l.body, l);
     Composite.add(world, l.body);
+    l.el.classList.add('is-loose');
     if (!silent) {
       l.el.classList.add('is-hot');
       poke();
@@ -160,12 +162,13 @@ export function createRig(section, letters, opts = {}) {
       l.sx.v = l.sy.v = l.sa.v = 0;
       l.sx.target = l.sy.target = l.sa.target = 0;
       l.delay = env.reduced ? 0 : i++ * 0.045;
-      l.el.classList.remove('is-hot');
+      l.el.classList.remove('is-hot', 'is-loose');
     }
     if (order.length && !silent) {
       sound.whoosh(0.35, true);
       setTimeout(() => ui.toast('fixed it. again.'), env.reduced ? 0 : 420 + order.length * 45);
     }
+    o.onRebuild?.();
     rebuilding = true;
   }
 
@@ -289,7 +292,7 @@ export function createRig(section, letters, opts = {}) {
       }
     }
 
-    if (!rebuilding && !grab && brokenCount() > 0 && performance.now() - lastPoke > o.rebuildMs) {
+    if (!rebuilding && !grab && brokenCount() + extras.size > 0 && performance.now() - lastPoke > o.rebuildMs) {
       rebuildAll();
     }
     return render(dt);
@@ -371,7 +374,7 @@ export function createRig(section, letters, opts = {}) {
           l.body = null;
         }
         l.state = 'home';
-        l.el.classList.remove('is-hot');
+        l.el.classList.remove('is-hot', 'is-loose');
         l._paint = null;
         paint(l, 0, 0, 0);
       }
