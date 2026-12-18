@@ -379,6 +379,77 @@ html.is-reel .ui-skip {
 }
 
 /* ---------------- reduced motion ---------------- */
+/* ---------------- secrets ----------------
+   These use the individual translate / rotate / scale properties, which
+   compose with the inline transforms the chapters write every frame. */
+
+/* 39 asleep: the words droop and breathe (WORLD's hang on strings, so not there) */
+.is-asleep:not(#world) .headline .word {
+  rotate: 2.5deg;
+  translate: 0 5%;
+  transform-origin: 0 100%;
+  transition: rotate 2.4s var(--ease-out), translate 2.4s var(--ease-out);
+  animation: snore 2.6s ease-in-out infinite;
+}
+@keyframes snore {
+  50% {
+    scale: 1.01 0.965;
+  }
+}
+.is-waking .headline .word {
+  animation: jolt 500ms var(--ease-out);
+}
+@keyframes jolt {
+  0% {
+    translate: 0 -9%;
+    scale: 1.05 0.9;
+  }
+  45% {
+    translate: 0 2%;
+    scale: 0.98 1.04;
+  }
+}
+
+/* 40 earthquake: the page shakes, then things fall to the bottom of the
+   screen, land, and climb back */
+.is-quake main {
+  animation: quake 1.2s linear;
+}
+@keyframes quake {
+  10%, 50%, 90% { translate: -7px 3px; }
+  30%, 70% { translate: 8px -4px; }
+  20%, 60% { translate: 5px 6px; }
+  40%, 80% { translate: -6px -5px; }
+}
+.is-falling {
+  animation: quakefall 3.2s var(--qd, 0s) both;
+}
+@keyframes quakefall {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  30% {
+    translate: 0 var(--qy, 40vh);
+    rotate: var(--qr, 10deg);
+    animation-timing-function: ease-out;
+  }
+  36% {
+    translate: 0 calc(var(--qy, 40vh) - 18px);
+    animation-timing-function: ease-in;
+  }
+  42%, 70% {
+    translate: 0 var(--qy, 40vh);
+    rotate: var(--qr, 10deg);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

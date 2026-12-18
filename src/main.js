@@ -17,6 +17,7 @@ import { inkDrop } from './fx/ink.js';
 import { initWarp } from './fx/warp.js';
 import './fx/trail.js';
 import { find } from './core/finds.js';
+import { initSecrets } from './core/secrets.js';
 
 // hints and counter use Shantell Sans; fetch it right after the arrival font
 loadFont('hand');
@@ -33,6 +34,7 @@ initReel();
 initScramble();
 initChapters();
 initWarp();
+initSecrets();
 
 // Ink drop (24): a tap on empty space inside a chapter. Chapters that used the
 // tap for something else mark the event with playClaimed.
