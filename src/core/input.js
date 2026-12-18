@@ -135,6 +135,8 @@ window.addEventListener('blur', () => {
 // Right-click is a play gesture (repel) inside chapters, so no context menu there.
 window.addEventListener('contextmenu', (e) => {
   if (e.target.closest?.('.chapter[data-play-right]')) e.preventDefault();
+  // a long press on a word is a play gesture (melt, black hole), never a menu
+  else if (e.target.closest?.('.headline, [data-noinkmenu]')) e.preventDefault();
 });
 
 // ---- device motion (shake) + orientation (tilt), behind iOS permission ----

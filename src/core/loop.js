@@ -13,8 +13,11 @@ function frame(now) {
   for (const fn of subs) {
     if (fn(dt, now) !== false) busy = true;
   }
-  if (busy) raf = requestAnimationFrame(frame);
-  else last = 0;
+  // a subscriber may already have called wake() during this frame; queue at
+  // most one callback, or the chain doubles every frame
+  if (busy) {
+    if (!raf) raf = requestAnimationFrame(frame);
+  } else if (!raf) last = 0;
 }
 
 export function wake() {

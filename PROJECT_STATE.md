@@ -27,6 +27,48 @@ Measured results:
 
 ---
 
+## 1b. Interaction audit (2026-12-18, toy-box pass, Part 1)
+
+Each interaction was driven in headless Chrome with real mouse input (1440x900) and CDP touch input (390x844, 2x), checking a visible DOM effect (counter, transforms, axes, classes, canvas pixels). The harness lives in the session scratchpad (`audit.mjs`, puppeteer-core), not in the repo.
+
+| # | Interaction | Laptop | Phone | First-time visitor finds it? |
+| --- | --- | --- | --- | --- |
+| 1 | Arrival assembles, counter 000 to 100 | works | works | yes, it plays by itself |
+| 2 | Gravity drop near pointer | works | works | yes |
+| 3 | Cursor shoves letters | works | works (finger down only) | laptop yes, phone maybe |
+| 4 | Squash on impact | works | works | yes, passive |
+| 10 | Grab and flick | works | works | yes, the old howto said so |
+| 14 | Domino row | works | works | maybe; it sits at the floor |
+| 7 | Rubber stretch | works | works | yes |
+| 8 | Inflate and pop | works | works | maybe, needs 5 taps |
+| 11 | Jelly wobble | works | works | yes |
+| 13 | Pluck the line | works | works | yes |
+| 5 | Cling | works | works | yes, passive |
+| 6 | Repel (shift / two fingers) | works | works | rarely; nobody holds shift |
+| 9 | Fish-eye | works | works | yes, passive |
+| 17 | Black hole | works | works | rarely |
+| 15 | Double tap explode | works | works | maybe |
+| 16 | Long-press melt | works | works | rarely |
+| 20 | Shake to scatter | works | works (Android; iOS behind "enable shake") | rarely |
+| 21 | Type to drop letters | works | works (type button) | maybe |
+| 22 | Scroll warp | works | works | by accident only |
+| 12 | Hanging strings + swing | **was broken, fixed** | works | yes |
+| 18 | Moon flips gravity | works | works | yes, visible button |
+| 19 | Mouse x / tilt leans gravity | works | works (synthetic orientation) | laptop yes, phone rarely |
+| 27 | Drag background spins stage | works | works | rarely |
+| 28 | Red button shatters | works | works | yes |
+| 23 | Colour wipe | works | works | passive |
+| 24 | Ink drop | works | works | rarely, never mentioned |
+| 25 | Scramble | works | **was missing on touch, fixed** | laptop yes, phone now on tap |
+| 26 | Ghost trail | works | works on finger drag | laptop yes |
+
+Fixed in this pass:
+- **Frame loop doubling (the big one).** `src/core/loop.js` queued a second requestAnimationFrame whenever a subscriber called `wake()` during a frame. The callback chain doubled every frame: 35,000 layouts in 0.7s, long tasks growing 280ms, 820ms, 1.7s. WORLD's grab calls `wake()` every frame, so grabbing a hanging letter froze the page within a second. Now at most one callback is queued: 43 layouts per 0.7s. This also removes hidden extra work in every chapter that wakes mid-frame.
+- Scramble (25) now runs on tap for touch, since touch has no hover.
+- A long press on a headline no longer opens the browser's menu or callout (`contextmenu` prevented on `.headline`, `-webkit-touch-callout: none`). Headless Chrome did not reproduce Android's long-press menu, so this is hardening, not a reproduced bug.
+
+---
+
 ## 2. What's built, by chapter and interaction number
 
 **1. ARRIVAL** (`src/chapters/arrival.js`)

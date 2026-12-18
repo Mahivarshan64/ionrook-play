@@ -37,6 +37,8 @@ export function initScramble(root = document) {
     target.dataset.text = target.textContent;
     const go = () => run(target);
     host.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && go());
+    // touch has no hover: the word decodes as the finger lands
+    host.addEventListener('pointerdown', (e) => e.pointerType !== 'mouse' && go());
     host.addEventListener('focus', go);
   });
 }
