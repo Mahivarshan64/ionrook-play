@@ -62,7 +62,7 @@ function ensure() {
 }
 
 on('move', (e) => {
-  if (env.reduced || !enabled) return;
+  if (!enabled) return;
   if (e.pointerType !== 'mouse' && !input.down) return;
   if (lastX === null) {
     lastX = e.clientX;
@@ -75,8 +75,9 @@ on('move', (e) => {
   if (dx * dx + dy * dy < step * step) return;
   lastX = e.clientX;
   lastY = e.clientY;
-  if (ghosts.length > 28) ghosts.shift();
   if (++spawned >= 30) find('trail');
+  if (env.reduced) return; // no ghosts drawn, but the find still counts
+  if (ghosts.length > 28) ghosts.shift();
   const fast = Math.min(1, input.speed / 2400);
   ghosts.push({
     ch: word[idx++ % word.length],

@@ -24,12 +24,13 @@ export function initWarp() {
     start: 0,
     end: 'max',
     onUpdate(self) {
-      if (env.reduced) return;
       const v = self.getVelocity();
       const skew = clamp(v / -260);
+      // the find still counts under reduced motion, so all 40 stay reachable
+      if (userScrolled && Math.abs(skew) >= 10) find('warp');
+      if (env.reduced) return;
       if (Math.abs(skew) < Math.abs(state.skew) - 0.5) return; // let the spring-back run
       state.skew = skew;
-      if (userScrolled && Math.abs(skew) >= 10) find('warp');
       state.stretch = 1 + Math.min(Math.abs(v) / 9000, 0.28);
       gsap.to(state, {
         skew: 0,
