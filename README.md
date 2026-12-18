@@ -1,0 +1,72 @@
+# Don't touch anything
+
+play.ionrook.com. A page made of letters you can break. They fix themselves.
+
+Vite with plain HTML, CSS and JavaScript. matter-js handles the physics and gsap the timelines. There is no framework.
+
+## How to run it
+
+You need Node.js 18 or newer.
+
+1. Open a terminal in this folder.
+2. Run `npm install` (first time only).
+3. Run `npm run dev`.
+4. Open the address it prints, usually http://localhost:5173.
+
+To check the production build locally:
+
+1. Run `npm run build`. The site is written to `dist`.
+2. Run `npm run preview` and open the address it prints.
+
+### Testing on your phone
+
+1. Run `npm run dev -- --host`.
+2. On a phone on the same wifi, open the "Network" address it prints.
+3. Tilt and shake on iPhone need HTTPS. They only work on the deployed site, not on the local address.
+
+## Recording reels
+
+| Link | Opens |
+| --- | --- |
+| `?ch=gravity` | GRAVITY |
+| `?ch=rubber` | RUBBER |
+| `?ch=magnet` | MAGNET |
+| `?ch=chaos` | CHAOS |
+| `?ch=world` | WORLD |
+| `?ch=press` | the red button |
+| `?ch=end` | the ending |
+| `?reel=1` | hides the counter, chapter number and skip link, and shows a ripple wherever a finger touches |
+
+Combine them: `https://play.ionrook.com/?ch=rubber&reel=1`.
+
+## How to deploy to play.ionrook.com on Vercel
+
+`vercel.json` already sets the build. Vercel only needs the repo and the domain.
+
+1. Push this folder to a GitHub repository.
+2. In Vercel, choose Add New, then Project, and import that repository.
+3. Leave the settings as Vercel detects them (Vite, `npm run build`, output `dist`). Press Deploy.
+4. When it finishes, open the project and go to Settings, then Domains. Add `play.ionrook.com`.
+5. Vercel shows a DNS record to add, normally a CNAME named `play` pointing to `cname.vercel-dns.com`. Add exactly what it shows at the company that manages ionrook.com's DNS. This only adds a subdomain; ionrook.com itself is untouched.
+6. Wait for the domain to turn green in Vercel (minutes, sometimes up to an hour). HTTPS is issued automatically.
+7. From then on, every push to the main branch deploys on its own.
+
+Without GitHub: run `npm i -g vercel`, then `vercel` in this folder, then `vercel --prod`. Steps 4 to 6 are the same.
+
+## Before going live
+
+- `public/og.png` is a placeholder share image (1200x630). Replace it with the final one, using the same file name and size.
+- `public/favicon.svg` is a placeholder. Replace it with the IONROOK mark.
+- After deploying, paste the link into a WhatsApp or Instagram DM to check the preview card.
+
+## Structure
+
+```
+src/core      physics rig, input, sound, fonts, chapter manager, letters, springs, reel mode
+src/chapters  one file per chapter
+src/fx        particles, ink, trail, shatter, scramble, goo, scroll warp
+src/styles    tokens.css, base.css, chapters.css
+public/fonts  self-hosted variable fonts (Latin subset)
+```
+
+PROJECT_STATE.md records what is done and what is open.

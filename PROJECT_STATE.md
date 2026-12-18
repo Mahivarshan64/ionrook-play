@@ -38,12 +38,19 @@ Live status of play.ionrook.com. Update after every phase.
 - Lighthouse mobile on the production build: performance 94 to 98 across three clean runs, accessibility 100, best practices 100, SEO 100 after adding robots.txt (was 92 without it). LCP 2.5s, CLS 0.04, TBT 150ms. Entry bundle 55 KB gzip; matter-js loads only with the physics chapters (26 KB gzip).
 - Responsive QA at 390x844, 768x1024, 1440x900 and 1920x1080: no horizontal overflow, no console errors, every chapter reviewed by screenshot. Hints now wrap without orphans.
 
+### Phase 6: deploy setup
+- vercel.json: Vite build to dist, long cache on hashed assets, 30-day cache on fonts, basic security headers.
+- README: how to run, how to test on a phone, reel links, step-by-step deploy to play.ionrook.com on Vercel.
+- public/og.png: a real 1200x630 placeholder share card set in the site's own type, so links don't preview broken before the final image exists.
+
 ## Next
-- Phase 6: vercel.json, README (run + deploy to play.ionrook.com).
+- All six phases are done. Open items are Mahi's: final OG image, IONROOK favicon, push to GitHub, connect Vercel, add the play CNAME, test on a real phone (see README).
 
 ## Known issues / decisions
 - Accent contrast: Tomato on Bone (2.7:1) and Copper on Ink/Bone (4.1 / 3.7:1) fail AA for small text, so hint text stays Ink/Bone in ARRIVAL, GRAVITY, WORLD, ENDING with the accent as an underline. Touched headline letters still turn accent (large, transient).
-- OG image and favicon are placeholders.
+- OG image (public/og.png) and favicon (public/favicon.svg) are placeholders to replace.
+- Glass break is synthesised with Web Audio; no CC0 sample was downloaded.
+- Phone gestures: two fingers = repel, one finger held still = black hole (the brief gave both to two fingers).
 
 ## QA tooling
 - Screenshots via puppeteer-core driving local Chrome (kept outside the repo).
