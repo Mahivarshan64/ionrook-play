@@ -142,7 +142,7 @@ function enterGap(g) {
 
 function paintGap(g) {
   const t = Math.min(1, Math.max(0, (g.p - PA) / (PB - PA)));
-  let pose = g.impl?.rook?.(t, st.A, st.B);
+  let pose = env.reduced ? null : g.impl?.rook?.(t, st.A, st.B, prop);
   if (!pose) {
     const e = ease(t);
     // falls through: drops out of A, tumbling once, and lands at B's door

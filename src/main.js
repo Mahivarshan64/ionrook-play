@@ -62,7 +62,7 @@ document.querySelector('.ui-skip').addEventListener('click', (e) => {
 // chunks, fetched once the first screen has painted.
 function bootObjects() {
   import('./objects/index.js').then((m) => m.initObjects());
-  import('./scroll/scenes.js').then((m) => m.initScenes()).catch(() => {});
+  import('./scroll/scenes.js').then((m) => m.initScenes()).catch((e) => import.meta.env.DEV && console.error(e));
 }
 if (document.readyState === 'complete') setTimeout(bootObjects, 0);
 else addEventListener('load', () => setTimeout(bootObjects, 0), { once: true });

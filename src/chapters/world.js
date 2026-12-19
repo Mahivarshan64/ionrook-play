@@ -39,6 +39,9 @@ export default function create(section) {
   const angle = new Spring(0, { k: 14, d: 5.5 }); // stage rotation, springs home slowly
   let angleVel = 0;
   let tiltT = 0;
+  // when the visitor last had a hand in it: a swing the rook or a prop
+  // caused on its own is not theirs to count
+  let lastUser = -1e9;
   const cursor = Bodies.circle(-9999, -9999, 26, { isStatic: true });
   Composite.add(world, cursor);
   let lines = [];
@@ -157,6 +160,7 @@ export default function create(section) {
 
   moonBtn.addEventListener('click', () => {
     flipped = !flipped;
+    lastUser = performance.now();
     moonBtn.setAttribute('aria-pressed', String(flipped));
     sound.whoosh(0.5, flipped);
     if (flipped) {
@@ -247,6 +251,7 @@ export default function create(section) {
 
       // cursor is a solid body in stage space
       const live = active && inside && !grab && !spin && (env.touch ? input.down : input.present);
+      if (live || grab || spin || Math.abs(gx) > 0.2) lastUser = performance.now();
       const cp = live ? toStage(input.x, input.y) : { x: -9999, y: -9999 };
       Body.setPosition(cursor, cp, live);
       if (grab) {
@@ -276,7 +281,7 @@ export default function create(section) {
         l.el.classList.toggle('is-hot', sp > 2.5 || flipped);
         // count a letter as broken when it swings past horizontal
         const tip = Math.atan2(b.position.x - l.anchor.x, b.position.y - l.anchor.y);
-        if (!l.swung && Math.abs(tip) > Math.PI / 2.2) {
+        if (!l.swung && Math.abs(tip) > Math.PI / 2.2 && performance.now() - lastUser < 4000) {
           l.swung = true;
           ui.broke(1);
           find('swing');

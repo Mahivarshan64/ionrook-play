@@ -181,3 +181,184 @@
   box-shadow: none;
   background-image: url(/objects/red-button-pressed.webp);
 }
+
+/* ---------------- gap scenes (src/scroll/scenes.js) ---------------- */
+/* only ink and bone in here: a gap sits between two accents, so it shows neither */
+.s-stage {
+  position: absolute;
+  inset: 0;
+}
+.s-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the floor that gives way */
+.s-tile {
+  position: absolute;
+  background: var(--gap-a);
+  will-change: transform;
+}
+.s-fall-letter {
+  position: absolute;
+  top: 0;
+  font: 800 clamp(3rem, 11vw, 9rem) / 1 var(--f-arrival);
+  color: var(--gap-a);
+  will-change: transform;
+}
+/* pulled to the centre */
+.s-glyph {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gap-b);
+  will-change: transform, opacity;
+}
+.s-disc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--gap-b);
+  transform: scale(0);
+  will-change: transform;
+}
+/* tiles that flip over */
+.s-flip {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+}
+.s-ftile {
+  position: absolute;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.s-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.s-front {
+  background: var(--gap-a);
+  outline: 1px solid color-mix(in srgb, var(--gap-b) 18%, transparent);
+  outline-offset: -0.5px;
+}
+.s-back {
+  background: var(--gap-b);
+  transform: rotateY(180deg);
+}
+/* the tiny planet */
+.s-planet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gap-a);
+  will-change: transform;
+}
+.s-planet-word {
+  font-family: var(--f-chaos);
+  line-height: 1;
+  color: var(--gap-b);
+}
+.s-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  overflow: visible;
+}
+/* the sticker peel: the folded-back underside is a shade of the sheet */
+.s-flap {
+  fill: color-mix(in srgb, var(--gap-a) 84%, var(--gap-b));
+  stroke: color-mix(in srgb, var(--gap-b) 30%, transparent);
+  stroke-width: 1;
+}
+/* the loader that will not finish */
+.s-loader {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: min(78vw, 420px);
+  transform: translateX(-50%);
+  color: var(--gap-a);
+  font-family: var(--f-hand);
+  opacity: 0;
+}
+.s-loader-label {
+  margin: 0 0 0.6rem;
+  font: 700 clamp(1.6rem, 6vw, 2.6rem) / 1 var(--f-magnet);
+}
+.s-loader-bar {
+  height: 14px;
+  border: 2px solid var(--gap-a);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.s-loader-bar i {
+  display: block;
+  height: 100%;
+  background: var(--gap-a);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.s-loader-note {
+  min-height: 1.4em;
+  margin: 0.6rem 0 0;
+  font-size: clamp(14px, 1.1vw, 16px);
+}
+/* popups slamming shut */
+.s-pop {
+  position: absolute;
+  width: min(72vw, 320px);
+  background: var(--gap-a);
+  border: 2px solid var(--gap-b);
+  border-radius: 10px;
+  color: var(--gap-b);
+  font-family: var(--f-hand);
+  transform-origin: 50% 0;
+  box-shadow: 6px 6px 0 var(--gap-b);
+}
+.s-pop-bar {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 2px solid var(--gap-b);
+  font: 700 1rem / 1.2 var(--f-magnet);
+}
+.s-pop-x {
+  font-family: var(--f-hand);
+}
+.s-pop-copy {
+  margin: 0;
+  padding: 0.9rem 0.8rem 1.1rem;
+  font-size: 15px;
+}
+.s-dark {
+  position: absolute;
+  inset: 0;
+  background: var(--gap-b);
+  opacity: 0;
+}
+/* the next chapter's objects, floating at different depths */
+.s-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.s-float img,
+.s-float svg {
+  display: block;
+}
