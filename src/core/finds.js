@@ -1,6 +1,7 @@
 // Finds: every interaction on the site is something to discover.
 // find(id) records it once (localStorage, try/catch), bumps "found N of 40"
-// and slides in a toast with its name. hintFor(chapter) hands the rotating
+// and slides in a toast with its name. 1 to 40 are the letters and toys,
+// 41 to 53 the rook and the props. hintFor(chapter) hands the rotating
 // hint line one interaction the visitor hasn't found yet.
 
 import { env } from './env.js';
@@ -50,6 +51,20 @@ export const FINDS = [
   { id: 'cheat', n: 38, ch: 'secret', name: 'cheat code', hint: ['there’s a famous code. up, up.', 'tap the ionrook name seven times.'] },
   { id: 'sleep', n: 39, ch: 'secret', name: 'you left. they slept.', hint: 'leave it alone for a while.' },
   { id: 'quake', n: 40, ch: 'secret', name: 'seismic event', hint: ['shake the mouse. three times, quickly.', 'shake your phone hard. three times.'] },
+  // object layer (2026-12-19): the rook and the props
+  { id: 'rook', n: 41, ch: 'cross', name: 'the rook did nothing wrong.', hint: 'grab the rook. throw it.' },
+  { id: 'strike', n: 42, ch: 'gravity', name: 'strike. on the word.', hint: 'throw the bowling ball at the word.' },
+  { id: 'duck', n: 43, ch: 'rubber', name: 'it squeaks. that’s the feature.', hint: ['click the duck.', 'tap the duck.'] },
+  { id: 'balloon', n: 44, ch: 'rubber', name: 'popped the balloon. classic.', hint: ['click the balloon until it pops.', 'tap the balloon until it pops.'] },
+  { id: 'clips', n: 45, ch: 'magnet', name: 'office supplies, attracted.', hint: 'drag the magnet over the paperclips.' },
+  { id: 'paint', n: 46, ch: 'chaos', name: 'abstract period.', hint: ['click the paint tube.', 'tap the paint tube.'] },
+  { id: 'stamp', n: 47, ch: 'chaos', name: 'officially a mess.', hint: ['click the stamp.', 'tap the stamp.'] },
+  { id: 'buried', n: 48, ch: 'chaos', name: 'buried the rook. it’ll be fine.', hint: ['type a lot. the rook is under there.', 'press type. type a lot.'] },
+  { id: 'plane', n: 49, ch: 'world', name: 'air traffic control.', hint: 'scroll fast. catch the plane.' },
+  { id: 'rescue', n: 50, ch: 'satisfying', name: 'it was fine in there.', hint: 'pull the rook out of the slime.' },
+  { id: 'roll', n: 51, ch: 'satisfying', name: 'bubble wrap, to go.', hint: ['click the bubble wrap roll.', 'tap the bubble wrap roll.'] },
+  { id: 'bite', n: 52, ch: 'bad', name: 'you ate the cookie. the real one.', hint: ['click a cookie. twice.', 'tap a cookie. twice.'] },
+  { id: 'guilty', n: 53, ch: 'press', name: 'it was the rook. obviously.', hint: 'throw the rook at the button.' },
 ];
 
 export const TOTAL = FINDS.length;
@@ -112,7 +127,7 @@ export function unfound(ch) {
 // The ending reads the count.
 export function verdict(n = found.size) {
   if (n >= TOTAL) return 'you touched everything. we should talk.';
-  if (n >= 31) return 'nearly all of it. we noticed.';
+  if (n >= TOTAL - 9) return 'nearly all of it. we noticed.';
   if (n >= 10) return 'not bad.';
   return 'you barely touched it.';
 }

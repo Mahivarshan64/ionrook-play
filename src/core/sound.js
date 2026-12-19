@@ -203,6 +203,30 @@ export const sound = {
     tone(t, { type: 'triangle', from: 300 + amt * 500, to: 340 + amt * 620, dur: 0.08, gain: 0.07 });
   },
 
+  // a squeezed rubber duck: up and back down, a bit wheezy
+  duck(amt = 0.7) {
+    if (!ready() || !gate('duck', 120)) return;
+    const t = ctx.currentTime;
+    tone(t, { type: 'sawtooth', from: 820, to: 1250 + amt * 300, dur: 0.11, gain: 0.07, glide: 0.08 });
+    tone(t + 0.1, { type: 'sawtooth', from: 1250 + amt * 300, to: 700, dur: 0.16, gain: 0.06, glide: 0.12 });
+    noise(t, 0.2, { type: 'bandpass', freq: 1600, q: 1.2, gain: 0.04 });
+  },
+
+  // wet paint landing
+  splat(amt = 0.6) {
+    if (!ready() || !gate('splat', 50)) return;
+    const t = ctx.currentTime;
+    noise(t, 0.14, { type: 'lowpass', freq: 700 + amt * 500, gain: 0.35 * amt, attack: 0.002 });
+    tone(t, { from: 180, to: 70, dur: 0.1, gain: 0.12, glide: 0.08 });
+  },
+
+  // a bite of cookie: three dry cracks
+  crunch() {
+    if (!ready() || !gate('crunch', 150)) return;
+    const t = ctx.currentTime;
+    for (let i = 0; i < 3; i++) noise(t + i * 0.045, 0.04, { type: 'bandpass', freq: 1700 + i * 500, q: 1.5, gain: 0.4 - i * 0.08, attack: 0.001 });
+  },
+
   // rubber snap-back with a wobble
   boing(px = 120, amt = 0.6) {
     if (!ready() || !gate('boing', 60)) return;

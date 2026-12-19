@@ -255,6 +255,7 @@ export default function create(section) {
 
   return {
     letters: head.letters,
+    jelly,
     activate() {
       active = true;
     },

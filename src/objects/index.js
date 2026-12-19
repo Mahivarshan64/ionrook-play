@@ -57,6 +57,7 @@ function checkBudget(dt, work) {
 }
 
 export function initObjects() {
+  if (import.meta.env.DEV) window.__objects = objects; // QA handle, dev server only
   preload(['rook']);
   initRook(objects);
 

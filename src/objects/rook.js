@@ -42,12 +42,12 @@ function make() {
   prop.el.classList.add('is-rook');
   prop.el.dataset.playable = '';
   prop.on.release = (p, { speed }) => {
-    if (speed > 14) find('rook-throw');
+    if (speed > 14) find('rook');
   };
   prop.on.grab = () => sound.tick(30);
   prop.on.leave = () => {
     // hopping home after being moved: a little "hm"
-    if (!env.reduced) sound.boing?.(0.3);
+    if (!env.reduced) sound.boing(70, 0.3);
   };
 }
 

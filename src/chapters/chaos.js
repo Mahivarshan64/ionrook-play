@@ -35,6 +35,7 @@ export default function create(section) {
   layer.setAttribute('aria-hidden', 'true');
   section.appendChild(layer);
   const typed = []; // {el, body, w, h, born}
+  let dropX = null; // the object layer can aim typed letters (at the rook)
   let typedCount = 0;
 
   const rig = createRig(section, letters, {
@@ -155,7 +156,7 @@ export default function create(section) {
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const W = section.clientWidth;
-    const x = W * 0.15 + Math.random() * W * 0.7;
+    const x = dropX ? dropX() : W * 0.15 + Math.random() * W * 0.7;
     const y = section.clientHeight * 0.1;
     const body = Bodies.rectangle(x, y, w * 0.9, h * 0.85, {
       chamfer: { radius: 4 },
@@ -216,6 +217,9 @@ export default function create(section) {
 
   return {
     rig,
+    setDropX(fn) {
+      dropX = fn;
+    },
     letters: head.letters,
     activate() {
       active = true;

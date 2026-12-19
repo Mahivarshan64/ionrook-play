@@ -73,6 +73,8 @@ export default function cookie(el) {
     sound.pop(60);
     ui.broke(1);
     find('cookie');
+    // the object layer drops real cookies out of the banner
+    el.dispatchEvent(new CustomEvent('cookies', { bubbles: true }));
     setTimeout(() => banner.classList.add('is-gone'), env.reduced ? 300 : 900);
     backAt = performance.now() + BACK_MS;
   });

@@ -48,7 +48,7 @@ export const CHAPTER_PROPS = {
   rubber: ['rubber-duck', 'balloon', 'elastic-band'],
   magnet: ['horseshoe-magnet', 'paperclip', 'paperclip', 'paperclip'],
   chaos: ['paint-tube', 'rubber-stamp', 'broken-mug'],
-  world: ['planet', 'paper-plane', 'moon'],
+  world: ['planet', 'paper-plane'], // the moon is the moon button
   satisfying: ['slime-jar', 'bubble-wrap-roll', 'sand-timer'],
   bad: ['cookie', 'popup-stack', 'loading-wheel'],
   press: [],

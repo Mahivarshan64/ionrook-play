@@ -17,6 +17,12 @@ export function letterProxies(letters, { w = 0.84, h = 0.74 } = {}) {
   return letters.filter((l) => l.w > 0).map((l) => ({ x: l.hx, y: l.hy, w: l.w * w, h: l.h * h, ref: l }));
 }
 
+// Short invisible shelves under spots, so a tall chapter needs no full-width
+// floor that would stop the rook falling to where it lives.
+export function shelves(stage, spots, y) {
+  return spots.map((s) => ({ x: s.x, y: y + 10, w: stage.unit * 1.5, h: 20, ref: 'shelf' }));
+}
+
 // Home y so the prop rests on a surface at y.
 export function restOn(p, y) {
   const below = p.body.bounds.max.y - p.body.position.y;
@@ -25,6 +31,8 @@ export function restOn(p, y) {
 }
 
 // spots(stage, names) -> [{ x, y?, a?, on? }]: y is a centre; on is a surface y to rest on.
+// proxies(stage, names) and placed(kit) run inside this call, before the
+// caller's own `kit` exists: use their arguments.
 export function chapterKit(ctx, { stage: stageOpts = {}, spots, proxies, placed } = {}) {
   const stage = createStage(ctx.section, stageOpts);
   const names = propList(ctx.id);
@@ -32,14 +40,22 @@ export function chapterKit(ctx, { stage: stageOpts = {}, spots, proxies, placed 
   const kit = {
     id: ctx.id,
     stage,
+    names,
     props: [],
     // where the rook likes to stand in this chapter (section px); a chapter overrides
     rookSpot: () => ({ x: stage.width * (env.compact ? 0.5 : 0.82), on: stage.floorY }),
     place,
+    // stage point -> screen point (particles live in viewport space)
+    toView(x, y) {
+      const r = stage.layer.getBoundingClientRect();
+      return { x: r.left + x, y: r.top + y };
+    },
+    byName: (n) => kit.props.filter((p) => p.name === n && p.stage),
     start() {
       if (started) return;
       started = true;
       if (env.reduced) return;
+      if (kit.arrive) return kit.arrive();
       // first arrival: everything drops in from above
       kit.props.forEach((p, i) => {
         const y = -p.h * (1 + i * 0.8) - 20;
@@ -52,7 +68,7 @@ export function chapterKit(ctx, { stage: stageOpts = {}, spots, proxies, placed 
 
   function place() {
     stage.clear();
-    if (proxies) stage.setProxies(proxies());
+    if (proxies) stage.setProxies(proxies(stage, names));
     const list = spots(stage, names);
     kit.props = names.map((n, i) => {
       const s = list[i] || { x: stage.width * (0.2 + 0.6 * (i / Math.max(1, names.length - 1))), on: stage.floorY };

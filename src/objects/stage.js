@@ -13,6 +13,7 @@ import { env } from '../core/env.js';
 import { input } from '../core/input.js';
 import { sound } from '../core/sound.js';
 import { wake } from '../core/loop.js';
+import { Spring } from '../core/spring.js';
 import { OBJECTS, unit } from './registry.js';
 import { shapeOf, makeImage } from './assets.js';
 
@@ -22,6 +23,12 @@ const STEP = 1000 / 120;
 export const GRAB_GROUP = -7; // the grabbed prop and the chapter's cursor body never collide
 const QUIET_MS = 5200;
 const ALL = 0xffffffff;
+
+// A quick squash and wobble back (taps, squeezes, landings).
+export function squish(p, amt = 0.3) {
+  p.sq.v += amt * 22;
+  wake();
+}
 
 // Did the visitor send this prop flying (grabbed or thrown it lately)?
 export const byUser = (p, ms = 4000) => !!p.data.userAt && performance.now() - p.data.userAt < ms;
@@ -82,8 +89,11 @@ export function createProp(name, size, x, y, { angle = 0, ...over } = {}) {
     cy,
     size,
     home: { x, y, a: angle },
-    sx: 1, // extra scale a behaviour can set (squeeze, inflate)
+    sx: 1, // drawn scale, from base * squash * flip
     sy: 1,
+    base: 1, // a behaviour's own scale (inflate, grow back)
+    flip: 1, // -1 mirrors the picture (the plane flying left)
+    sq: new Spring(0, { k: 420, d: 11 }), // squash: + wide and short, - tall and thin
     homing: !def.static,
     grabbable: true,
     stage: null,
@@ -437,6 +447,12 @@ export function createStage(section, opts = {}) {
         }
       }
       p.on.step?.(p, dt);
+      if (!p.sq.idle) {
+        p.sq.step(dt);
+        busy = true;
+      }
+      p.sx = p.base * (1 + p.sq.x) * p.flip;
+      p.sy = p.base * (1 - p.sq.x);
       if (!b.isSleeping && !b.isStatic) busy = true;
       paint(p);
     }

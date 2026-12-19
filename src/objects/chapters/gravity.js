@@ -1,21 +1,34 @@
 // GRAVITY: bowling ball, feather, apple, in the letters' own world.
-// A moving prop (or the rook landing) knocks letters out of the word.
+// A moving prop (or the rook landing) knocks letters out of the word. The
+// feather flutters down; a thrown bowling ball that takes out four letters
+// is a strike.
 
+import Matter from 'matter-js';
 import { env } from '../../core/env.js';
+import { find } from '../../core/finds.js';
 import { chapterKit } from '../kit.js';
 import { byUser } from '../stage.js';
 
+const { Body } = Matter;
+
 export default function setup(ctx) {
   const { rig } = ctx.instance;
+  let strike = { n: 0, t: 0 };
   const kit = chapterKit(ctx, {
     stage: {
       engine: rig.engine,
       cursor: rig.cursor,
       floor: () => rig.floorY,
       homes: () => rig.letters,
-      onHome: (l, p, speed) => {
+      onHome: (l, p) => {
         const v = p.body.velocity;
-        rig.loosen(l, { quiet: !byUser(p), vx: v.x * 0.5, vy: v.y * 0.4 - 1.5, spin: (Math.random() - 0.5) * 0.12 });
+        const mine = byUser(p);
+        rig.loosen(l, { quiet: !mine, vx: v.x * 0.5, vy: v.y * 0.4 - 1.5, spin: (Math.random() - 0.5) * 0.12 });
+        if (mine && p.name === 'bowling-ball') {
+          const now = performance.now();
+          if (now - strike.t > 2500) strike = { n: 0, t: now };
+          if (++strike.n >= 4) find('strike');
+        }
       },
     },
     // ball far left with room to roll at the dominoes, feather and apple on the floor
@@ -23,9 +36,22 @@ export default function setup(ctx) {
       names.map((n) => {
         const W = s.width;
         if (n === 'bowling-ball') return { x: W * (env.compact ? 0.18 : 0.1), on: s.floorY };
-        if (n === 'feather') return { x: W * (env.compact ? 0.62 : 0.36), on: s.floorY, a: 1.35 };
+        if (n === 'feather') return { x: W * (env.compact ? 0.62 : 0.36), on: s.floorY };
         return { x: W * 0.26, on: s.floorY };
       }),
+    placed(k) {
+      for (const p of k.byName('feather')) {
+        p.data.ph = Math.random() * 6;
+        // a feather sways side to side on the way down instead of dropping
+        p.on.step = (q) => {
+          const b = q.body;
+          if (b.isSleeping || q.returning || b.velocity.y < 0.15) return;
+          const f = Math.sin(performance.now() / 240 + q.data.ph) * b.mass * 0.0009;
+          Body.applyForce(b, b.position, { x: f, y: 0 });
+          Body.setAngularVelocity(b, b.angularVelocity * 0.9 + Math.cos(performance.now() / 240 + q.data.ph) * 0.004);
+        };
+      }
+    },
   });
   // clear of the domino row, so the landing knocks letters, not dominoes
   kit.rookSpot = () => ({ x: kit.stage.width * (env.compact ? 0.3 : 0.34), on: rig.floorY });

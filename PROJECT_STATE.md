@@ -44,8 +44,8 @@ Brief: real objects in every chapter, a rook that travels the whole site, and a 
 | --- | --- |
 | 1 Object system: asset script, alpha-traced shapes, stage, grab/throw, placeholders | done |
 | 2 The rook's journey (drops in, rides each gap, lands in the next chapter) | done |
-| 3 Chapter-specific prop behaviours | next |
-| 4 Scroll-story scenes per gap | to do (gaps fall back to a colour fade) |
+| 3 Chapter-specific prop behaviours + 13 new finds (41 to 53) | done |
+| 4 Scroll-story scenes per gap | next (gaps fall back to a colour fade) |
 | 5 Floating objects, new finds, performance pass, phone QA | to do |
 
 How it works so far:

@@ -15,9 +15,10 @@ import { manager } from '../core/chapters.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// the rook rides the gap between these two progress marks
-export const PA = 0.12;
-export const PB = 0.88;
+// the rook rides the gap between these two progress marks: it leaves a
+// chapter once that chapter has mostly scrolled away, not at the first nudge
+export const PA = 0.3;
+export const PB = 0.7;
 
 export const gaps = [];
 const listeners = new Set();

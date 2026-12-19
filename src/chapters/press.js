@@ -16,6 +16,18 @@ export default function create(section) {
   const btn = section.querySelector('.big-red');
   const hint = section.querySelector('.press-hint');
   let breaking = false;
+  // the button is a photographed arcade button; the glass paints the pressed one
+  const pressedArt = new Image();
+  pressedArt.decoding = 'async';
+  pressedArt.src = '/objects/red-button-pressed.webp';
+
+  // an image laid into a box the way CSS "contain, bottom" would
+  function drawContain(ctx, img, r, alignBottom = true) {
+    const k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+    const w = img.naturalWidth * k;
+    const h = img.naturalHeight * k;
+    ctx.drawImage(img, r.left + (r.width - w) / 2, alignBottom ? r.bottom - h : r.top + (r.height - h) / 2, w, h);
+  }
 
   // the glass shows exactly this screen: ink, the line, the pressed button
   function paint(ctx, w, h) {
@@ -29,6 +41,13 @@ export default function create(section) {
     ctx.textBaseline = 'middle';
     ctx.fillText(hint.textContent, hr.left + hr.width / 2, hr.top + hr.height / 2);
     const br = btn.getBoundingClientRect();
+    // the rook, if it's standing here, goes down with the glass
+    const rook = section.querySelector('.is-rook img');
+    if (rook?.complete && rook.naturalWidth) drawContain(ctx, rook, rook.getBoundingClientRect(), false);
+    if (pressedArt.complete && pressedArt.naturalWidth) {
+      drawContain(ctx, pressedArt, br);
+      return;
+    }
     const cx = br.left + br.width / 2;
     const cy = br.top + br.height / 2;
     const r = br.width / 2;
