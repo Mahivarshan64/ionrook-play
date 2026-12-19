@@ -23,6 +23,8 @@ Toy-box pass (2026-12-18), also done and committed:
 
 See PROJECT_STATE.md sections 1b to 1e. The interaction list below now runs 1 to 40.
 
+Object layer + scroll story (2026-12-19, in progress): a travelling rook, real-object props per chapter (`src/objects/`), and a scroll-story gap between chapters (`src/scroll/`). Images: masters in `art/objects/` (git-ignored), `npm run objects` builds `public/objects/*.webp|png` and `src/objects/shapes.json`. Status and decisions: PROJECT_STATE.md section 1f.
+
 The commit author email is already set in this repo's git config. Never push; Mahi pushes.
 
 ---

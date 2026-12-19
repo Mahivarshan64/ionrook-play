@@ -5,7 +5,7 @@ import { on } from './input.js';
 import { addTick, wake } from './loop.js';
 import { env } from './env.js';
 
-const PLAYABLE = '.ltr, button, a, [data-playable], input';
+const PLAYABLE = '.ltr, .prop, button, a, [data-playable], input';
 
 export function initCursor() {
   if (env.touch && !matchMedia('(hover: hover)').matches) return;

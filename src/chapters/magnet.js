@@ -55,7 +55,7 @@ export default function create(section) {
   }
 
   section.addEventListener('pointerdown', (e) => {
-    if (!active) return;
+    if (!active || e.propGrab) return;
     const r = rect();
     press = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now(), button: e.button };
     if (e.target.closest('.ltr') || e.button === 2) e.playClaimed = true;
@@ -127,6 +127,7 @@ export default function create(section) {
   }
 
   return {
+    letters: head.letters,
     activate() {
       active = true;
     },

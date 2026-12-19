@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/chapters.css';
+import './styles/objects.css';
 
 import './core/env.js';
 import { loadFont } from './core/fonts.js';
@@ -18,6 +19,7 @@ import { initWarp } from './fx/warp.js';
 import './fx/trail.js';
 import { find } from './core/finds.js';
 import { initSecrets } from './core/secrets.js';
+import { initGaps, startGaps } from './scroll/gaps.js';
 
 // hints and counter use Shantell Sans; fetch it right after the arrival font
 loadFont('hand');
@@ -32,13 +34,15 @@ initUI();
 initCursor();
 initReel();
 initScramble();
+initGaps(); // before chapters: deep links must land with the gaps in place
 initChapters();
+startGaps();
 initWarp();
 initSecrets();
 
 // Ink drop (24): a tap on empty space inside a chapter. Chapters that used the
 // tap for something else mark the event with playClaimed.
-const NOT_EMPTY = '.ltr, button, a, input, label, .pluck, .big-red, [data-noink], [data-toy]';
+const NOT_EMPTY = '.ltr, .prop, button, a, input, label, .pluck, .big-red, [data-noink], [data-toy]';
 on('down', (e) => {
   if (e.playClaimed || e.button > 0) return;
   const t = e.target;
@@ -53,3 +57,12 @@ document.querySelector('.ui-skip').addEventListener('click', (e) => {
   e.preventDefault();
   manager.goTo('press');
 });
+
+// Object layer (the rook + props) and the scroll-story scenes: their own
+// chunks, fetched once the first screen has painted.
+function bootObjects() {
+  import('./objects/index.js').then((m) => m.initObjects());
+  import('./scroll/scenes.js').then((m) => m.initScenes()).catch(() => {});
+}
+if (document.readyState === 'complete') setTimeout(bootObjects, 0);
+else addEventListener('load', () => setTimeout(bootObjects, 0), { once: true });

@@ -68,7 +68,7 @@ export default function create(section) {
   };
 
   section.addEventListener('pointerdown', (e) => {
-    if (!active || e.button > 0) return;
+    if (!active || e.button > 0 || e.propGrab) return;
     const r = section.getBoundingClientRect();
     const p = { x: e.clientX - r.left, y: e.clientY - r.top };
     const hit = rig.startGrab(p);
@@ -113,6 +113,8 @@ export default function create(section) {
   }
 
   return {
+    rig,
+    letters: head.letters,
     activate() {
       active = true;
       wake();

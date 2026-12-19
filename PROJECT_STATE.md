@@ -36,6 +36,29 @@ Measured results:
 
 ---
 
+## 1f. Object layer + scroll story (2026-12-19, in progress)
+
+Brief: real objects in every chapter, a rook that travels the whole site, and a transition in every gap between chapters. Work order Part 1 to Part 5.
+
+| Part | State |
+| --- | --- |
+| 1 Object system: asset script, alpha-traced shapes, stage, grab/throw, placeholders | done |
+| 2 The rook's journey (drops in, rides each gap, lands in the next chapter) | done |
+| 3 Chapter-specific prop behaviours | next |
+| 4 Scroll-story scenes per gap | to do (gaps fall back to a colour fade) |
+| 5 Floating objects, new finds, performance pass, phone QA | to do |
+
+How it works so far:
+- **Assets.** Masters (2048px, ~7 MB each) live in `art/objects/`, which is git-ignored. `npm run objects` (Python 3 + Pillow) trims each image to its object, drops stray alpha islands (each master had a small sparkle mark in the bottom-right corner, which this removes), and writes `public/objects/<name>.webp` (12 to 57 KB) plus a PNG fallback at max 512px (rook 768px). It also writes `src/objects/shapes.json`: size plus a convex hull of at most 10 vertices. A big PNG dropped straight into `public/objects/` is moved to `art/objects/` as a new master on the next run.
+- **Stage** (`src/objects/stage.js`). One per chapter. GRAVITY and CHAOS borrow the letter rig's engine; WORLD borrows its pendulum engine (in the rotating stage's space). The others run their own engine with the letters as static proxy bodies. Props are DOM images moved with transforms; `clip-path` on each prop matches its hull, so empty corners don't steal taps. Grab and flick like the letters. After 5.2s of quiet, anything moved hops back home. Anything thrown out of the world is dropped back in.
+- **Credit.** A prop knocks letters loose by overlap (borrowed engines). Only a prop the visitor grabbed or threw in the last 4s counts toward "things you broke" and finds; the rook landing on its own breaks things quietly. Dominoes toppled without the visitor's hand in the chapter in the last 5s don't count either.
+- **Rook** (`src/objects/rook.js`). Lives in the active chapter's stage. Between chapters it rides a fixed layer: gap progress 0.12 to 0.88 carries it from where it was to a drop point at the top of the next chapter (and back when scrolling up). A jump that skips a gap drops it in from above. ARRIVAL holds the first drop until the letters have assembled, then it lands on the I of ANYTHING (TOUCH has no I).
+- **Gaps** (`src/scroll/gaps.js`). A 100svh gap between every pair of chapters (not between DON'T PRESS and the ending: the glass does that). The gap carries a fixed full-screen scene clipped by `clip-path: inset(0)`, so chapter A slides up off it and chapter B slides up over it. B's colour wipe (23) is now played by the gap and still counts toward "still scrolling".
+- **Hooks added to existing code.** `onChapterReady`, `onActiveChange`, `onResetAll`, `manager.markWiped` in `src/core/chapters.js`; chapters expose `letters` (and `rig` / `engine`); section pointerdown handlers skip `e.propGrab`; `rig.loosen({ quiet })`; `loopStats.work` in `src/core/loop.js`.
+- **Frame budget** (`src/objects/index.js`). More than 14ms of script work per frame, or frames slower than about 48fps, held for 1.5s: one prop is removed (never the rook, never below one). The literal "frame time over 14ms" would fire on every 60Hz phone, since a 60Hz frame is 16.7ms.
+
+---
+
 ## 1b. Interaction audit (2026-12-18, toy-box pass, Part 1)
 
 Each interaction was driven in headless Chrome with real mouse input (1440x900) and CDP touch input (390x844, 2x), checking a visible DOM effect (counter, transforms, axes, classes, canvas pixels). The harness lives in the session scratchpad (`audit.mjs`, puppeteer-core), not in the repo.

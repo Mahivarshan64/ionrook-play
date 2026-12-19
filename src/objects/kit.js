@@ -1,0 +1,82 @@
+// Shared setup for a chapter's object layer: make the stage, drop the
+// chapter's props onto their spots the first time the chapter starts, put
+// them back on resize and on "Play again".
+
+import Matter from 'matter-js';
+import { env } from '../core/env.js';
+import { createStage } from './stage.js';
+import { CHAPTER_PROPS, MAX_PROPS } from './registry.js';
+
+export function propList(id) {
+  const list = CHAPTER_PROPS[id] || [];
+  return list.slice(0, env.width < 640 ? MAX_PROPS.phone : MAX_PROPS.other);
+}
+
+// Letters as static stand-ins (own-engine chapters).
+export function letterProxies(letters, { w = 0.84, h = 0.74 } = {}) {
+  return letters.filter((l) => l.w > 0).map((l) => ({ x: l.hx, y: l.hy, w: l.w * w, h: l.h * h, ref: l }));
+}
+
+// Home y so the prop rests on a surface at y.
+export function restOn(p, y) {
+  const below = p.body.bounds.max.y - p.body.position.y;
+  p.home.y = y - below - 0.5;
+  return p.home.y;
+}
+
+// spots(stage, names) -> [{ x, y?, a?, on? }]: y is a centre; on is a surface y to rest on.
+export function chapterKit(ctx, { stage: stageOpts = {}, spots, proxies, placed } = {}) {
+  const stage = createStage(ctx.section, stageOpts);
+  const names = propList(ctx.id);
+  let started = false;
+  const kit = {
+    id: ctx.id,
+    stage,
+    props: [],
+    // where the rook likes to stand in this chapter (section px); a chapter overrides
+    rookSpot: () => ({ x: stage.width * (env.compact ? 0.5 : 0.82), on: stage.floorY }),
+    place,
+    start() {
+      if (started) return;
+      started = true;
+      if (env.reduced) return;
+      // first arrival: everything drops in from above
+      kit.props.forEach((p, i) => {
+        const y = -p.h * (1 + i * 0.8) - 20;
+        Matter.Body.setPosition(p.body, { x: p.home.x + (i % 2 ? -1 : 1) * stage.unit * 0.2, y });
+        Matter.Body.setAngle(p.body, (i % 2 ? -1 : 1) * 0.4);
+        Matter.Body.setVelocity(p.body, { x: 0, y: 0 });
+      });
+    },
+  };
+
+  function place() {
+    stage.clear();
+    if (proxies) stage.setProxies(proxies());
+    const list = spots(stage, names);
+    kit.props = names.map((n, i) => {
+      const s = list[i] || { x: stage.width * (0.2 + 0.6 * (i / Math.max(1, names.length - 1))), on: stage.floorY };
+      const p = stage.add(n, s.x, s.y ?? 0, { angle: s.a || 0, home: { x: s.x, y: s.y ?? 0, a: s.a || 0 } });
+      if (s.on != null) {
+        restOn(p, s.on);
+        Matter.Body.setPosition(p.body, { x: p.home.x, y: p.home.y });
+      }
+      return p;
+    });
+    placed?.(kit);
+  }
+
+  kit.resize = () => {
+    stage.resize();
+    place();
+  };
+  kit.reset = () => {
+    started = false;
+    stage.resize();
+    place();
+  };
+  kit.update = (dt) => stage.update(dt);
+
+  place();
+  return kit;
+}

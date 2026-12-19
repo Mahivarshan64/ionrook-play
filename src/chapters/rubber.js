@@ -254,6 +254,7 @@ export default function create(section) {
   }
 
   return {
+    letters: head.letters,
     activate() {
       active = true;
     },

@@ -179,6 +179,7 @@ export default function create(section) {
   assemble();
 
   return {
+    letters: head.letters,
     activate() {},
     deactivate() {},
     keyboard() {

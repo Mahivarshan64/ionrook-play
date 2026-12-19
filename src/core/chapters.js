@@ -30,6 +30,22 @@ export const CHAPTERS = [
 const state = new Map(); // id -> { def, section, instance, loading, ratio }
 let active = null;
 let wipedSeen = 0; // chapters whose wipe actually played this visit
+const readyFns = new Set(); // (id, section, instance) once a chapter's module is built
+const activeFns = new Set(); // (id) when the active chapter changes
+const resetFns = new Set(); // after "Play again" resets the chapters
+export function onResetAll(fn) {
+  resetFns.add(fn);
+}
+
+// The object layer hangs off these, so chapters never import it.
+export function onChapterReady(fn) {
+  readyFns.add(fn);
+  for (const [id, s] of state) if (s.instance) fn(id, s.section, s.instance);
+}
+export function onActiveChange(fn) {
+  activeFns.add(fn);
+  if (active) fn(active);
+}
 
 function word(section) {
   return section.querySelector('.headline')?.getAttribute('aria-label') || section.dataset.word || '';
@@ -43,6 +59,7 @@ async function ensure(id) {
     const mod = await s.def.load();
     s.instance = mod.default(s.section, manager);
     if (active === id) s.instance.activate?.();
+    for (const fn of readyFns) fn(id, s.section, s.instance);
     wireKeyboard(s);
     wake();
   })();
@@ -80,6 +97,7 @@ function setActive(id) {
   showHints(id, s.section);
   if (s.instance) s.instance.activate?.();
   else ensure(id);
+  for (const fn of activeFns) fn(id);
   wake();
 }
 
@@ -115,6 +133,15 @@ export const manager = {
     s.section.scrollIntoView({ behavior: instant || env.reduced ? 'auto' : 'smooth', block: 'start' });
   },
   wipe,
+  // A scroll-story gap played the colour change already: no sweep, but it
+  // still counts toward "still scrolling" (23).
+  markWiped(section) {
+    if (section.classList.contains('is-wiped')) return;
+    section.classList.add('is-wiped');
+    if (++wipedSeen >= 4) find('wipe');
+    const layer = section.querySelector('.wipe');
+    if (layer) gsap.set(layer, { scaleY: 0 });
+  },
   // "Play again": re-arm wipes, reset chapters, back to the top
   resetAll() {
     for (const s of state.values()) {
@@ -126,6 +153,7 @@ export const manager = {
       }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
+    for (const fn of resetFns) fn();
   },
 };
 

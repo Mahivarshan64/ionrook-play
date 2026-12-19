@@ -37,6 +37,7 @@ export function createRig(section, letters, opts = {}) {
   let H = 0;
   let acc = 0;
   let lastPoke = 0;
+  let lastUser = -1e9; // the visitor's hand was in this chapter (cursor, grab)
   let rebuilding = false;
   let grab = null;
   const bodyToLetter = new Map();
@@ -112,7 +113,9 @@ export function createRig(section, letters, opts = {}) {
   }
 
   // Free a letter into the world. Returns false if the body cap is hit.
-  function loosen(l, { vx = 0, vy = 0, spin = 0, silent = false } = {}) {
+  // quiet: knocked loose by something the visitor didn't do (the rook landing):
+  // it falls, but doesn't count as broken or as a find
+  function loosen(l, { vx = 0, vy = 0, spin = 0, silent = false, quiet = false } = {}) {
     if (l.state === 'loose') return true;
     if (looseCount() >= env.bodyCap) return false;
     let x = l.state === 'return' ? l.hx + l.sx.x : l.hx;
@@ -122,12 +125,13 @@ export function createRig(section, letters, opts = {}) {
       x = l.rest.x;
       y = l.rest.y;
     }
-    if (l.state === 'home' && !silent) {
+    if (l.state === 'home' && !silent && !quiet) {
       ui.broke(1);
       o.onLoosen?.(l);
     }
     l.state = 'loose';
-    l.counted = !silent;
+    l.counted = !silent && !quiet;
+    l.credited = false;
     l.body = makeBody(l, x, y, a);
     Body.setVelocity(l.body, { x: vx, y: vy });
     Body.setAngularVelocity(l.body, spin);
@@ -204,6 +208,7 @@ export function createRig(section, letters, opts = {}) {
     Composite.add(world, c);
     Matter.Sleeping.set(body, false);
     grab = { c, body };
+    lastUser = performance.now();
     poke();
     return bodyToLetter.get(body) || body;
   }
@@ -245,6 +250,7 @@ export function createRig(section, letters, opts = {}) {
     }
     cur.x = p.x;
     cur.y = p.y;
+    lastUser = performance.now();
   }
 
   // ---------- impacts: squash + sound ----------
@@ -295,10 +301,13 @@ export function createRig(section, letters, opts = {}) {
     for (const l of letters) {
       if (l.keepBody && l.state === 'loose' && !l.counted && displaced(l)) {
         l.counted = true;
+        // knocked over by the rook or a chain the visitor didn't start: no credit
+        if (performance.now() - lastUser > 5000) continue;
+        l.credited = true;
         ui.broke(1);
         l.el.classList.add('is-hot');
         poke();
-        o.onTopple?.(letters.filter((d) => d.keepBody && d.counted).length);
+        o.onTopple?.(letters.filter((d) => d.keepBody && d.credited).length);
       }
     }
 

@@ -4,15 +4,19 @@
 const subs = new Set();
 let raf = 0;
 let last = 0;
+// ms of script work in the last frame, for frame-budget checks
+export const loopStats = { work: 0 };
 
 function frame(now) {
   raf = 0;
   const dt = Math.min((now - (last || now)) / 1000, 1 / 20);
   last = now;
   let busy = false;
+  const t0 = performance.now();
   for (const fn of subs) {
     if (fn(dt, now) !== false) busy = true;
   }
+  loopStats.work = performance.now() - t0;
   // a subscriber may already have called wake() during this frame; queue at
   // most one callback, or the chain doubles every frame
   if (busy) {

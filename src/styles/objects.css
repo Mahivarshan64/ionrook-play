@@ -1,0 +1,94 @@
+/* ---------------- object layer ---------------- */
+.props {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.prop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  touch-action: none;
+  will-change: transform;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.prop.is-held {
+  cursor: grabbing;
+}
+.prop img,
+.prop .prop-ghost {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* shown only when an image file is missing: same shape as the physics body */
+.prop-ghost {
+  fill: color-mix(in srgb, var(--fg) 10%, transparent);
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the rook between chapters rides a fixed layer above the gaps */
+.rook-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rook-layer .prop {
+  pointer-events: none;
+}
+
+/* ---------------- scroll story gaps ---------------- */
+/* clip-path makes the fixed scene show only through the gap's own box:
+   chapter A slides up off it, chapter B slides up over it */
+.gap {
+  --gap-a: var(--ink);
+  --gap-b: var(--bone);
+  position: relative;
+  height: 100svh;
+  clip-path: inset(0);
+  background: var(--gap-a);
+}
+.gap[data-from="gravity"],
+.gap[data-from="magnet"],
+.gap[data-from="world"],
+.gap[data-from="bad"] {
+  --gap-a: var(--bone);
+  --gap-b: var(--ink);
+}
+.gap-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  background: var(--gap-a);
+  contain: strict;
+}
+.gap.is-on .gap-scene {
+  visibility: visible;
+}
+.gap-fade {
+  position: absolute;
+  inset: 0;
+  background: var(--gap-b);
+  opacity: 0;
+}
+:root:not(.is-reduced) .gap.has-scene .gap-fade {
+  display: none;
+}
+/* reduced motion: every gap is a plain colour fade */
+.is-reduced .gap-scene > :not(.gap-fade) {
+  display: none;
+}

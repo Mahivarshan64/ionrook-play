@@ -113,7 +113,7 @@ export default function create(section) {
 
   // ---------- pointer ----------
   section.addEventListener('pointerdown', (e) => {
-    if (!active || e.button > 0 || e.target.closest('button')) return;
+    if (!active || e.button > 0 || e.propGrab || e.target.closest('button')) return;
     const p = toStage(e.clientX, e.clientY);
     const hit = Query.point(letters.map((l) => l.body), p)[0];
     if (hit) {
@@ -189,6 +189,14 @@ export default function create(section) {
   }
 
   return {
+    engine,
+    letters,
+    cursor,
+    stage,
+    toStage,
+    get flipped() {
+      return flipped;
+    },
     activate() {
       active = true;
       wake();

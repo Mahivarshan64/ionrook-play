@@ -120,7 +120,7 @@ export default function create(section) {
 
   // ---------- pointer: double tap explodes, long press melts ----------
   section.addEventListener('pointerdown', (e) => {
-    if (!active || e.button > 0 || e.target.closest('button, input')) return;
+    if (!active || e.button > 0 || e.propGrab || e.target.closest('button, input')) return;
     const p = localXY(e.clientX, e.clientY);
     const now = performance.now();
     if (now - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40) {
@@ -215,6 +215,8 @@ export default function create(section) {
   }
 
   return {
+    rig,
+    letters: head.letters,
     activate() {
       active = true;
     },
