@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-18. All six build phases are done and committed. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-19. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -36,9 +36,42 @@ Measured results:
 
 ---
 
-## 1f. Object layer + scroll story (2026-12-19, in progress)
+## 1f. Object layer + scroll story (2026-12-19, done)
 
 Brief: real objects in every chapter, a rook that travels the whole site, and a transition in every gap between chapters. Work order Part 1 to Part 5.
+
+Measured after Part 5 (production build, Lighthouse mobile, three runs): performance 90 (the cold first run), then 99 and 100. Accessibility, best practices and SEO 100. LCP 0.8 to 0.9s, CLS 0, TBT 0 to 110ms on the clean runs. The object layer and scenes load after the page's `load` event as their own chunks (objects 6.5 KB gzip, scenes 4.4 KB, plus about 2 to 6 KB per chapter's object setup), so the first paint is unchanged. Phone sweep at 390x844, every chapter and every gap at five progress points, plus a reduced-motion pass: no console errors.
+
+**What each chapter got:**
+
+| Chapter | Props (phone keeps the first two) | The rook | New finds |
+| --- | --- | --- | --- |
+| ARRIVAL | none | lands on the I of ANYTHING once the letters assemble | |
+| GRAVITY | bowling ball, feather (flutters), apple | lands on the word and knocks letters loose (no credit to the visitor) | strike: the ball takes out four letters in 2.5s |
+| RUBBER | rubber duck (squeaks), balloon (5 taps pops it), elastic band (flings harder) | bounces on the word like a trampoline, each bounce lower | duck, balloon |
+| MAGNET | horseshoe magnet, paperclips (jump to the poles and stick) | leans toward your pointer | clips: drag the magnet into three clips |
+| CHAOS | paint tube (tap: splats), rubber stamp (tap: MESS), mug (smashes) | typed letters aim at it | paint, stamp, buried (five typed letters on the rook) |
+| WORLD | planet, paper plane (scroll fast: it takes off) | hangs from its own string | plane: catch it in the air |
+| SATISFYING | slime jar, bubble-wrap roll (rolls in), sand timer (flips) | sinks into the slime | roll (tap it three times), rescue (pull the rook out) |
+| BAD WEBSITE | cookie (two bites), popup stack, loading wheel | the cookie banner rises to swallow it; it hops clear | bite |
+| DON'T PRESS | the button is now a real arcade button (image); the glass shows it pressed | stands beside the button, edges away when you come near | guilty: throw the rook at the button and it presses it |
+| ENDING | none | stands on the IONROOK line (the line makes room for it) | |
+| anywhere | | grab and throw it | rook: throw it hard |
+
+13 new finds (41 to 53), so the counter reads "found N of 53". Toast names, in order: "the rook did nothing wrong.", "strike. on the word.", "it squeaks. that's the feature.", "popped the balloon. classic.", "office supplies, attracted.", "abstract period.", "officially a mess.", "buried the rook. it'll be fine.", "air traffic control.", "it was fine in there.", "bubble wrap, to go.", "you ate the cookie. the real one.", "it was the rook. obviously." The rotating hints pick them up like the other finds.
+
+**Missing images:** none. All 24 files from the brief are in `art/objects/` and built into `public/objects/`. If one goes missing, `makeImage` in `src/objects/assets.js` draws a flat silhouette of the same hull, so physics is unchanged.
+
+**Differences from the brief (and why):**
+- The rook lands on the I of ANYTHING, not TOUCH: TOUCH has no I.
+- The brief listed a SATISFYING to SLIME gap and a separate "to BAD WEBSITE" loading bar. There is one gap there, so it plays both: slime wipes the screen, then the loader sticks at 99%.
+- No gap between DON'T PRESS and the ending: the shatter already hands over.
+- "Frame time over 14ms" is read as 14ms of script work per frame, or frames slower than about 48fps, held for 1.5s. A 60Hz frame is 16.7ms, so the literal reading would fire on every phone. The cut never removes the rook, or a prop a find depends on while another can go.
+- Body caps: letters stay under the existing 60 (phone) / 140 (laptop) loose-letter cap. Props add at most 2 or 4, plus the rook, so the total stays under the brief's 80 / 180.
+- Floating objects fall out of the gap and fade as the chapter arrives, and the chapter's own props drop in from above when it starts. They are separate elements, not the same bodies carried over: the floaters live in a fixed layer and the props in the chapter's physics world.
+- DON'T PRESS gets one floating button, not three to six, because that chapter is one button alone.
+- Each image had a small generator sparkle in its bottom-right corner. The asset script removes it as a stray alpha island. The 2048px masters (about 170 MB in all) were moved out of `public/` to `art/objects/` so they never ship. Keep them there to rebuild.
+- WORLD's swing (12) and GRAVITY's hard landing (4) now need the visitor's hand in the chapter in the last 4 to 5 seconds, so the rook and props can't earn them on a scroll-only visit.
 
 | Part | State |
 | --- | --- |
@@ -46,7 +79,7 @@ Brief: real objects in every chapter, a rook that travels the whole site, and a 
 | 2 The rook's journey (drops in, rides each gap, lands in the next chapter) | done |
 | 3 Chapter-specific prop behaviours + 13 new finds (41 to 53) | done |
 | 4 Scroll-story scenes per gap | done |
-| 5 Floating objects, new finds, performance pass, phone QA | next (floating objects already ship with Part 4) |
+| 5 Floating objects, new finds, performance pass, phone QA | done |
 
 How it works so far:
 - **Assets.** Masters (2048px, ~7 MB each) live in `art/objects/`, which is git-ignored. `npm run objects` (Python 3 + Pillow) trims each image to its object, drops stray alpha islands (each master had a small sparkle mark in the bottom-right corner, which this removes), and writes `public/objects/<name>.webp` (12 to 57 KB) plus a PNG fallback at max 512px (rook 768px). It also writes `src/objects/shapes.json`: size plus a convex hull of at most 10 vertices. A big PNG dropped straight into `public/objects/` is moved to `art/objects/` as a new master on the next run.
@@ -197,6 +230,9 @@ Fixed in this pass:
 | Shantell Sans lost its contextual alternates when trimmed | `public/fonts/shantell.woff2` | accepted |
 | The WORLD hint "tilt your phone. we dare you." also shows on desktop (fixed copy from the brief) | `index.html` | fine; desktop howto says to move the mouse |
 | No analytics (not in the brief) | none | add if Mahi wants reel-to-visit tracking |
+| Object layer frame rate on a real mid-range Android never measured (props run their own engine in RUBBER, MAGNET, SATISFYING, BAD, PRESS, END) | `src/objects/stage.js`, frame budget in `src/objects/index.js` | test after deploy; the budget drops props if frames stay slow |
+| Object image masters are not in git (about 170 MB) | `art/objects/` | keep a backup; `npm run objects` needs them to rebuild |
+| `public/objects/` is 6.8 MB, mostly the PNG fallbacks; browsers load the 12 to 57 KB WebPs | `public/objects/` | fine; drop the PNGs if every target browser has WebP |
 
 No known broken behaviour.
 
@@ -314,7 +350,7 @@ src/core/chapters.js       chapter list, lazy load, active chapter (Intersection
 src/core/ui.js             counter, toast, chapter label, mute button
 src/core/cursor.js         custom dot/ring cursor (fine pointers only)
 src/core/reel.js           ?reel=1 touch ripples
-src/core/finds.js          the 40 finds: registry, localStorage, onFind, hints, ending verdict
+src/core/finds.js          the 53 finds: registry, localStorage, onFind, hints, ending verdict
 src/core/hints.js          rotating hint line per chapter (unfound interactions)
 src/core/toybox.js         toy chapter frame: squash headline + run only on-screen toys
 src/core/secrets.js        38 cheat-code balls, 39 asleep, 40 earthquake
@@ -341,9 +377,26 @@ src/fx/shatter.js          Voronoi cracks + falling glass shards
 src/fx/goo.js              SVG goo filter (chaos melt)
 src/fx/warp.js             22 scroll-speed skew/stretch
 
+src/objects/registry.js    object list: size, shape, material, physics per object; props per chapter; size unit; caps
+src/objects/assets.js      shapes.json lookup, preload, image with WebP > PNG > silhouette fallback
+src/objects/stage.js       per-chapter object world: props, grab/throw, homing, squash, proxies, impact sounds
+src/objects/kit.js         chapter kit: places props, drops them in, letter stand-ins, shelves, reset/resize
+src/objects/index.js       loads each chapter's kit with the chapter, runs the active one, frame budget
+src/objects/rook.js        the rook: lives in the active chapter, rides the gaps, drops in on jumps
+src/objects/marks.js       CHAOS paint splats and MESS stamps on the background
+src/objects/chapters/*.js  one kit per chapter (props' behaviours, the rook's role, the new finds)
+src/objects/shapes.json    generated by npm run objects: size + hull per image
+src/scroll/gaps.js         the gaps between chapters: ScrollTrigger per gap, progress, plain fade fallback
+src/scroll/scenes.js       the eight scroll-story scenes + floating objects
+
+scripts/objects.py         npm run objects: art/objects masters -> public/objects webp/png + shapes.json
+art/objects/               2048px masters (git-ignored)
+public/objects/            built images (WebP + PNG fallback)
+
 src/styles/tokens.css      colours, per-chapter theme vars, type scale, spacing, z-layers, Anybody @font-face
 src/styles/base.css        reset, chapter frame and safe areas, letters, fixed UI, cursor, focus, reduced motion
 src/styles/chapters.css    per-chapter layout and type
+src/styles/objects.css     props, rook layer, gaps and scene styles, marks
 
 public/fonts/*.woff2       anybody, shantell, bricolage, climate, fraunces, instrument-italic
 public/og.png              placeholder share card
@@ -401,7 +454,11 @@ ionrook.com itself is never touched.
 
 ## 7. Next 3 things, in order
 
-(Updated after the toy-box pass. Real-device checks now also cover:
+(Updated after the object layer. Real-device checks now also cover:
+- the rook and props on a phone: grab and throw, the gap scenes while scrolling with a thumb, frame rate in RUBBER and SATISFYING (own engines plus the toys);
+- the paper plane (scroll fast in WORLD) and the floating objects leaning with tilt.
+
+Earlier, after the toy-box pass:
 - the new toys on a phone, especially sand frame rate on mid-range Android and the slime and loader drags;
 - three device shakes for the earthquake;
 - the 20s sleep, which needs the phone left alone with the screen on.)

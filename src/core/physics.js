@@ -271,7 +271,8 @@ export function createRig(section, letters, opts = {}) {
           continue;
         }
         sound.thud(l.size, Math.min(1, rel / 16));
-        if (rel > 11) o.onHardImpact?.(l, rel);
+        // a hard landing is the visitor's find only if their hand was in it
+        if (rel > 11 && performance.now() - lastUser < 5000) o.onHardImpact?.(l, rel);
       }
     }
   });

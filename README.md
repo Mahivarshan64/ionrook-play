@@ -62,13 +62,25 @@ Without GitHub: run `npm i -g vercel`, then `vercel` in this folder, then `verce
 - `public/favicon.svg` is a placeholder. Replace it with the IONROOK mark.
 - After deploying, paste the link into a WhatsApp or Instagram DM to check the preview card.
 
+## Object images
+
+The props and the rook are photos of real objects. The 2048px masters live in `art/objects/` (not in git; keep a backup). To add or change one:
+
+1. Put the PNG (transparent background) in `art/objects/`, named as in `src/objects/registry.js`.
+2. Run `npm run objects` (needs Python 3 and Pillow: `pip install pillow`). It trims the image, writes `public/objects/<name>.webp` and `.png` at 512px (the rook 768px), and traces the shape the physics uses into `src/objects/shapes.json`.
+3. Commit `public/objects/` and `src/objects/shapes.json`.
+
+A missing image shows as a flat silhouette with the same shape, so nothing breaks.
+
 ## Structure
 
 ```
 src/core      physics rig, input, sound, fonts, chapter manager, letters, springs, reel mode
 src/chapters  one file per chapter
 src/fx        particles, ink, trail, shatter, scramble, goo, scroll warp
-src/styles    tokens.css, base.css, chapters.css
+src/objects   the rook, props per chapter, their physics and finds
+src/scroll    the gaps between chapters and their scroll-story scenes
+src/styles    tokens.css, base.css, chapters.css, objects.css
 public/fonts  self-hosted variable fonts (Latin subset)
 ```
 

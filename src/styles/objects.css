@@ -362,3 +362,8 @@
 .s-float svg {
   display: block;
 }
+
+/* the ending: the rook stands on the IONROOK line, so the line makes room */
+#end.has-rook .end-brand {
+  margin-top: var(--rook-room, 0px);
+}

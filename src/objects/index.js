@@ -37,7 +37,14 @@ export const objects = {
 
 // ---------- frame budget ----------
 // Literal 14ms of work per frame, or frames arriving slower than ~48fps,
-// held for 1.5s: take one prop away (never the rook, never below one).
+// held for 1.5s: take one prop away (never the rook, never below one, and
+// never a prop a find depends on while there's another one to drop).
+const VITAL = new Set(['bowling-ball', 'rubber-duck', 'balloon', 'horseshoe-magnet', 'paint-tube', 'rubber-stamp', 'paper-plane', 'bubble-wrap-roll', 'cookie']);
+function vital(p, list) {
+  if (VITAL.has(p.name)) return true;
+  // the magnet's find needs at least one paperclip
+  return p.name === 'paperclip' && list.filter((x) => x.name === 'paperclip').length < 2;
+}
 const budget = { work: 0, dt: 1 / 60, over: 0, cut: 0 };
 function checkBudget(dt, work) {
   budget.work += (work - budget.work) * 0.1;
@@ -49,7 +56,9 @@ function checkBudget(dt, work) {
   const k = kits.get(manager.active);
   const p = k?.props.filter((x) => x.stage && !x.keep);
   if (p && p.length > 1) {
-    const last = p[p.length - 1];
+    const spare = p.filter((x) => !vital(x, p));
+    const last = spare[spare.length - 1];
+    if (!last) return;
     k.stage.remove(last);
     k.props = k.props.filter((x) => x !== last);
     budget.cut++;
