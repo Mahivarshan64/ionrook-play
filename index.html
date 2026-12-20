@@ -39,8 +39,7 @@
       </svg>
     </button>
     <p class="ui ui-chapter" aria-hidden="true">arrival, 1 of 10</p>
-    <p class="ui ui-toast" role="status" aria-live="polite"></p>
-    <p class="ui ui-find" role="status" aria-live="polite"><b class="find-name"></b> <span class="find-count"></span></p>
+    <div class="ui ui-toasts" role="status" aria-live="polite"></div>
 
     <main>
       <section class="chapter is-active" id="arrival" data-chapter="arrival" aria-labelledby="h-arrival">
@@ -128,24 +127,29 @@
             <p class="hint howto" aria-live="off"></p>
           </div>
         </header>
-        <div class="toy toy-bubbles" data-toy="bubbles">
+        <div class="toy-row">
+        <div class="toy toy-bubbles toy-wide" data-toy="bubbles">
           <div class="bubble-sheet" aria-hidden="true"></div>
           <p class="toy-note">one more. then stop.</p>
         </div>
-        <div class="toy toy-sand" data-toy="sand">
+        <div class="toy toy-sand toy-narrow" data-toy="sand">
           <canvas aria-hidden="true"></canvas>
           <p class="toy-note">it was a word a second ago.</p>
         </div>
-        <div class="toy toy-slime" data-toy="slime">
+        </div>
+        <div class="toy-row is-flip">
+        <div class="toy toy-rope toy-narrow" data-toy="rope">
+          <p class="toy-title">three ropes. one word. no pressure.</p>
+          <svg aria-hidden="true"></svg>
+          <span class="rope-word" aria-hidden="true">HEAVY</span>
+          <p class="toy-note">swipe a rope. what’s the worst that could happen.</p>
+        </div>
+        <div class="toy toy-slime toy-wide" data-toy="slime">
           <svg aria-hidden="true"><path /></svg>
           <span class="slime-word" aria-hidden="true">SLIME</span>
           <div class="slime-hit" aria-hidden="true"></div>
           <p class="toy-note">it’s fine. it’s clean.</p>
         </div>
-        <div class="toy toy-rope" data-toy="rope">
-          <svg aria-hidden="true"></svg>
-          <span class="rope-word" aria-hidden="true">HEAVY</span>
-          <p class="toy-note">three ropes. one word. no pressure.</p>
         </div>
       </section>
 
@@ -158,7 +162,8 @@
             <p class="hint howto" aria-live="off"></p>
           </div>
         </header>
-        <div class="toy toy-cookie" data-toy="cookie">
+        <div class="toy-row">
+        <div class="toy toy-cookie toy-wide" data-toy="cookie">
           <div class="fake-page" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           <div class="cookie" role="region" aria-label="Cookie banner">
             <p class="cookie-copy">This website uses cookies. Also your location, your contacts and your lunch.</p>
@@ -168,11 +173,17 @@
             </div>
           </div>
         </div>
-        <div class="toy toy-popups" data-toy="popups">
-          <p class="popup-score">popups killed: <b>0</b></p>
-          <div class="popup-field"></div>
+        <div class="toy toy-closex toy-narrow" data-toy="closex">
+          <div class="modal" role="region" aria-labelledby="modal-title">
+            <button class="modal-x" type="button" aria-label="Close the popup">x</button>
+            <p class="modal-title" id="modal-title">Wait. Before you go.</p>
+            <p class="modal-copy">10% off your first order, if you give us your email, your phone number and your blood type.</p>
+            <span class="modal-cta">Claim my 10%</span>
+          </div>
         </div>
-        <div class="toy toy-loader" data-toy="loader">
+        </div>
+        <div class="toy-row is-flip">
+        <div class="toy toy-loader toy-narrow" data-toy="loader">
           <div class="loader-ring" role="button" tabindex="0" aria-label="Spin the loader">
             <svg class="loader-spin" viewBox="0 0 100 100" aria-hidden="true">
               <circle class="loader-track" cx="50" cy="50" r="40" />
@@ -181,15 +192,13 @@
           </div>
           <p class="loader-pct" aria-live="off">loading 0%</p>
         </div>
-        <div class="toy toy-closex" data-toy="closex">
-          <div class="modal" role="region" aria-labelledby="modal-title">
-            <button class="modal-x" type="button" aria-label="Close the popup">x</button>
-            <p class="modal-title" id="modal-title">Wait. Before you go.</p>
-            <p class="modal-copy">10% off your first order, if you give us your email, your phone number and your blood type.</p>
-            <span class="modal-cta">Claim my 10%</span>
-          </div>
+        <div class="toy toy-popups toy-wide" data-toy="popups">
+          <p class="popup-score">popups killed: <b>0</b></p>
+          <div class="popup-field"></div>
         </div>
-        <div class="toy toy-form" data-toy="form">
+        </div>
+        <div class="toy-row">
+        <div class="toy toy-form toy-wide" data-toy="form">
           <form class="form-card" autocomplete="off" novalidate>
             <label class="form-label" for="form-field">your name</label>
             <input class="form-field" id="form-field" type="text" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" />
@@ -198,6 +207,7 @@
               <button class="form-next" type="submit">Next</button>
             </div>
           </form>
+        </div>
         </div>
         <p class="bad-end">we build the opposite.</p>
       </section>

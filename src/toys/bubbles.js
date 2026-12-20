@@ -4,7 +4,7 @@
 
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 
 const WORD = 'IONROOK';
@@ -72,7 +72,7 @@ export default function bubbles(el) {
       }
     });
     sound.whoosh(0.3, true);
-    ui.toast('fixed it. again.');
+    rebuilt();
   }
 
   const cellAt = (x, y) => {

@@ -4,7 +4,7 @@
 
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { burst } from '../fx/particles.js';
 
@@ -62,7 +62,7 @@ export default function closex(el) {
     setX();
     title.textContent = LINES[++round % LINES.length];
     modal.classList.remove('is-gone');
-    ui.toast('fixed it. again.');
+    rebuilt();
   }
 
   setX();

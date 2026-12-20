@@ -16,6 +16,7 @@ import { wake } from '../core/loop.js';
 import { Spring } from '../core/spring.js';
 import { OBJECTS, unit } from './registry.js';
 import { shapeOf, makeImage } from './assets.js';
+import { zonesFor } from '../core/safe.js';
 
 const { Engine, Bodies, Body, Composite, Events, Constraint, Vertices, Sleeping, Vector } = Matter;
 
@@ -135,6 +136,8 @@ export function createStage(section, opts = {}) {
 
   const props = new Set();
   let walls = [];
+  let hud = [];
+  let hudTop = [];
   let proxies = [];
   let W = 0;
   let H = 0;
@@ -152,7 +155,48 @@ export function createStage(section, opts = {}) {
     U = unit(W, H);
   }
 
+  // the HUD's corners are solid: nothing comes to rest on the counter, the
+  // sound toggle, the chapter label or the skip link (src/core/safe.js)
+  // Bottom zones are solid. Top zones are sensors: things drop in from above
+  // and must fall through them, so anything slow or resting inside one is
+  // pushed down and out instead (keepOffTop, every frame).
+  function buildHud() {
+    if (hud.length) Composite.remove(world, hud);
+    hud = [];
+    hudTop = [];
+    if (o.hud === false || o.host !== section) return;
+    const fy = o.floor ? o.floor() : Infinity;
+    for (const z of zonesFor(section)) {
+      if (z.top) {
+        hudTop.push(z);
+        continue;
+      }
+      // a zone that only grazes the floor is already kept clear by the floor;
+      // as a block it was a step, and a ball landing on its corner rolled off
+      // into the dominoes on load
+      if (z.y > fy - 30) continue;
+      hud.push(Bodies.rectangle(z.x + z.w / 2, z.y + z.h / 2, z.w, z.h, { isStatic: true, label: 'hud', friction: 0.6, chamfer: { radius: 10 } }));
+    }
+    Composite.add(world, hud);
+  }
+
+  function keepOffTop() {
+    if (!hudTop.length) return;
+    for (const b of Composite.allBodies(world)) {
+      if (b.isStatic || b.label === 'cursor' || b.collisionFilter.group === GRAB_GROUP) continue;
+      if (Math.hypot(b.velocity.x, b.velocity.y) > 3) continue; // still falling: let it
+      const bb = b.bounds;
+      for (const z of hudTop) {
+        if (bb.max.x < z.x || bb.min.x > z.x + z.w || bb.max.y < z.y || bb.min.y > z.y + z.h) continue;
+        const dy = z.y + z.h - bb.min.y;
+        Body.translate(b, { x: 0, y: Math.min(dy, Math.max(2, dy * 0.25)) });
+        Sleeping.set(b, false);
+      }
+    }
+  }
+
   function buildWalls() {
+    buildHud();
     if (!hasWalls) return;
     if (walls.length) Composite.remove(world, walls);
     const t = 400;
@@ -366,10 +410,14 @@ export function createStage(section, opts = {}) {
     else if (p.def.mat === 'tick') sound.tick(p.size * 0.6);
   }
 
-  // buoyant props (the balloon) pull against gravity a little
+  // buoyant props (the balloon) pull against gravity a little, but only up
+  // to the HUD line: above it they lose lift and bob back down, so the
+  // balloon floats just under the counter, in reach, never off the top
   Events.on(engine, 'beforeUpdate', () => {
+    const ceil = Math.max(0, ...hudTop.map((z) => z.y + z.h), env.compact ? H * 0.12 : 0);
     for (const p of props) {
       if (!p.def.buoyant || p.returning || p.body.isSleeping) continue;
+      if (p.body.bounds.min.y < ceil && grab?.prop !== p) continue;
       const g = engine.gravity;
       const f = p.body.mass * g.scale * p.def.buoyant;
       Body.applyForce(p.body, p.body.position, { x: -g.x * f, y: -g.y * f });
@@ -429,7 +477,10 @@ export function createStage(section, opts = {}) {
       }
       if (n >= 4) acc = 0;
     }
-    if (active) sweepHomes();
+    if (active) {
+      sweepHomes();
+      keepOffTop();
+    }
     const quiet = performance.now() - lastPoke > QUIET_MS;
     for (const p of props) {
       const b = p.body;

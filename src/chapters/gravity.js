@@ -67,7 +67,10 @@ export default function create(section) {
     return { x: input.x - r.left, y: input.y - r.top, inside: input.y >= r.top && input.y <= r.bottom };
   };
 
+  // while a prop is in hand, the prop does the knocking, not the cursor
+  let propHeld = false;
   section.addEventListener('pointerdown', (e) => {
+    if (e.propGrab) propHeld = true;
     if (!active || e.button > 0 || e.propGrab) return;
     const r = section.getBoundingClientRect();
     const p = { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -88,6 +91,7 @@ export default function create(section) {
   });
 
   const end = () => {
+    propHeld = false;
     if (!grabbed) return;
     rig.release(input.vx, input.vy);
     grabbed = null;
@@ -132,9 +136,10 @@ export default function create(section) {
     update(dt) {
       const p = local();
       const pointerLive = env.touch ? input.down : input.present;
+      if (!input.down) propHeld = false;
       const on = active && pointerLive && p.inside;
       rig.setCursor(p, on && !grabbed);
-      if (on && !grabbed) proximity(p);
+      if (on && !grabbed && !propHeld) proximity(p);
       if (grabbed) rig.moveGrab(p);
       return rig.step(dt);
     },

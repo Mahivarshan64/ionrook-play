@@ -34,12 +34,15 @@ function measureCtx() {
 }
 
 // opts.fill: fraction of viewport width; opts.maxVh: cap so short words don't get absurdly tall
-export function fit(headline, { fill = 0.92, maxVh = 0.24, tabletFill = 0.86 } = {}) {
+// opts.all: fit on laptop and up too (ARRIVAL: no line may run off the edge),
+// with opts.wideMaxVh as the height cap there
+export function fit(headline, { fill = 0.92, maxVh = 0.24, tabletFill = 0.86, all = false, wideMaxVh } = {}) {
   const words = [...headline.querySelectorAll('.word')];
-  if (!env.compact) {
+  if (!env.compact && !all) {
     words.forEach((w) => (w.style.fontSize = ''));
     return;
   }
+  if (!env.compact) maxVh = wideMaxVh ?? maxVh;
   const target = innerWidth * (env.breakpoint === 'tablet' ? tabletFill : fill);
   const cs = getComputedStyle(headline);
   const ls = parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize) || 0; // em

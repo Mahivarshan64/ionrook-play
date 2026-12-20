@@ -7,7 +7,7 @@ import { env } from '../core/env.js';
 import { headline, paint } from '../core/letters.js';
 import { Spring } from '../core/spring.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { manager } from '../core/chapters.js';
 import { find } from '../core/finds.js';
@@ -43,7 +43,8 @@ function cuts() {
 }
 
 export default function create(section) {
-  const head = headline(section, { fill: 0.92, maxVh: 0.2 });
+  // every line fits 92% of the width at every size; nothing runs off the edge
+  const head = headline(section, { fill: 0.92, maxVh: 0.2, all: true, wideMaxVh: 0.24 });
   const { letters } = head;
   const countEl = section.querySelector('.arrival-count span');
   const enter = section.querySelector('.enter');
@@ -173,7 +174,7 @@ export default function create(section) {
       l.el.classList.remove('is-hot');
     }
     sound.boing(200, 0.5);
-    ui.toast('fixed it. again.');
+    rebuilt();
   }
 
   assemble();

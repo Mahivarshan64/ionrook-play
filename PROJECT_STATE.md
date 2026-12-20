@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-19. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-20. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress, part by part. Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -35,6 +35,44 @@ Measured results:
 - Screenshots at 390x844, 768x1024, 1440x900 and 1920x1080 show no horizontal overflow and no console errors in any chapter.
 
 ---
+
+## 1g. v3 polish pass (2026-12-20, in progress)
+
+The v3 brief has eight parts, done in order with one commit each: 1 bugs, 2 animation polish, 3 a form that answers back, 4 squishy toys, 5 unlocks, 6 a share card, 7 copy, 8 final QA. Each part is checked at 390x844, 768x1024 and 1440x900 before it is committed.
+
+### Part 1: bugs (done)
+
+| # | Bug | Status | Fix |
+| --- | --- | --- | --- |
+| 1 | Props, rook, letters and toys resting over the HUD | fixed | `src/core/safe.js`: each zone is the element's box plus 21px. Bottom zones are static blocks in every props stage; a block that only grazes the floor is skipped, because it acted as a step. Top zones push slow bodies down instead of blocking, because solid blocks caught everything dropping in. WORLD pushes its letters out in screen space. Prop homes and the rook's spot are pushed out of the zones. SATISFYING's top bubble row, RUBBER's ducks and balloon, CHAOS's corner letters, WORLD's rotated word and HEAVY's label are all clear. |
+| 2 | Toasts | fixed | A stack at top centre (on phone, under the counter), at most 2, sliding in and out; `ui.announce(title, note)` is ready for unlocks. |
+| 3 | Props falling into the next chapter, duplicate props | fixed | The floaters in each gap now show only in the middle of the gap (p 0.3 to 0.7) and no longer drop into the next chapter. Duplicates are removed; the three paperclips in MAGNET are the only intentional duplicate, labelled in `registry.js` and `scenes.js`. |
+| 4 | GRAVITY to RUBBER zig-zag streaks | fixed | The whole GRAVITY chapter stretches like a rubber sheet on a spring, snaps, and RUBBER bounces in (`rubberStretch` in `src/scroll/scenes.js`). |
+| 5 | HEAVY looked like icicles | rebuilt | `src/toys/rope.js`: a beam, three pegs, cream ropes with sag and sway, a solid word. Swipe to cut, with a snip mark; the third cut drops the word with a squash, then the ropes regrow. A demo swipe shows the gesture until the first cut. |
+| 6 | Empty stretches in SATISFYING and BAD WEBSITE | fixed | Toys sit in rows: on laptop two per row at 61.8/38.2, alternating sides; no toy is taller than 0.75 of a screen. SATISFYING is about 2.5 screens, BAD WEBSITE about 3. |
+| 7 | ARRIVAL fit; the rook on a letter | fixed | Each line is fitted to 92% of the width on every size. The rook stands on the O of DON'T (see the deviation below). |
+| 8 | Phone layout | fixed | `--safe-top: max(12dvh, 84px)`, `--safe-bottom: max(20dvh, 84px)`. Chapters spread their content over the full height inside that area. |
+| 9 | Finds audit | done, 53 of 53 | A driven browser at 1440x900 triggered every find: each fires once, with its toast and the counter. Flick and strike pass about two runs in three in the harness, because the script aims at a letter or ball that landed at random; by hand both work every time. The audit found the real bugs below. |
+
+Real bugs the audit turned up, all fixed:
+- **GRAVITY was wrecked on load.** Props and the rook dropping in fell through the word, and the loose letters toppled the dominoes before the visitor did anything. Now only throws by the visitor knock letters out (`src/objects/chapters/gravity.js`), and the dominoes are frozen until the visitor's hand first enters the chapter (`handIn` in `src/core/physics.js`).
+- **The cursor passed through settled letters and props.** Matter never tests a static body against a sleeping one, and the rig's cursor is static. Anything that had settled for a second or two ignored the cursor, including the fallen letters the GRAVITY hint tells you to push. `wakeAlong` now wakes whatever the cursor sweeps each frame.
+- **CHAOS** had the same problem as GRAVITY: the arriving rook knocked the word apart. Only the visitor's throws knock now.
+- **Bowling-ball strike** was nearly impossible. Carrying the ball over the word dropped the letters by cursor proximity first. While a prop is held, only the prop knocks.
+- **The balloon** floated off the top of RUBBER: it now stops under the HUD ceiling.
+- **The loader** took about 10 seconds of hard spinning to load; a strong spin now takes 4 to 5.
+- **The rubber stretch find** asked for nearly 3 letter-widths of pull, more than the screen allows for a big letter on laptop. It now asks for about 2.2.
+- **The domino row** ended inside the skip link's zone; it now ends clear of it from 640px up. The rook's and the feather's spots are measured from the row, not guessed.
+- **BAD WEBSITE props stood on the hint copy** on phone and tablet. Below 1024px the toys' head keeps a band for them under the copy.
+
+QA tooling (not in the repo): puppeteer scripts in the session scratchpad drove every find. They are throwaway; the method is in this section.
+
+### Deviations in v3, and why
+
+- **The rook stands on the O of DON'T, not TOUCH.** TOUCH's O sits directly under DON'T's O: a rook dropped there lands on DON'T first, and standing on TOUCH's O would bury it inside DON'T.
+- **Top HUD zones are soft, not solid.** On phone the top zones span nearly the full width, so solid blocks caught every prop and the rook dropping into a chapter. They push resting bodies down instead.
+- **Floor-grazing bottom zones are skipped.** The floor already keeps things off the label; the block was a step that rolled the bowling ball into the dominoes.
+- **The rook's GRAVITY landing no longer knocks letters out.** The gag cost the chapter its two best reels (the drop and the dominoes) before anyone touched it.
 
 ## 1f. Object layer + scroll story (2026-12-19, done)
 

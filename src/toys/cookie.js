@@ -5,7 +5,7 @@
 
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 
 const BACK_MS = 5200;
@@ -94,7 +94,7 @@ export default function cookie(el) {
       if (backAt && now > backAt) {
         backAt = 0;
         reset(true);
-        ui.toast('fixed it. again.');
+        rebuilt();
       }
       return !!backAt;
     },

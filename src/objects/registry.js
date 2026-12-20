@@ -46,6 +46,7 @@ export const CHAPTER_PROPS = {
   arrival: [],
   gravity: ['bowling-ball', 'feather', 'apple'],
   rubber: ['rubber-duck', 'balloon', 'elastic-band'],
+  // the only intentional duplicate: three paperclips for the magnet to pull
   magnet: ['horseshoe-magnet', 'paperclip', 'paperclip', 'paperclip'],
   chaos: ['paint-tube', 'rubber-stamp', 'broken-mug'],
   world: ['planet', 'paper-plane'], // the moon is the moon button

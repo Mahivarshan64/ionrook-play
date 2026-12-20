@@ -25,6 +25,13 @@ See PROJECT_STATE.md sections 1b to 1e. The interaction list below now runs 1 to
 
 Object layer + scroll story (2026-12-19, done and committed): a travelling rook, real-object props per chapter (`src/objects/`), a scroll-story scene in every gap between chapters with the next chapter's objects floating in it (`src/scroll/`), and 13 new finds (41 to 53, so the total is 53). Images: masters in `art/objects/` (git-ignored), `npm run objects` builds `public/objects/*.webp|png` and `src/objects/shapes.json`. Status and decisions: PROJECT_STATE.md section 1f.
 
+v3 polish pass (2026-12-20, in progress, one commit per part): bugs, animation polish, a form that answers back, squishy toys, unlocks, a share card, copy, final QA. Rules it added:
+- HUD safe zones (each HUD element's box plus 21px, `src/core/safe.js`): nothing rests over them.
+- Toasts stack at top centre, at most 2.
+- The rebuild line rotates (`rebuilt()` in `src/core/ui.js`).
+- Only the visitor's own throws knock letters out of a word. The dominoes stay frozen until the visitor's hand arrives.
+- Status, the bug table and deviations: PROJECT_STATE.md section 1g.
+
 The commit author email is already set in this repo's git config. Never push; Mahi pushes.
 
 ---

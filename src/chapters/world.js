@@ -9,10 +9,11 @@ import { headline, paint, axes } from '../core/letters.js';
 import { input, motion, requestMotion } from '../core/input.js';
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { Spring } from '../core/spring.js';
 import { find } from '../core/finds.js';
+import { hudRects, pushOut } from '../core/safe.js';
 
 const { Engine, Bodies, Body, Composite, Constraint, Query, Events } = Matter;
 const STEP = 1000 / 120;
@@ -114,6 +115,40 @@ export default function create(section) {
     return { x: cx + dx * Math.cos(a) - dy * Math.sin(a), y: cy + dx * Math.sin(a) + dy * Math.cos(a) };
   }
 
+  // stage space -> screen
+  function toScreen(x, y, r) {
+    const cx = stage.offsetWidth / 2;
+    const cy = stage.offsetHeight / 2;
+    const a = (angle.x * Math.PI) / 180;
+    const dx = x - cx;
+    const dy = y - cy;
+    return {
+      x: r.left + stage.offsetLeft + cx + dx * Math.cos(a) - dy * Math.sin(a),
+      y: r.top + stage.offsetTop + cy + dx * Math.sin(a) + dy * Math.cos(a),
+    };
+  }
+
+  // The HUD stays readable: a letter that swings (or spins, or flips) onto
+  // the counter, the sound toggle, the label or the skip link is pushed off
+  // it, in the rotated stage's own frame.
+  function keepOffHud(r) {
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    const zones = hudRects();
+    if (!zones.length) return;
+    const a = (-angle.x * Math.PI) / 180;
+    for (const l of letters) {
+      if (grab?.c.bodyB === l.body) continue;
+      const s = toScreen(l.body.position.x, l.body.position.y, r);
+      const d = pushOut(s.x, s.y, l.w * 0.9, l.h * 0.9, zones);
+      if (!d) continue;
+      const k = 0.35; // part of the way each frame: a soft shove, not a teleport
+      const lx = (d.dx * Math.cos(a) - d.dy * Math.sin(a)) * k;
+      const ly = (d.dx * Math.sin(a) + d.dy * Math.cos(a)) * k;
+      Body.translate(l.body, { x: lx, y: ly });
+      Body.setVelocity(l.body, { x: l.body.velocity.x * 0.6 + lx * 0.2, y: l.body.velocity.y * 0.6 + ly * 0.2 });
+    }
+  }
+
   // ---------- pointer ----------
   section.addEventListener('pointerdown', (e) => {
     if (!active || e.button > 0 || e.propGrab || e.target.closest('button')) return;
@@ -189,7 +224,7 @@ export default function create(section) {
     }
     angle.target = 0;
     for (const l of letters) l.swung = false;
-    ui.toast('fixed it. again.');
+    rebuilt();
   }
 
   return {
@@ -269,6 +304,7 @@ export default function create(section) {
         n++;
       }
       if (n >= 4) acc = 0;
+      keepOffHud(r);
 
       // draw letters, strings, and wobble axes by swing speed
       let moving = false;

@@ -131,6 +131,18 @@
 .dominoes .ltr {
   margin-left: 0.36em;
 }
+/* clear of the skip link's safe zone: the row used to end inside it, the
+   last dominoes spawned on the zone's block and the chain fell on load */
+@media (min-width: 640px) {
+  .dominoes {
+    right: max(4vw, 9.5rem);
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .dominoes {
+    font-size: 6.5vw;
+  }
+}
 
 /* ---------------- 3. rubber ---------------- */
 #rubber .headline {
@@ -373,6 +385,24 @@
 }
 
 /* ==========================================================
+   Phone: use the whole safe area (12% to 80% of the screen), not
+   just its top half. The word, the line and the tools spread out
+   evenly between the reel's covered strips.
+   ========================================================== */
+@media (max-width: 639px) {
+  .chapter:not(.chapter-toys):not(#press):not(#end) {
+    align-content: space-evenly;
+  }
+  /* gravity and chaos: the word and the copy up top, the pile below
+     (letters and props fall to a floor at 80% of the screen) */
+  #gravity,
+  #chaos {
+    align-content: start;
+    padding-top: calc(var(--safe-top) + 6dvh);
+  }
+}
+
+/* ==========================================================
    Tablet: same as phone, more air.
    ========================================================== */
 @media (min-width: 640px) {
@@ -396,14 +426,14 @@
     padding-left: 6vw;
   }
 
-  /* arrival: stacked, left, "ANYTHING" runs off the right edge */
+  /* arrival: stacked, left; each line fits 92% of the width (letters.js fit) */
   #arrival {
     grid-template-columns: 1fr auto;
     align-content: center;
   }
   #arrival .headline {
     grid-column: 1 / -1;
-    margin-left: 7vw;
+    margin-left: 4vw;
   }
   #arrival .arrival-count {
     grid-column: 2;
@@ -507,24 +537,41 @@
 }
 
 /* ==========================================================
-   Toy chapters: SATISFYING and BAD WEBSITE. A headline screen,
-   then one station per toy. Each station is about one phone
-   screen of safe area, so a reel can frame one toy at a time.
+   Toy chapters: SATISFYING and BAD WEBSITE. A headline, then
+   toys in rows of two. Phone: stacked, each toy well under a
+   screen, so the chapter stays near three screens. Laptop: a
+   61.8 / 38.2 split per row, flipped every other row, each row
+   at most about two thirds of a screen. Toys size to their cell
+   (container units), not to the viewport.
    ========================================================== */
 .chapter-toys {
   align-content: start;
   justify-items: stretch;
-  row-gap: 0;
+  row-gap: var(--s-6);
 }
 .toys-head {
-  min-height: 64dvh;
+  min-height: 36dvh;
   display: grid;
   align-content: center;
   row-gap: var(--s-5);
 }
+/* below laptop the props stand on the head's bottom edge, under the copy:
+   keep a band for them, or they stand on the hint (BAD WEBSITE's two-line
+   headline left none) */
+@media (max-width: 1023px) {
+  .toys-head {
+    padding-bottom: clamp(7rem, 19vw, 9.5rem);
+  }
+}
+.toy-row {
+  display: grid;
+  row-gap: var(--s-6);
+  min-width: 0;
+}
 .toy {
   position: relative;
-  min-height: 64dvh;
+  container-type: inline-size;
+  min-width: 0;
   display: grid;
   place-items: center;
   align-content: center;
@@ -566,11 +613,11 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   justify-items: center;
-  width: min(92vw, 1000px);
+  width: min(100%, 1000px);
   font-family: var(--f-arrival);
   font-weight: 900;
   font-stretch: 112%;
-  font-size: min(13vw, 8.6rem);
+  font-size: min(13.5cqi, 8.6rem);
   line-height: 1;
   row-gap: 0.06em;
   touch-action: pan-y; /* a sideways drag pops a row; up and down still scrolls */
@@ -595,8 +642,8 @@
   font-family: var(--f-arrival);
 }
 .toy-sand canvas {
-  width: min(92vw, 1100px);
-  height: 46dvh;
+  width: 100%;
+  height: 30dvh;
   image-rendering: pixelated;
   touch-action: pan-y;
   cursor: crosshair;
@@ -605,6 +652,7 @@
 /* 31 slime */
 .toy-slime {
   overflow: hidden;
+  min-height: 50dvh;
 }
 .toy-slime svg {
   position: absolute;
@@ -627,7 +675,7 @@
   font-family: var(--f-arrival);
   font-weight: 900;
   font-stretch: 120%;
-  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-size: clamp(2.5rem, 12cqi, 5rem);
   color: var(--bg);
   pointer-events: none;
   will-change: transform;
@@ -646,7 +694,7 @@
 
 /* 32 cut the rope */
 .toy-rope {
-  min-height: 72dvh;
+  min-height: 56dvh;
   overflow: hidden;
   touch-action: pan-y; /* swipe sideways through the ropes */
 }
@@ -657,10 +705,69 @@
   height: 100%;
   pointer-events: none;
 }
-.rope-line {
+/* thin cream ropes off a beam with three pegs */
+.rope-beam {
   stroke: var(--fg);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.rope-peg {
+  fill: var(--fg);
+}
+.rope-line {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.rope-snip path {
+  fill: none;
+  stroke: var(--accent);
   stroke-width: 3;
   stroke-linecap: round;
+}
+/* the swipe demo: a dot slicing across the ropes, until the first real cut */
+.rope-demo {
+  animation: rope-demo 2.8s var(--ease-out) infinite;
+  opacity: 0;
+}
+.rope-demo-dot {
+  fill: var(--accent);
+}
+.rope-demo-trail {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+@keyframes rope-demo {
+  0% { transform: translateX(0); opacity: 0; }
+  8% { opacity: 1; }
+  40% { transform: translateX(var(--demo-dx)); opacity: 1; }
+  52%, 100% { transform: translateX(var(--demo-dx)); opacity: 0; }
+}
+.toy-rope.is-cut-once .rope-demo {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* a still arrow: the dot sits mid-swipe */
+  .rope-demo {
+    animation: none;
+    opacity: 1;
+    transform: translateX(calc(var(--demo-dx) * 0.5));
+  }
+}
+.toy-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--s-2);
+  font-family: var(--f-hand);
+  font-size: var(--t-hint);
+  font-weight: 600;
+  text-align: center;
+  color: var(--fg);
+  pointer-events: none;
 }
 .rope-word {
   position: absolute;
@@ -669,7 +776,7 @@
   font-family: var(--f-arrival);
   font-weight: 900;
   font-stretch: 125%;
-  font-size: clamp(4.5rem, 21vw, 13rem);
+  font-size: clamp(4rem, 19vw, 12rem); /* rope.js fits it to the toy */
   line-height: 0.8;
   padding-top: 0.08em;
   color: var(--fg);
@@ -690,10 +797,13 @@
 }
 
 /* 33 cookie banner, over the ghost of a page */
+.toy-cookie {
+  min-height: 46dvh;
+}
 .fake-page {
   display: grid;
   gap: var(--s-3);
-  width: min(86vw, 720px);
+  width: min(100%, 720px);
   align-self: start;
   margin-top: var(--s-6);
 }
@@ -716,9 +826,9 @@
 }
 .cookie {
   position: absolute;
-  left: 4vw;
-  right: 4vw;
-  bottom: var(--s-8);
+  left: var(--s-2);
+  right: var(--s-2);
+  bottom: var(--s-7);
   max-width: 760px;
   margin: 0 auto;
   padding: var(--s-5);
@@ -772,8 +882,8 @@
 }
 .popup-field {
   position: relative;
-  width: min(92vw, 980px);
-  height: 52dvh;
+  width: 100%;
+  height: 40dvh;
 }
 .popup {
   position: absolute;
@@ -806,7 +916,7 @@
 
 /* 35 loader */
 .loader-ring {
-  width: min(60vw, 300px);
+  width: min(60cqi, 300px, 34dvh);
   aspect-ratio: 1;
   border-radius: 50%;
   touch-action: none;
@@ -843,7 +953,7 @@
 /* 36 the modal with the shrinking x */
 .modal {
   position: relative;
-  width: min(86vw, 460px);
+  width: min(100% - 12px, 460px);
   padding: var(--s-7) var(--s-5) var(--s-5);
   border: 2px solid var(--fg);
   border-radius: 18px;
@@ -895,7 +1005,7 @@
 .form-card {
   display: grid;
   gap: var(--s-3);
-  width: min(88vw, 480px);
+  width: min(100% - 10px, 480px);
   padding: var(--s-5);
   border: 2px solid var(--fg);
   border-radius: 16px;
@@ -950,14 +1060,33 @@
 }
 
 @media (min-width: 1024px) {
+  .toys-head {
+    min-height: 44dvh;
+  }
   .toys-head .headline {
     margin-left: 6vw;
   }
   #satisfying .headline {
     font-size: clamp(5rem, 11.5vw, 15rem);
   }
-  .toy {
-    min-height: 78dvh;
+  .toy-row {
+    grid-template-columns: 61.8fr 38.2fr;
+    column-gap: 4vw;
+    height: min(66dvh, 700px);
+    padding: 0 4vw;
+  }
+  .toy-row.is-flip {
+    grid-template-columns: 38.2fr 61.8fr;
+  }
+  .toy-row > .toy {
+    min-height: 0;
+    height: 100%;
+  }
+  .toy-sand canvas {
+    height: 46dvh;
+  }
+  .popup-field {
+    height: 48dvh;
   }
   .popup {
     width: 200px;

@@ -6,6 +6,7 @@ import Matter from 'matter-js';
 import { env } from '../core/env.js';
 import { createStage } from './stage.js';
 import { CHAPTER_PROPS, MAX_PROPS } from './registry.js';
+import { zonesFor, pushOut } from '../core/safe.js';
 
 export function propList(id) {
   const list = CHAPTER_PROPS[id] || [];
@@ -66,6 +67,20 @@ export function chapterKit(ctx, { stage: stageOpts = {}, spots, proxies, placed 
     },
   };
 
+  // a home that would sit on the HUD moves just clear of it
+  function clearHud(p) {
+    const b = p.body.bounds;
+    const w = b.max.x - b.min.x;
+    const h = b.max.y - b.min.y;
+    const cx = p.home.x + (b.min.x + b.max.x) / 2 - p.body.position.x;
+    const cy = p.home.y + (b.min.y + b.max.y) / 2 - p.body.position.y;
+    const d = pushOut(cx, cy, w, h, zonesFor(ctx.section), stage.width, stage.height);
+    if (!d) return;
+    p.home.x += d.dx;
+    p.home.y += d.dy;
+  }
+  kit.clearHud = clearHud;
+
   function place() {
     stage.clear();
     if (proxies) stage.setProxies(proxies(stage, names));
@@ -73,10 +88,9 @@ export function chapterKit(ctx, { stage: stageOpts = {}, spots, proxies, placed 
     kit.props = names.map((n, i) => {
       const s = list[i] || { x: stage.width * (0.2 + 0.6 * (i / Math.max(1, names.length - 1))), on: stage.floorY };
       const p = stage.add(n, s.x, s.y ?? 0, { angle: s.a || 0, home: { x: s.x, y: s.y ?? 0, a: s.a || 0 } });
-      if (s.on != null) {
-        restOn(p, s.on);
-        Matter.Body.setPosition(p.body, { x: p.home.x, y: p.home.y });
-      }
+      if (s.on != null) restOn(p, s.on);
+      clearHud(p);
+      Matter.Body.setPosition(p.body, { x: p.home.x, y: p.home.y });
       return p;
     });
     placed?.(kit);

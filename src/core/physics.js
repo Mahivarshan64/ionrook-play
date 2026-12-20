@@ -8,7 +8,7 @@ import { env } from './env.js';
 import { Spring } from './spring.js';
 import { paint } from './letters.js';
 import { sound } from './sound.js';
-import { ui } from './ui.js';
+import { ui, rebuilt } from './ui.js';
 
 const { Engine, Bodies, Body, Composite, Events, Query, Constraint } = Matter;
 
@@ -38,6 +38,19 @@ export function createRig(section, letters, opts = {}) {
   let acc = 0;
   let lastPoke = 0;
   let lastUser = -1e9; // the visitor's hand was in this chapter (cursor, grab)
+  // standing keepers (dominoes) are frozen until the visitor's hand first
+  // shows up: props and the rook dropping in on arrival can't tip the row
+  let handSeen = false;
+  function handIn() {
+    lastUser = performance.now();
+    if (handSeen) return;
+    handSeen = true;
+    for (const l of letters) {
+      if (!l.keepBody || !l.body?.isStatic) continue;
+      Body.setStatic(l.body, false);
+      Matter.Sleeping.set(l.body, false);
+    }
+  }
   let rebuilding = false;
   let grab = null;
   const bodyToLetter = new Map();
@@ -133,8 +146,11 @@ export function createRig(section, letters, opts = {}) {
     l.counted = !silent && !quiet;
     l.credited = false;
     l.body = makeBody(l, x, y, a);
-    Body.setVelocity(l.body, { x: vx, y: vy });
-    Body.setAngularVelocity(l.body, spin);
+    if (silent && l.keepBody && !handSeen) Body.setStatic(l.body, true);
+    else {
+      Body.setVelocity(l.body, { x: vx, y: vy });
+      Body.setAngularVelocity(l.body, spin);
+    }
     bodyToLetter.set(l.body, l);
     Composite.add(world, l.body);
     l.el.classList.add('is-loose');
@@ -173,7 +189,7 @@ export function createRig(section, letters, opts = {}) {
     }
     if (order.length && !silent) {
       sound.whoosh(0.35, true);
-      setTimeout(() => ui.toast('fixed it. again.'), env.reduced ? 0 : 420 + order.length * 45);
+      setTimeout(() => rebuilt(), env.reduced ? 0 : 420 + order.length * 45);
     }
     o.onRebuild?.();
     rebuilding = true;
@@ -208,7 +224,7 @@ export function createRig(section, letters, opts = {}) {
     Composite.add(world, c);
     Matter.Sleeping.set(body, false);
     grab = { c, body };
-    lastUser = performance.now();
+    handIn();
     poke();
     return bodyToLetter.get(body) || body;
   }
@@ -250,7 +266,7 @@ export function createRig(section, letters, opts = {}) {
     }
     cur.x = p.x;
     cur.y = p.y;
-    lastUser = performance.now();
+    handIn();
   }
 
   // ---------- impacts: squash + sound ----------
@@ -277,6 +293,17 @@ export function createRig(section, letters, opts = {}) {
     }
   });
 
+  // Matter never tests a static body against a sleeping one, and the cursor
+  // is static: a letter (or prop) that had settled let the cursor pass
+  // straight through it. Wake whatever the cursor sweeps this frame.
+  function wakeAlong(x0, y0, x1, y1) {
+    const r = cursor.circleRadius + 6;
+    const box = { min: { x: Math.min(x0, x1) - r, y: Math.min(y0, y1) - r }, max: { x: Math.max(x0, x1) + r, y: Math.max(y0, y1) + r } };
+    for (const b of Composite.allBodies(world)) {
+      if (b.isSleeping && Matter.Bounds.overlaps(b.bounds, box)) Matter.Sleeping.set(b, false);
+    }
+  }
+
   // ---------- frame ----------
   function step(dt) {
     acc += dt * 1000;
@@ -284,6 +311,7 @@ export function createRig(section, letters, opts = {}) {
     const steps = Math.min(4, Math.floor(acc / STEP));
     const fx = cur.fromX;
     const fy = cur.fromY;
+    if (cur.on) wakeAlong(fx, fy, cur.x, cur.y);
     while (acc >= STEP && n < 4) {
       n++;
       if (cur.on) {

@@ -4,7 +4,7 @@
 
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { burst } from '../fx/particles.js';
 
@@ -85,7 +85,7 @@ export default function loader(el) {
           loadedAt = 0;
           progress = 0;
           vel = env.reduced ? 0 : 2.2;
-          ui.toast('fixed it. again.');
+          rebuilt();
         }
       } else if (!grab) {
         // friction, settling back to a lazy idle spin
@@ -96,7 +96,8 @@ export default function loader(el) {
       const rps = Math.abs(vel) / TAU;
       if (!loadedAt) {
         // only real speed loads anything; slow spinning loses ground
-        if (rps > 1.4) progress += (rps - 1) * dt * 10;
+        // a strong spin loads it in 3 to 5 seconds (was about 10 at 2 turns a second)
+        if (rps > 1.2) progress += (rps - 0.8) * dt * 16;
         else progress = Math.max(0, progress - dt * 5);
         if (progress >= 100) loaded();
         else pct.textContent = `loading ${Math.floor(progress)}%`;

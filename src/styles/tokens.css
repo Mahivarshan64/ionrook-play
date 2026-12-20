@@ -62,8 +62,8 @@
   --s-9: 112px;
 
   /* reel safe area */
-  --safe-top: 12dvh;
-  --safe-bottom: 20dvh;
+  --safe-top: max(12dvh, 84px);
+  --safe-bottom: max(20dvh, 84px);
 
   /* layers */
   --z-stage: 1;
@@ -82,8 +82,9 @@
   :root {
     --t-hint: 16px;
     --t-small: 14px;
-    --safe-top: 8dvh;
-    --safe-bottom: 8dvh;
+    /* never less than the HUD strip (48px line + 12px inset + 21px clear zone) */
+    --safe-top: max(8dvh, 84px);
+    --safe-bottom: max(8dvh, 84px);
   }
 }
 

@@ -27,9 +27,13 @@ export default function setup(ctx) {
       cursor: rig.cursor,
       floor: () => rig.floorY,
       homes: () => rig.letters,
+      // only the visitor's throws knock letters off the word: the rook and
+      // the props dropping in on arrival pass through it (knocking letters
+      // over is GRAVITY's job; here it left the word in a heap on arrival)
       onHome: (l, p) => {
+        if (!byUser(p)) return;
         const v = p.body.velocity;
-        rig.loosen(l, { quiet: !byUser(p), vx: v.x * 0.5, vy: v.y * 0.4 - 1.5, spin: (Math.random() - 0.5) * 0.15 });
+        rig.loosen(l, { vx: v.x * 0.5, vy: v.y * 0.4 - 1.5, spin: (Math.random() - 0.5) * 0.15 });
       },
     },
     spots: (s, names) =>

@@ -10,8 +10,6 @@ const $ = (s) => document.querySelector(s);
 let broken = 0;
 let counterNum = null;
 let foundNum = null;
-let toastEl = null;
-let toastTimer = 0;
 let bumpAnim = null;
 
 function bump(el) {
@@ -22,26 +20,70 @@ function bump(el) {
   );
 }
 
-// ---- find toasts: one at a time, queued, so a burst of finds stays readable ----
-const queue = [];
-let findEl = null;
-let showing = false;
+// ---- toasts: one stack at the top centre (phone: just under the counter).
+// At most two on screen; a third pushes the oldest out early. Finds get the
+// solid pill, the rebuild line ("fixed it. again.") a quiet one. ----
+const MAX_TOASTS = 2;
+const OUT_MS = 260;
+let stackEl = null;
+const live = []; // { el, key, timer }
 
-function nextFind() {
-  if (showing || !queue.length || !findEl) return;
-  showing = true;
-  const { f, n } = queue.shift();
-  findEl.querySelector('.find-name').textContent = f.name;
-  findEl.querySelector('.find-count').textContent = `found ${n} of ${TOTAL}`;
-  findEl.classList.add('is-on');
+function dismiss(t) {
+  const i = live.indexOf(t);
+  if (i < 0) return;
+  live.splice(i, 1);
+  clearTimeout(t.timer);
+  t.el.classList.remove('is-on');
+  t.el.classList.add('is-out');
+  setTimeout(() => t.el.remove(), env.reduced ? 0 : OUT_MS);
+}
+
+function pushToast(build, { key, ms, quiet = false }) {
+  if (!stackEl) return null;
+  // the same line again: keep the one on screen up a little longer
+  const same = key && live.find((t) => t.key === key);
+  if (same) {
+    clearTimeout(same.timer);
+    same.timer = setTimeout(() => dismiss(same), ms);
+    return same;
+  }
+  while (live.length >= MAX_TOASTS) dismiss(live[0]);
+  const el = document.createElement('p');
+  el.className = 'toast' + (quiet ? ' is-quiet' : '');
+  build(el);
+  stackEl.appendChild(el);
+  const t = { el, key, timer: 0 };
+  live.push(t);
+  // next frame: slide in from above
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('is-on')));
+  t.timer = setTimeout(() => dismiss(t), ms);
+  return t;
+}
+
+function findToast(f, n) {
+  pushToast(
+    (el) => {
+      const name = document.createElement('b');
+      name.className = 'find-name';
+      name.textContent = f.name;
+      const count = document.createElement('span');
+      count.className = 'find-count';
+      count.textContent = `found ${n} of ${TOTAL}`;
+      el.append(name, ' ', count);
+    },
+    { key: 'find:' + f.id, ms: live.length ? 2300 : 2800 }
+  );
   sound.chime();
-  setTimeout(() => {
-    findEl.classList.remove('is-on');
-    setTimeout(() => {
-      showing = false;
-      nextFind();
-    }, 320);
-  }, queue.length ? 1700 : 2600);
+}
+
+// The rebuild line, in rotation, never the same one twice running.
+const REBUILT = ['fixed it. again.', 'good as new. ish.', 'we’ll pretend that didn’t happen.', 'rebuilt. you’re welcome.'];
+let rebuiltAt = -1;
+export function rebuilt(ms = 2200) {
+  rebuiltAt = (rebuiltAt + 1 + Math.floor(Math.random() * (REBUILT.length - 1))) % REBUILT.length;
+  // one quiet line at a time: a newer rebuild replaces the older one
+  for (const t of [...live]) if (t.key?.startsWith('rebuilt')) dismiss(t);
+  pushToast((el) => (el.textContent = REBUILT[rebuiltAt]), { key: 'rebuilt' + rebuiltAt, ms, quiet: true });
 }
 
 export const ui = {
@@ -58,11 +100,25 @@ export const ui = {
   },
 
   toast(text, ms = 2200) {
-    if (!toastEl) return;
-    toastEl.textContent = text;
-    toastEl.classList.add('is-on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), ms);
+    pushToast((el) => (el.textContent = text), { key: 'line:' + text, ms, quiet: true });
+  },
+  // a found-style pill for one-off news (unlocks): { title, note }
+  announce(title, note = '', ms = 3200) {
+    pushToast(
+      (el) => {
+        const b = document.createElement('b');
+        b.className = 'find-name';
+        b.textContent = title;
+        el.append(b);
+        if (note) {
+          const s = document.createElement('span');
+          s.className = 'find-count';
+          s.textContent = note;
+          el.append(' ', s);
+        }
+      },
+      { key: 'news:' + title, ms }
+    );
   },
 
   setChapter(index, total, name) {
@@ -74,8 +130,7 @@ export const ui = {
 export function initUI() {
   counterNum = $('.ui-counter .n-broke');
   foundNum = $('.ui-counter .n-found');
-  toastEl = $('.ui-toast');
-  findEl = $('.ui-find');
+  stackEl = $('.ui-toasts');
   if (foundNum) foundNum.textContent = finds.count;
   $('.ui-counter .n-total').textContent = TOTAL;
 
@@ -84,8 +139,7 @@ export function initUI() {
       foundNum.textContent = n;
       bump(foundNum);
     }
-    queue.push({ f, n });
-    nextFind();
+    findToast(f, n);
   });
 
   const mute = $('.ui-mute');

@@ -9,7 +9,7 @@ import { Spring } from '../core/spring.js';
 import { input } from '../core/input.js';
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { burst } from '../fx/particles.js';
 import { find } from '../core/finds.js';
@@ -136,7 +136,7 @@ export default function create(section) {
     sound.boing(l.size, 0.5);
     if (anyPopped && !letters.some((o) => o.popped)) {
       anyPopped = false;
-      ui.toast('fixed it. again.');
+      rebuilt();
     }
   }
 
@@ -290,7 +290,9 @@ export default function create(section) {
           axes(l, { wght: 800, BNCE: tension * 100, INFM: tension * 100 });
           l.el.classList.add('is-hot');
           if (tension > 0.15) sound.squeak(tension);
-          if (tension > 0.72 && !l.hardCounted) {
+          // 0.6 = pulled about 2.2 letter-widths; 0.72 asked for nearly 3,
+          // more than the screen allows for a big letter on laptop
+          if (tension > 0.6 && !l.hardCounted) {
             l.hardCounted = true;
             ui.broke(1);
             find('stretch');

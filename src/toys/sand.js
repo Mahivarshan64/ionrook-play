@@ -5,7 +5,7 @@
 
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { input } from '../core/input.js';
 import { wake } from '../core/loop.js';
@@ -194,7 +194,7 @@ export default function sand(el) {
         returning--;
       }
     }
-    if (returning === 0) ui.toast('fixed it. again.');
+    if (returning === 0) rebuilt();
   }
 
   function draw() {

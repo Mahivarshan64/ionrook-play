@@ -1,5 +1,5 @@
 // GRAVITY: bowling ball, feather, apple, in the letters' own world.
-// A moving prop (or the rook landing) knocks letters out of the word. The
+// A prop the visitor throws knocks letters out of the word. The
 // feather flutters down; a thrown bowling ball that takes out four letters
 // is a strike.
 
@@ -14,6 +14,11 @@ const { Body } = Matter;
 export default function setup(ctx) {
   const { rig } = ctx.instance;
   let strike = { n: 0, t: 0 };
+  const rowLeft = () => {
+    let x = Infinity;
+    for (const l of rig.letters) if (l.keepBody) x = Math.min(x, l.hx - l.w / 2);
+    return x;
+  };
   const kit = chapterKit(ctx, {
     stage: {
       engine: rig.engine,
@@ -21,8 +26,12 @@ export default function setup(ctx) {
       floor: () => rig.floorY,
       homes: () => rig.letters,
       onHome: (l, p) => {
-        const v = p.body.velocity;
         const mine = byUser(p);
+        // props (and the rook) dropping in on arrival fell straight through
+        // the word: the loose letters landed on the dominoes and the whole
+        // chapter was a heap before anyone touched it. Only throws knock.
+        if (!mine) return;
+        const v = p.body.velocity;
         rig.loosen(l, { quiet: !mine, vx: v.x * 0.5, vy: v.y * 0.4 - 1.5, spin: (Math.random() - 0.5) * 0.12 });
         if (mine && p.name === 'bowling-ball') {
           const now = performance.now();
@@ -36,7 +45,7 @@ export default function setup(ctx) {
       names.map((n) => {
         const W = s.width;
         if (n === 'bowling-ball') return { x: W * (env.compact ? 0.18 : 0.1), on: s.floorY };
-        if (n === 'feather') return { x: W * (env.compact ? 0.62 : 0.36), on: s.floorY };
+        if (n === 'feather') return { x: env.compact ? W * 0.62 : Math.min(W * 0.36, rowLeft() - 90), on: s.floorY };
         return { x: W * 0.26, on: s.floorY };
       }),
     placed(k) {
@@ -54,6 +63,7 @@ export default function setup(ctx) {
     },
   });
   // clear of the domino row, so the landing knocks letters, not dominoes
-  kit.rookSpot = () => ({ x: kit.stage.width * (env.compact ? 0.3 : 0.34), on: rig.floorY });
+  // (the row's left edge moves with the breakpoint: measure it, don't guess)
+  kit.rookSpot = () => ({ x: Math.min(kit.stage.width * (env.compact ? 0.3 : 0.34), rowLeft() - 70), on: rig.floorY });
   return kit;
 }

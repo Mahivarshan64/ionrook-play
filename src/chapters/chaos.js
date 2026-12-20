@@ -11,7 +11,7 @@ import { createRig } from '../core/physics.js';
 import { input, on, motion, requestMotion } from '../core/input.js';
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { burst } from '../fx/particles.js';
 import { gooFilter } from '../fx/goo.js';
@@ -115,7 +115,7 @@ export default function create(section) {
     if (melt.target !== YEAR_HOT) return;
     melt.target = YEAR_COLD;
     setTimeout(() => {
-      if (melt.target === YEAR_COLD) ui.toast('fixed it. again.');
+      if (melt.target === YEAR_COLD) rebuilt();
     }, 1400);
   }
 

@@ -10,7 +10,7 @@ import { Spring } from '../core/spring.js';
 import { input } from '../core/input.js';
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { wake } from '../core/loop.js';
 import { find } from '../core/finds.js';
 import { addFx, theme } from '../fx/canvas.js';
@@ -121,7 +121,7 @@ export default function create(section) {
     }
     sound.whoosh(0.35, false);
     sound.pop(80);
-    if (any) setTimeout(() => ui.toast('fixed it. again.'), env.reduced ? 0 : 700);
+    if (any) setTimeout(() => rebuilt(), env.reduced ? 0 : 700);
     h.fade = 1;
     wake();
   }

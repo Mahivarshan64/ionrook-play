@@ -16,6 +16,7 @@ import { sound } from '../core/sound.js';
 import { createProp } from './stage.js';
 import { unit } from './registry.js';
 import { PA, PB, gapNow, scrollAt } from '../scroll/gaps.js';
+import { zonesFor, pushOut } from '../core/safe.js';
 
 const { Body, Sleeping } = Matter;
 
@@ -61,8 +62,16 @@ function origin(kit) {
 
 function homeFor(kit) {
   const s = kit.rookSpot();
-  const y = s.y ?? s.on - (prop.h - prop.cy) - 0.5;
-  return { x: s.x, y, a: s.a || 0 };
+  let x = s.x;
+  let y = s.y ?? s.on - (prop.h - prop.cy) - 0.5;
+  // never stand on the HUD
+  const st0 = kit.stage;
+  const d = pushOut(x, y + prop.h / 2 - prop.cy, prop.w, prop.h, zonesFor(st0.section), st0.width, st0.height);
+  if (d) {
+    x += d.dx;
+    y += d.dy;
+  }
+  return { x, y, a: s.a || 0 };
 }
 
 function leaveStage() {
@@ -89,9 +98,13 @@ function enterChapter(kit, at, vy = 0) {
     y = at.y - o.y;
     a = at.a;
   } else {
-    // drop from just above whatever part of the chapter is on screen
+    // drop from just above whatever part of the chapter is on screen, onto
+    // its spot. In a tall chapter scrolled past its spot, it is already
+    // there: falling from the screen's top would land it on whatever is in
+    // view (or on the HUD), not where it lives.
     x = prop.home.x;
-    y = Math.max(-o.y, 0) - prop.h * 0.8;
+    const viewTop = Math.max(-o.y, 0);
+    y = viewTop < prop.home.y ? viewTop - prop.h * 0.8 : prop.home.y;
   }
   Body.setPosition(prop.body, { x, y });
   Body.setAngle(prop.body, a);

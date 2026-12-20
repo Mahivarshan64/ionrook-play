@@ -5,7 +5,7 @@
 
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
-import { ui } from '../core/ui.js';
+import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 
 const QUESTIONS = [
@@ -89,7 +89,7 @@ export default function form(el) {
         field.disabled = false;
         next.disabled = false;
         show();
-        ui.toast('fixed it. again.');
+        rebuilt();
       }
       return !!resetAt;
     },

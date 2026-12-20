@@ -12,6 +12,8 @@ import { on, input, motion } from '../core/input.js';
 import { sound } from '../core/sound.js';
 import { setScene, gaps } from './gaps.js';
 import { CHAPTER_PROPS } from '../objects/registry.js';
+import { addTick, wake } from '../core/loop.js';
+import { Spring } from '../core/spring.js';
 import { makeImage, shapeOf } from '../objects/assets.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -85,31 +87,72 @@ function floorGivesWay(sc) {
   };
 }
 
-// ---------- 2. GRAVITY -> RUBBER: the page stretches like rubber and snaps ----------
-function rubberStretch(sc) {
+// ---------- 2. GRAVITY -> RUBBER: the whole chapter stretches like a sheet, snaps, RUBBER bounces in ----------
+// The real GRAVITY section is the sheet: scrolling pulls it longer (scale from
+// its top edge, a little narrower as it thins). At SNAP it lets go: a spring
+// takes it back past its rest length and wobbles out. RUBBER, arriving next,
+// gets the bounce. Individual `scale` / `translate` properties, so nothing
+// else's transform is touched.
+function rubberStretch(sc, g) {
   sc.style.background = 'var(--gap-b)';
-  const svg = svgEl('svg', sc, { class: 's-full', viewBox: '0 0 100 100', preserveAspectRatio: 'none' });
-  const path = svgEl('path', svg, { fill: 'var(--gap-a)' });
-  const SNAP = 0.45;
-  const twang = crossing(SNAP, () => sound.boing(200, 0.8));
+  const A = g.a;
+  const B = g.b;
+  const SNAP = 0.44;
+  const MAX = 0.6; // up to 60% longer before it gives
+  const sheet = new Spring(0, { k: 340, d: 9 });
+  const bounce = new Spring(0, { k: 230, d: 9 });
+  const twang = crossing(SNAP, () => {
+    sound.boing(180, 0.9);
+    sheet.v -= 4; // let go: it flies back past its length
+  });
+  const land = crossing(0.5, () => {
+    bounce.v -= 1100; // RUBBER comes in with too much bounce
+    sound.boing(120, 0.5);
+  });
+  let on = false;
+  function paint() {
+    const s = sheet.x;
+    if (Math.abs(s) < 0.0005) {
+      A.style.scale = '';
+      A.style.zIndex = '';
+    } else {
+      A.style.transformOrigin = '50% 0';
+      A.style.scale = `${(1 - s * 0.07).toFixed(4)} ${(1 + s).toFixed(4)}`;
+      A.style.zIndex = '2'; // the stretched sheet hangs over the gap
+    }
+    B.style.translate = Math.abs(bounce.x) < 0.3 ? '' : `0 ${bounce.x.toFixed(1)}px`;
+  }
+  const stop = addTick((dt) => {
+    if (!on && sheet.idle && bounce.idle) return false;
+    sheet.step(dt);
+    bounce.step(dt);
+    if (sheet.idle) sheet.set(sheet.target);
+    if (bounce.idle) bounce.set(0);
+    paint();
+    return !(sheet.idle && bounce.idle);
+  });
   return {
     progress(p) {
       twang(p);
-      // A's real bottom edge, in % of the screen
-      const edge = (q) => Math.max(0, (1 - 2 * q) * 100);
-      let side;
-      let mid;
-      if (p < SNAP) {
-        const s = easeIn(seg(p, 0.06, SNAP));
-        side = edge(p) + s * 6;
-        mid = edge(p) + s * 170; // quadratic control: the curve dips half of this
-      } else {
-        const k = seg(p, SNAP, 0.64);
-        const wob = Math.exp(-5 * k) * Math.cos(14 * k);
-        side = edge(SNAP) * (1 - k) - k * 4;
-        mid = side + 170 * wob * (1 - k);
+      land(p);
+      // held: the sheet follows the scroll; past SNAP it springs home
+      sheet.target = p < SNAP ? easeIn(seg(p, 0.04, SNAP)) * MAX : 0;
+      if (env.reduced) {
+        sheet.set(0);
+        bounce.set(0);
+        paint();
       }
-      path.setAttribute('d', `M-2,-2 H102 V${side.toFixed(2)} Q50,${mid.toFixed(2)} -2,${side.toFixed(2)} Z`);
+      wake();
+    },
+    toggle(v) {
+      on = v;
+      wake();
+    },
+    dispose() {
+      stop();
+      sheet.set(0);
+      bounce.set(0);
+      paint();
     },
   };
 }
@@ -373,31 +416,40 @@ function popupsSlam(sc) {
 // ---------- floating objects from the next chapter ----------
 // Parallax depths, a slight tilt with the mouse or the phone. On phone: fewer,
 // smaller, and only at the sides, so nothing covers text.
+// One of each object. Props belong to their chapter: these are only a preview,
+// shown while the gap fills most of the screen and gone before either
+// chapter is in view, so nothing appears to fall out of one chapter into another.
 const FLOAT = {
   gravity: ['bowling-ball', 'feather', 'apple'],
-  rubber: ['rubber-duck', 'balloon', 'elastic-band', 'rubber-duck'],
-  magnet: ['horseshoe-magnet', 'paperclip', 'paperclip', 'paperclip', 'paperclip'],
+  rubber: ['rubber-duck', 'balloon', 'elastic-band'],
+  // three paperclips on purpose: a magnet needs something to pull
+  magnet: ['horseshoe-magnet', 'paperclip', 'paperclip', 'paperclip'],
   chaos: ['paint-tube', 'rubber-stamp', 'broken-mug'],
-  world: ['planet', 'moon', 'paper-plane', 'moon'],
+  world: ['planet', 'moon', 'paper-plane'],
   satisfying: ['slime-jar', 'bubble-wrap-roll', 'sand-timer'],
-  bad: ['cookie', 'popup-stack', 'loading-wheel', 'cookie'],
+  bad: ['cookie', 'popup-stack', 'loading-wheel'],
   press: ['red-button'],
 };
+// visible window (gap progress): the gap covers 80% of the screen or more
+const F_IN = [0.3, 0.4];
+const F_OUT = [0.6, 0.7];
 
 function floaters(sc, to) {
   const all = FLOAT[to] || CHAPTER_PROPS[to] || [];
   // DON'T PRESS is one button alone: the gap shows just the one
-  const n = all.length < 2 ? all.length : env.compact ? Math.min(3, Math.max(2, all.length - 1)) : Math.min(6, Math.max(3, all.length));
+  const n = all.length < 2 ? all.length : env.compact ? Math.min(3, all.length) : all.length;
   const items = [];
   for (let i = 0; i < n && all.length; i++) {
-    const name = all[i % all.length];
+    const name = all[i];
     const depth = n === 1 ? 1.3 : rand(0.45, 1.15);
     const { w: iw, h: ih } = shapeOf(name);
     const side = i % 2 ? 1 : -1;
     const x = n === 1 ? 0.5 : env.compact ? (side < 0 ? rand(0.06, 0.2) : rand(0.8, 0.94)) : rand(0.06, 0.94);
     const e = el('div', 's-float', sc);
     e.style.zIndex = Math.round(depth * 10);
-    items.push({ e, name, depth, iw, ih, x, y: rand(0.3, 0.7), rot: rand(-0.5, 0.5), spin: rand(-1, 1), img: null });
+    // spread down the screen so no two stack on top of each other
+    const y = n === 1 ? 0.5 : 0.3 + ((i + rand(0.15, 0.85)) / n) * 0.4;
+    items.push({ e, name, depth, iw, ih, x, y, rot: rand(-0.5, 0.5), spin: rand(-1, 1), img: null });
   }
   function size(it) {
     const { w, h } = V();
@@ -409,26 +461,25 @@ function floaters(sc, to) {
   function apply(p) {
     lastP = p;
     // pictures load only once this gap is on screen
-    if (p <= 0 || p >= 1) {
+    if (p <= F_IN[0] || p >= F_OUT[1]) {
       for (const it of items) it.e.style.opacity = '0';
       return;
     }
     const { w, h } = V();
     const lean = motion.enabled && env.touch ? motion.tiltX : input.present ? input.x / w - 0.5 : 0;
-    const show = seg(p, 0.12, 0.3);
-    const drop = easeIn(seg(p, 0.62, 0.8));
+    const show = seg(p, F_IN[0], F_IN[1]) * (1 - seg(p, F_OUT[0], F_OUT[1]));
     for (const it of items) {
       if (!it.img) {
         const s = size(it);
         it.img = makeImage(it.name, s.w, s.h);
         it.e.appendChild(it.img);
       }
-      // nearer things slide faster; then they all fall into the next chapter
-      const y = it.y * h - (p - 0.5) * it.depth * h * 1.3 + drop * h * (0.6 + it.depth * 0.5);
+      // nearer things slide faster, and drift up with the scroll
+      const y = it.y * h - (p - 0.5) * it.depth * h * 0.9;
       const x = it.x * w + lean * 30 * it.depth;
       const r = it.rot + it.spin * p * 1.2 + lean * 0.2 * it.depth;
-      it.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) rotate(${r.toFixed(3)}rad)`;
-      it.e.style.opacity = (show * (1 - seg(p, 0.72, 0.82))).toFixed(3);
+      it.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%) rotate(${r.toFixed(3)}rad) scale(${(0.85 + show * 0.15).toFixed(3)})`;
+      it.e.style.opacity = show.toFixed(3);
     }
   }
   return {
@@ -469,7 +520,7 @@ export function initScenes() {
       let scene;
       let fl;
       try {
-        scene = make(stage);
+        scene = make(stage, g);
         fl = floaters(g.scene, g.to);
       } catch (err) {
         if (import.meta.env.DEV) console.error(err);
@@ -481,6 +532,8 @@ export function initScenes() {
           scene.progress(p);
           fl.progress(p);
         },
+        toggle: scene.toggle,
+        dispose: scene.dispose,
         rook: scene.rook,
         tilt: fl.tilt,
       };
@@ -495,6 +548,7 @@ export function initScenes() {
   });
   onEnvChange((reason) => {
     if (reason !== 'resize') return;
+    for (const { impl } of live) impl.dispose?.();
     live.length = 0;
     build();
   });
