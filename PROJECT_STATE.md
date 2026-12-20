@@ -97,6 +97,19 @@ QA tooling (not in the repo): puppeteer scripts in the session scratchpad drove 
 - **Odometer counters** (`src/fx/odometer.js`): both numbers roll digit by digit. A screen reader gets the plain number; the strips are hidden from it.
 - **Measured:** 60fps at idle on phone size in GRAVITY, RUBBER and SATISFYING, worst frame 17ms. No console errors in any chapter at 390x844 or 1440x900.
 
+### Part 3: the form that answers back (done)
+
+- **The brain** (`src/toys/formBrain.js`): rules only, front end, nothing kept past the visit and nothing sent anywhere.
+  - Each answer is checked in this order: empty, keyboard mash, rude, digits, 40+ characters, a question or why/what/no, emoji, a repeat, a copy of the question, yes/ok, a real name, then generic. There are 12 generic replies, never the same one twice in a row.
+  - A name is remembered and used later ("confirm {name}.", "{name}, are you sure you’re {name}?", "rate {name} out of 10", "is {name} a robot").
+  - Two keyboard mashes switch it to a typing test ("i am a human"). Three "no"s make it give up and skip to the terms.
+  - 10 to 14 questions, with a hard stop at 14.
+- **The toy** (`src/toys/form.js`):
+  - Replies appear in a typing bubble above the card: dots for 400ms, then the line.
+  - At the end, a "submitted" recap reads back the name, honesty, typing speed and manners, with a "submit again" button.
+- **New finds** (54 to 56; the total is now 56): `named` (the form knows your name now.), `mash` (keyboard smash. very human.), `gaveup` (the form gave up first.). Beating the form is the existing `form` find (37), renamed "form survivor. it’s been submitted."
+- **Tested:** a driven run at 390x844 and 1440x900 went through the name, two mashes, the typing test, three "no"s and the recap. All four finds fired, with no console errors.
+
 ### Deviations in v3, and why
 
 - **The rook stands on the O of DON'T, not TOUCH.** TOUCH's O sits directly under DON'T's O: a rook dropped there lands on DON'T first, and standing on TOUCH's O would bury it inside DON'T.

@@ -47,7 +47,7 @@ export const FINDS = [
   { id: 'whack', n: 34, ch: 'bad', name: 'popup assassin', hint: 'smack the popups.' },
   { id: 'loader', n: 35, ch: 'bad', name: 'it finally loaded.', hint: 'spin the loader. faster.' },
   { id: 'close', n: 36, ch: 'bad', name: 'found the x.', hint: 'close the popup. the x shrinks.' },
-  { id: 'form', n: 37, ch: 'bad', name: 'form survivor', hint: ['fill in the form. hit enter fast.', 'fill in the form. hit next fast.'] },
+  { id: 'form', n: 37, ch: 'bad', name: 'form survivor. it’s been submitted.', hint: ['fill in the form. hit enter fast.', 'fill in the form. hit next fast.'] },
   { id: 'cheat', n: 38, ch: 'secret', name: 'cheat code', hint: ['there’s a famous code. up, up.', 'tap the ionrook name seven times.'] },
   { id: 'sleep', n: 39, ch: 'secret', name: 'you left. they slept.', hint: 'leave it alone for a while.' },
   { id: 'quake', n: 40, ch: 'secret', name: 'seismic event', hint: ['shake the mouse. three times, quickly.', 'shake your phone hard. three times.'] },
@@ -65,6 +65,10 @@ export const FINDS = [
   { id: 'roll', n: 51, ch: 'satisfying', name: 'bubble wrap, to go.', hint: ['click the bubble wrap roll.', 'tap the bubble wrap roll.'] },
   { id: 'bite', n: 52, ch: 'bad', name: 'you ate the cookie. the real one.', hint: ['click a cookie. twice.', 'tap a cookie. twice.'] },
   { id: 'guilty', n: 53, ch: 'press', name: 'it was the rook. obviously.', hint: 'throw the rook at the button.' },
+  // v3: the form that answers back
+  { id: 'named', n: 54, ch: 'bad', name: 'the form knows your name now.', hint: 'tell the form your name.' },
+  { id: 'mash', n: 55, ch: 'bad', name: 'keyboard smash. very human.', hint: 'answer the form with a keyboard smash.' },
+  { id: 'gaveup', n: 56, ch: 'bad', name: 'the form gave up first.', hint: 'say no to the form. keep saying it.' },
 ];
 
 export const TOTAL = FINDS.length;

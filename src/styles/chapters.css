@@ -1050,6 +1050,91 @@
 .form-field:disabled {
   opacity: 0.5;
 }
+/* the form's reply: a speech bubble above the card; three dots, then the line */
+.form-bubble {
+  position: relative;
+  justify-self: center;
+  max-width: min(100% - 10px, 420px);
+  min-height: 2.6em;
+  margin: 0;
+  padding: var(--s-3) var(--s-5);
+  border-radius: 18px;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--f-hand);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity 180ms var(--ease-out), translate 180ms var(--ease-out);
+}
+.form-bubble::after {
+  content: '';
+  position: absolute;
+  left: 28px;
+  bottom: -8px;
+  border: 8px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--fg);
+}
+.form-bubble.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+.form-bubble.is-typing::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 11px 0 0 currentColor, 22px 0 0 currentColor;
+  margin-right: 22px;
+  vertical-align: middle;
+  animation: form-dots 0.9s steps(3) infinite;
+}
+@keyframes form-dots {
+  0% { box-shadow: 11px 0 0 transparent, 22px 0 0 transparent; }
+  33% { box-shadow: 11px 0 0 currentColor, 22px 0 0 transparent; }
+  66%, 100% { box-shadow: 11px 0 0 currentColor, 22px 0 0 currentColor; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form-bubble.is-typing::before {
+    animation: none;
+  }
+}
+.form-card.is-done > :not(.form-recap) {
+  display: none;
+}
+.form-recap {
+  display: grid;
+  gap: var(--s-3);
+  text-align: left;
+}
+.form-recap-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.form-recap ul {
+  display: grid;
+  gap: var(--s-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-family: var(--f-hand);
+}
+.form-again {
+  justify-self: start;
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 16px;
+}
 .bad-end {
   padding: var(--s-8) 0 var(--s-6);
   font-family: var(--f-serif);
