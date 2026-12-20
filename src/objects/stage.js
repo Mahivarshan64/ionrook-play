@@ -10,7 +10,7 @@
 
 import Matter from 'matter-js';
 import { env } from '../core/env.js';
-import { input } from '../core/input.js';
+import { input, on as onInput } from '../core/input.js';
 import { sound } from '../core/sound.js';
 import { wake } from '../core/loop.js';
 import { Spring } from '../core/spring.js';
@@ -26,6 +26,12 @@ const QUIET_MS = 5200;
 const ALL = 0xffffffff;
 
 // A quick squash and wobble back (taps, squeezes, landings).
+// the visitor's last move or touch anywhere: the rook gets bored after 5s
+let handAt = performance.now();
+onInput('move', () => (handAt = performance.now()));
+onInput('down', () => (handAt = performance.now()));
+const BORED_MS = 5000;
+
 export function squish(p, amt = 0.3) {
   p.sq.v += amt * 22;
   wake();
@@ -95,6 +101,10 @@ export function createProp(name, size, x, y, { angle = 0, ...over } = {}) {
     base: 1, // a behaviour's own scale (inflate, grow back)
     flip: 1, // -1 mirrors the picture (the plane flying left)
     sq: new Spring(0, { k: 420, d: 11 }), // squash: + wide and short, - tall and thin
+    phase: Math.random() * 6.28, // idle breathing, out of step with its neighbours
+    tilt: 0, // drawn-only extra angle (idle sway, the rook looking around)
+    look: new Spring(0, { k: 60, d: 9 }), // the rook's head tilt
+    turn: new Spring(1, { k: 90, d: 12 }), // the rook turning to look the other way
     homing: !def.static,
     grabbable: true,
     stage: null,
@@ -394,6 +404,8 @@ export function createStage(section, opts = {}) {
       ]) {
         if (!p || p.stage !== api) continue;
         if (rel > 2.2) hitSound(p, rel);
+        // landing: squash wide and short (about 1.1 x 0.9 at a hard hit), spring back
+        if (rel > 3 && other.label !== 'cursor' && grab?.prop !== p) squish(p, Math.min(0.13, rel / 95));
         if (other.label === 'proxy' && rel > 1.5) o.onProxy?.(other.plugin.ref, p, rel);
         p.on.hit?.(p, other, rel);
         if (other.label === 'cursor' || (other.plugin.prop && rel > 3)) poke();
@@ -449,10 +461,25 @@ export function createStage(section, opts = {}) {
     const b = p.body;
     const x = b.position.x - p.cx;
     const y = b.position.y - p.cy;
-    const key = ((x * 4) | 0) + ',' + ((y * 4) | 0) + ',' + ((b.angle * 500) | 0) + ',' + ((p.sx * 500) | 0) + ',' + ((p.sy * 500) | 0);
+    const key = ((x * 4) | 0) + ',' + ((y * 4) | 0) + ',' + (((b.angle + p.tilt) * 500) | 0) + ',' + ((p.sx * 500) | 0) + ',' + ((p.sy * 500) | 0);
     if (key === p._paint) return;
     p._paint = key;
-    p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${b.angle.toFixed(4)}rad) scale(${p.sx.toFixed(3)},${p.sy.toFixed(3)})`;
+    p.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(b.angle + p.tilt).toFixed(4)}rad) scale(${p.sx.toFixed(3)},${p.sy.toFixed(3)})`;
+  }
+
+  // bored rook: tilt one way, back, turn round and tilt the other, back
+  function lookAround(p, dt, idle) {
+    let tilt = 0;
+    let turn = 1;
+    if (idle >= 0) {
+      const k = Math.floor(idle / 1500) % 4;
+      tilt = [-0.13, 0, 0.11, 0][k];
+      turn = k === 2 || k === 3 ? -1 : 1;
+    }
+    p.look.target = tilt;
+    p.turn.target = turn;
+    if (!p.look.idle) p.look.step(dt);
+    if (!p.turn.idle) p.turn.step(dt);
   }
 
   function update(dt) {
@@ -481,7 +508,13 @@ export function createStage(section, opts = {}) {
       sweepHomes();
       keepOffTop();
     }
-    const quiet = performance.now() - lastPoke > QUIET_MS;
+    const now = performance.now();
+    const quiet = now - lastPoke > QUIET_MS;
+    // idle life: resting props breathe a little; the rook looks around when bored
+    const life = active && !env.reduced;
+    const t = now / 1000;
+    const bored = life && now - handAt > BORED_MS;
+    if (life) busy = true;
     for (const p of props) {
       const b = p.body;
       if (p.returning) {
@@ -502,8 +535,12 @@ export function createStage(section, opts = {}) {
         p.sq.step(dt);
         busy = true;
       }
-      p.sx = p.base * (1 + p.sq.x) * p.flip;
-      p.sy = p.base * (1 - p.sq.x);
+      const resting = life && (b.isSleeping || b.isStatic) && !p.returning && grab?.prop !== p;
+      const br = resting ? Math.sin(t * 1.9 + p.phase) * 0.014 : 0;
+      if (p.isRook) lookAround(p, dt, resting && bored ? now - handAt - BORED_MS : -1);
+      p.tilt = p.look.x + (resting && !p.isRook ? Math.sin(t * 0.8 + p.phase * 2) * 0.01 : 0);
+      p.sx = p.base * (1 + p.sq.x - br * 0.4) * p.flip * p.turn.x;
+      p.sy = p.base * (1 - p.sq.x + br);
       if (!b.isSleeping && !b.isStatic) busy = true;
       paint(p);
     }

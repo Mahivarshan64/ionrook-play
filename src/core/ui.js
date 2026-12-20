@@ -4,6 +4,7 @@
 import { sound } from './sound.js';
 import { env } from './env.js';
 import { onFind, finds, TOTAL } from './finds.js';
+import { odometer } from '../fx/odometer.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -11,6 +12,8 @@ let broken = 0;
 let counterNum = null;
 let foundNum = null;
 let bumpAnim = null;
+let setBroke = null; // odometer setters
+let setFound = null;
 
 function bump(el) {
   if (env.reduced || !el?.animate) return null;
@@ -91,7 +94,7 @@ export const ui = {
     if (n <= 0) return;
     broken += n;
     if (!counterNum) return;
-    counterNum.textContent = broken;
+    setBroke(broken);
     bumpAnim?.cancel();
     bumpAnim = bump(counterNum);
   },
@@ -131,12 +134,17 @@ export function initUI() {
   counterNum = $('.ui-counter .n-broke');
   foundNum = $('.ui-counter .n-found');
   stackEl = $('.ui-toasts');
-  if (foundNum) foundNum.textContent = finds.count;
+  setBroke = odometer(counterNum);
+  setBroke(broken);
+  if (foundNum) {
+    setFound = odometer(foundNum);
+    setFound(finds.count);
+  }
   $('.ui-counter .n-total').textContent = TOTAL;
 
   onFind((f, n) => {
     if (foundNum) {
-      foundNum.textContent = n;
+      setFound(n);
       bump(foundNum);
     }
     findToast(f, n);

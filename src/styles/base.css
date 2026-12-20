@@ -378,6 +378,52 @@ html.is-reel .ui-skip {
 .cursor.is-hidden {
   opacity: 0;
 }
+/* modes: a hand over props (closes when held), scissors over the ropes,
+   a squashed ring over squishy toys */
+.cursor-glyph {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  color: var(--accent);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+.cursor-glyph > * {
+  display: none;
+}
+.cursor[data-mode='grab'] .g-grab,
+.cursor[data-mode='cut'] .g-cut {
+  display: inline;
+}
+.cursor[data-mode='grab'] .cursor-glyph,
+.cursor[data-mode='cut'] .cursor-glyph {
+  opacity: 1;
+  transform: scale(1);
+}
+.cursor[data-mode='grab'] .cursor-dot,
+.cursor[data-mode='cut'] .cursor-dot {
+  transform: scale(0);
+}
+.cursor[data-mode='grab'].is-down .cursor-glyph {
+  transform: scale(0.8) rotate(-8deg);
+}
+.cursor[data-mode='cut'] .cursor-glyph {
+  transform: rotate(-90deg);
+}
+.cursor[data-mode='cut'].is-down .cursor-glyph {
+  transform: rotate(-90deg) scale(0.85, 1.1);
+}
+.cursor[data-mode='squeeze'] .cursor-ring {
+  transform: scale(1.15, 0.8);
+  border-radius: 46% 54% 50% 50% / 60% 60% 40% 40%;
+}
+.cursor[data-mode='squeeze'].is-down .cursor-ring {
+  transform: scale(1.35, 0.6);
+}
 
 /* ---------------- fx canvas ---------------- */
 .fx {
@@ -475,5 +521,32 @@ html.is-reel .ui-skip {
   }
   .wipe {
     display: none;
+  }
+}
+
+/* ---------------- odometer digits (counter) ---------------- */
+.odo {
+  display: inline-flex;
+  vertical-align: top;
+}
+/* one line box tall, on the parent's own line height, so digits sit on the
+   same baseline as the words around them */
+.odo-d {
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.55s cubic-bezier(0.25, 1.35, 0.4, 1);
+}
+.odo-strip > span {
+  height: 1lh;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .odo-strip {
+    transition: none;
   }
 }

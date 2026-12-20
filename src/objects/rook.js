@@ -40,6 +40,7 @@ function make() {
   const size = unit(innerWidth, innerHeight) * 1.05;
   prop = createProp('rook', size, -9999, -9999);
   prop.keep = true;
+  prop.isRook = true;
   prop.el.classList.add('is-rook');
   prop.el.dataset.playable = '';
   prop.on.release = (p, { speed }) => {

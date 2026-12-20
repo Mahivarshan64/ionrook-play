@@ -67,6 +67,36 @@ Real bugs the audit turned up, all fixed:
 
 QA tooling (not in the repo): puppeteer scripts in the session scratchpad drove every find. They are throwaway; the method is in this section.
 
+### Part 2: animation polish (done)
+
+- **Landing squash.** A prop squashes to about 1.1 x 0.9 on a hard landing and springs back in about 150ms, using the prop's existing squash spring (`src/objects/stage.js`). The impact sound was already scaled by impact.
+- **Idle life.**
+  - Props at rest breathe (about 1.4%, each out of step with the others) and sway very slightly.
+  - After 5 seconds without a move or touch, the rook tilts one way, turns round, then tilts the other way. It stops the moment the visitor moves.
+  - Only the active chapter animates, and none of it runs under reduced motion.
+- **Chapter entrances** (`src/fx/entrance.js`), played the first time each chapter becomes active:
+
+  | Chapter | Entrance |
+  | --- | --- |
+  | GRAVITY | the letters drop in, squash and thud |
+  | RUBBER | the word stretches tall and bounces |
+  | MAGNET | the letters fly in from whichever side the cursor is on |
+  | CHAOS | the letters scramble |
+  | WORLD | the word swings in from above |
+  | SATISFYING | the letters pop like bubbles |
+  | BAD WEBSITE | a fake progress bar stalls at 99%, then the page pops in |
+  | DON'T PRESS | a slow, silent fade |
+
+  The entrances use the individual translate, scale and rotate properties, so they don't clash with the physics transforms, and measuring is offset-based. The first touch in a chapter finishes its entrance. A letter knocked loose mid-flight jumps straight to its physics. None of them run under reduced motion.
+- **Cursor states** (`src/core/cursor.js`):
+  - a hand over any prop, which closes when you hold it;
+  - scissors over HEAVY's ropes;
+  - a squashed ring over squishy toys (`[data-cursor="squeeze"]`, the slime).
+
+  Fine pointers only, as before.
+- **Odometer counters** (`src/fx/odometer.js`): both numbers roll digit by digit. A screen reader gets the plain number; the strips are hidden from it.
+- **Measured:** 60fps at idle on phone size in GRAVITY, RUBBER and SATISFYING, worst frame 17ms. No console errors in any chapter at 390x844 or 1440x900.
+
 ### Deviations in v3, and why
 
 - **The rook stands on the O of DON'T, not TOUCH.** TOUCH's O sits directly under DON'T's O: a rook dropped there lands on DON'T first, and standing on TOUCH's O would bury it inside DON'T.

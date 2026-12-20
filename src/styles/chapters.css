@@ -1092,3 +1092,30 @@
     width: 200px;
   }
 }
+
+/* ---------------- BAD WEBSITE entrance: a fake progress bar ---------------- */
+.toys-head.is-loading {
+  position: relative;
+}
+/* absolute: the props stand on the head's bottom edge, so it must not reflow */
+.fake-load {
+  position: absolute;
+  left: 0;
+  top: 38%;
+  display: grid;
+  row-gap: var(--s-2);
+  width: min(100%, 26rem);
+  font-family: var(--f-hand);
+  font-size: var(--t-hint);
+}
+.fake-load-bar {
+  display: block;
+  height: 4px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 200ms steps(4);
+}
+.toys-head.is-loading > :not(.fake-load) {
+  visibility: hidden;
+}
