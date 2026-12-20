@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-20. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress, part by part. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-20. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 3 are done, and part 4 is next. Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -109,6 +109,45 @@ QA tooling (not in the repo): puppeteer scripts in the session scratchpad drove 
   - At the end, a "submitted" recap reads back the name, honesty, typing speed and manners, with a "submit again" button.
 - **New finds** (54 to 56; the total is now 56): `named` (the form knows your name now.), `mash` (keyboard smash. very human.), `gaveup` (the form gave up first.). Beating the form is the existing `form` find (37), renamed "form survivor. it’s been submitted."
 - **Tested:** a driven run at 390x844 and 1440x900 went through the name, two mashes, the typing test, three "no"s and the recap. All four finds fired, with no console errors.
+
+### Where v3 stopped (2026-12-20), and exactly what's next
+
+Parts 1, 2 and 3 are committed (14123a7, 99e3196, 4329f4e). The tree is clean. Next is **Part 4**, then 5 to 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
+
+- **Part 4: squishy toys.** Draw on canvas, using verlet or springs. Use the chapter's accent plus Ink and Bone only. Every toy rebuilds itself and works with mouse and touch, and has a reduced-motion version. Add `data-cursor="squeeze"` to squishy toys, which the cursor already supports. Only visible toys simulate (the `toyChapter` pattern in `src/core/toybox.js`). Particle caps: 300 per toy on phone, 700 on laptop. New finds go in `src/core/finds.js`; the total updates itself.
+
+  | Toy | Chapter | Finds |
+  | --- | --- | --- |
+  | slinky | GRAVITY | slinky walk, slinky flick |
+  | stress ball ("please." after 10 fast squeezes) | RUBBER | squeezed, please stop |
+  | slingshot that fires the rook, with trajectory dots | RUBBER | rook launched, direct hit |
+  | play-dough with bake and squash buttons | CHAOS | sculptor, baked it |
+  | pop-it, a hex grid that flips when all are popped | SATISFYING | all popped, flipped |
+  | jelly cube that wobbles, slices, and merges after 5s | SATISFYING | jiggled, sliced |
+  | "rate us" stars that run from anything but 5 | BAD WEBSITE | forced review |
+
+  The slime (`src/toys/slime.js`) also gets a palette colour picker, glitter, and a name of up to 16 characters, kept in localStorage inside try/catch and floating above it. Finds: named a slime, glitter.
+
+  GRAVITY, RUBBER and CHAOS are not toy chapters. Their toys need a spot that clears the HUD zones (`src/core/safe.js`) and must not touch the headline's physics.
+- **Part 5: unlocks**, with progress in localStorage (try/catch), shown as ticks on the counter. `ui.announce(title, note)` is ready for the toasts.
+  - 10 finds: a CHAOS MODE toggle (gravity shifts at random, bouncier props); toast "chaos mode unlocked. you did this."
+  - 25 finds: a golden rook with a sparkle trail; toast "the rook respects you now."
+  - 40 finds: a link to the secret mini-chapter "THE ROOM WE DON'T TALK ABOUT", where every prop falls in at once.
+  - All finds: the ending's copper button pulses, and confetti made of tiny letters falls.
+- **Part 6: the "MY MESS" share card.** A 1080x1920 canvas PNG: "I BROKE {n} THINGS", "found {x} of {TOTAL}", the slime's name and colour, the rook (gold if unlocked), 3 finds as stickers, "play.ionrook.com" and "IONROOK. We build systems that sell." Download it, plus Web Share with the file where supported. New find: shared the mess.
+- **Part 7: copy.** Rewrite every hint and toast, dry and funny; the brief's lines are the floor. Put a table of every changed line in this file. The rotating rebuild line is already done (`rebuilt()`).
+- **Part 8: final QA.**
+  - Screenshot every chapter and every transition midpoint at 390x844 and 1440x900.
+  - Trigger all finds.
+  - Lighthouse mobile 85+, no console errors, 60fps.
+  - Add `?ch=heavy` and `?ch=slime` deep links (the TOYS map in `src/core/chapters.js`).
+  - Mahi's final reply has three parts: the Part 1 bug table (above), the final finds total, and the 10 best reel moments with their `?ch=` links.
+
+**QA method** (the scripts were throwaway, in the session scratchpad):
+- puppeteer-core with the local Chrome, run against Mahi's own `npm run dev` on :5173.
+- Wait about 4.5s after a deep link, because the rook lands around 3.3s.
+- The broken and found counters are now odometers: read the number from `.n-found .sr-only`.
+- A sweep across the dominoes must hit their upper third. Low pushes slide them; that's real physics.
 
 ### Deviations in v3, and why
 
