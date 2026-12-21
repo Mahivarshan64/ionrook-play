@@ -48,8 +48,11 @@ export function initGaps() {
     fade.className = 'gap-fade';
     scene.append(fade);
     el.appendChild(scene);
-    a.after(el);
-    gaps.push({ el, scene, fade, from: a.id, to: b.id, a, b, p: 0, on: false, impl: null });
+    // a chapter's tray (v3 toys) belongs to it: the gap comes after the tray
+    let prev = a;
+    while (prev.nextElementSibling?.classList.contains('tray')) prev = prev.nextElementSibling;
+    prev.after(el);
+    gaps.push({ el, scene, fade, from: a.id, to: b.id, a, b, prev, p: 0, on: false, impl: null });
   }
 }
 

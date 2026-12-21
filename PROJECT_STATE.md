@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-20. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 3 are done, and part 4 is next. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 4 are done, and part 5 is next. Finds total: 71. Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -110,25 +110,46 @@ QA tooling (not in the repo): puppeteer scripts in the session scratchpad drove 
 - **New finds** (54 to 56; the total is now 56): `named` (the form knows your name now.), `mash` (keyboard smash. very human.), `gaveup` (the form gave up first.). Beating the form is the existing `form` find (37), renamed "form survivor. it’s been submitted."
 - **Tested:** a driven run at 390x844 and 1440x900 went through the name, two mashes, the typing test, three "no"s and the recap. All four finds fired, with no console errors.
 
-### Where v3 stopped (2026-12-20), and exactly what's next
+### Part 4: squishy toys (done)
 
-Parts 1, 2 and 3 are committed (14123a7, 99e3196, 4329f4e). The tree is clean. Next is **Part 4**, then 5 to 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
+Eight canvas toys and a slime upgrade, 15 new finds (57 to 71), so the total is **71**. Each toy uses only its chapter's accent, Ink and Bone, rebuilds itself, works with mouse and touch, has a keyboard path and a reduced-motion version, and runs only while on screen.
 
-- **Part 4: squishy toys.** Draw on canvas, using verlet or springs. Use the chapter's accent plus Ink and Bone only. Every toy rebuilds itself and works with mouse and touch, and has a reduced-motion version. Add `data-cursor="squeeze"` to squishy toys, which the cursor already supports. Only visible toys simulate (the `toyChapter` pattern in `src/core/toybox.js`). Particle caps: 300 per toy on phone, 700 on laptop. New finds go in `src/core/finds.js`; the total updates itself.
+**Where they live: trays.** GRAVITY, RUBBER and CHAOS are physics chapters with HUD zones, a floor and loose letters, so their toys don't go inside them. Each gets a **tray**: a `.tray` element straight after the chapter, wearing its colours through `data-chapter`. `src/core/trays.js` loads a tray's toys when near (dynamic import) and runs them while visible. Scroll-story gaps now come after a chapter's tray (`src/scroll/gaps.js` stores `prev`, used by `scenes.js`). SATISFYING and BAD WEBSITE are toy chapters already; their new toys join `toyChapter`.
 
-  | Toy | Chapter | Finds |
-  | --- | --- | --- |
-  | slinky | GRAVITY | slinky walk, slinky flick |
-  | stress ball ("please." after 10 fast squeezes) | RUBBER | squeezed, please stop |
-  | slingshot that fires the rook, with trajectory dots | RUBBER | rook launched, direct hit |
-  | play-dough with bake and squash buttons | CHAOS | sculptor, baked it |
-  | pop-it, a hex grid that flips when all are popped | SATISFYING | all popped, flipped |
-  | jelly cube that wobbles, slices, and merges after 5s | SATISFYING | jiggled, sliced |
-  | "rate us" stars that run from anything but 5 | BAD WEBSITE | forced review |
+**Shared kit** (`src/toys/kit.js`): a canvas sized to its box at DPR up to 2, the palette read from CSS, a pointer helper with velocity, a particle cap (300 phone, 700 laptop), and try/catch storage.
 
-  The slime (`src/toys/slime.js`) also gets a palette colour picker, glitter, and a name of up to 16 characters, kept in localStorage inside try/catch and floating above it. Finds: named a slime, glitter.
+**Touch and scrolling.** Tray canvases are nearly full width on phone, so they use `touch-action: pan-y`. A press the toy takes (on the slinky, the rook, the ball, the dough, the rook-shaped pop-it, the jelly) cancels the touch's scroll in `touchstart`; a press on empty canvas scrolls the page. Tested with emulated touch: an empty-canvas swipe scrolled 179px, a swipe on the dough scrolled 0.
 
-  GRAVITY, RUBBER and CHAOS are not toy chapters. Their toys need a spot that clears the HUD zones (`src/core/safe.js`) and must not touch the headline's physics.
+| Toy | Where | How it works | Finds |
+| --- | --- | --- | --- |
+| slinky (`slinky.js`) | GRAVITY tray | Two ends and an arch of coils. Tap it (or drag it past the step) and it walks down four stairs end over end, waits, climbs back. Pull the top and let go fast for a boing. | 57 `slinky`, 58 `slinkyflick` |
+| slingshot (`sling.js`) | RUBBER tray | Pull the rook back (dots show the path), release, it flies at the target. A three-quarter pull at 45 degrees lands on it at every size. The rook art gets a Bone outline, baked once, so it reads on Ink. | 61 `launch`, 62 `bullseye` |
+| stress ball (`stress.js`) | RUBBER tray | A ring of points with shape matching. A press squashes it down onto the floor and dents it under the finger; it squints and grimaces. Ten squeezes in six seconds: "please." | 59 `squeeze`, 60 `please` |
+| play-dough (`dough.js`) | CHAOS tray | Plastic, not springy: press on it to pull and smear, press beside it to dent; the outline is re-spaced, smoothed and pushed out to keep its area. "bake it" browns it, cracks it and hardens it (an oven hum while it bakes); "squash it", or 8s after baking, squashes it back to a lump. | 63 `sculpt`, 64 `bake` |
+| pop-it (`popit.js`) | SATISFYING | A pop-it shaped like the rook, hex-packed bubbles. Tap or drag across to pop. Popping them all flips it by itself; "flip it" flips it any time and turns every bubble inside out. | 65 `popall`, 66 `flipit` (the button) |
+| jelly (`jelly.js`) | SATISFYING | A lattice of points with side and diagonal springs, its bottom row on the plate. Grab and pull (limited, it's jelly), it wobbles back. A fast swipe cuts it at the column gap nearest the swipe (two cuts at most, never a one-column sliver); after 5s the halves slide back and heal. | 67 `jiggle`, 68 `slice` |
+| slime upgrade (`slime.js`) | SATISFYING | Colour (butter, bone, ink: the chapter's three, keeping one accent), glitter specks that ride the blob, and a name (16 characters) floating above it. Kept in localStorage `ionrook-play-slime` as `{colour, glitter, name}`; Part 6 reads it for the share card. | 69 `slimename`, 70 `glitter` |
+| "rate us" stars (`stars.js`) | BAD WEBSITE | DOM buttons. Stars 1 to 4 run up or down out of the row when the pointer comes near (or the moment a finger lands), inside their own band. Five stays put; it thanks you "for your honest review", then resets after 4s. | 71 `review` |
+
+**Deep links:** `?ch=slinky`, `?ch=sling` (or `slingshot`), `?ch=stress` (or `stressball`), `?ch=dough` (or `playdough`), `?ch=popit` (or `pop-it`), `?ch=jelly`, `?ch=stars` (or `rate`), `?ch=slime`.
+
+**Checked:**
+- Every new find fired in a driven browser at 390x844 and 1440x900, and again under reduced motion at 390x844.
+- Screenshots at 390, 768 and 1440 for every toy; no console errors.
+- 60fps on phone size with each new toy on screen, worst frame 17ms.
+- The old finds audit is still 53 of 53, the rook rescue from the slime included.
+- Production build OK; the entry is 65 KB gzip (was 62). The toys are lazy chunks.
+
+Fixed while building it:
+- The slingshot fell short on phone.
+- The stress ball squashed diagonally and floated above its shadow.
+- The rook sat on top of the slime's new controls. The kit moved under the blob, and the slime now publishes its blob position (`data-blob`), which the rook's landing spot reads.
+- Tracking the rook for the slime's name cost 60 to 130ms frames. The name now floats at a fixed height above the rook's room.
+
+### Where v3 stopped (2026-12-21), and exactly what's next
+
+Parts 1 to 4 are committed (14123a7, 99e3196, 4329f4e, then Part 4). Next is **Part 5**, then 6 to 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
+
 - **Part 5: unlocks**, with progress in localStorage (try/catch), shown as ticks on the counter. `ui.announce(title, note)` is ready for the toasts.
   - 10 finds: a CHAOS MODE toggle (gravity shifts at random, bouncier props); toast "chaos mode unlocked. you did this."
   - 25 finds: a golden rook with a sparkle trail; toast "the rook respects you now."
@@ -140,7 +161,7 @@ Parts 1, 2 and 3 are committed (14123a7, 99e3196, 4329f4e). The tree is clean. N
   - Screenshot every chapter and every transition midpoint at 390x844 and 1440x900.
   - Trigger all finds.
   - Lighthouse mobile 85+, no console errors, 60fps.
-  - Add `?ch=heavy` and `?ch=slime` deep links (the TOYS map in `src/core/chapters.js`).
+  - Check the `?ch=heavy` and `?ch=slime` deep links (both already resolve through the TOYS map in `src/core/chapters.js`).
   - Mahi's final reply has three parts: the Part 1 bug table (above), the final finds total, and the 10 best reel moments with their `?ch=` links.
 
 **QA method** (the scripts were throwaway, in the session scratchpad):
@@ -155,6 +176,10 @@ Parts 1, 2 and 3 are committed (14123a7, 99e3196, 4329f4e). The tree is clean. N
 - **Top HUD zones are soft, not solid.** On phone the top zones span nearly the full width, so solid blocks caught every prop and the rook dropping into a chapter. They push resting bodies down instead.
 - **Floor-grazing bottom zones are skipped.** The floor already keeps things off the label; the block was a step that rolled the bowling ball into the dominoes.
 - **The rook's GRAVITY landing no longer knocks letters out.** The gag cost the chapter its two best reels (the drop and the dominoes) before anyone touched it.
+- **Part 4 toys for GRAVITY, RUBBER and CHAOS live in trays after those chapters, not inside them.** Inside, they would fight the headline's physics, the floor and the HUD zones.
+- **The slime's colours are the chapter's three (butter, bone, ink), not a free palette.** One accent on screen at a time.
+- **The pop-it is shaped like the rook,** not a plain hex board. Same hex grid, and it's ours.
+- **The flip find (`flipit`) is the button only.** The automatic flip after popping them all is part of `popall`, so the two finds stay different.
 
 ## 1f. Object layer + scroll story (2026-12-19, done)
 

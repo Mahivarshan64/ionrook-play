@@ -652,7 +652,7 @@
 /* 31 slime */
 .toy-slime {
   overflow: hidden;
-  min-height: 50dvh;
+  min-height: max(60dvh, 480px); /* v3: blob, rook room and the kit */
 }
 .toy-slime svg {
   position: absolute;
@@ -690,6 +690,109 @@
 }
 .slime-hit:active {
   cursor: grabbing;
+}
+/* v3: your slime. a colour (from this chapter's three), glitter, a name */
+.toy-slime[data-colour='bone'] path {
+  fill: var(--fg);
+}
+.toy-slime[data-colour='ink'] path {
+  fill: var(--bg);
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+.toy-slime[data-colour='ink'] .slime-word {
+  color: var(--fg);
+}
+.glitter circle {
+  fill: var(--fg);
+}
+.glitter circle:nth-child(3n) {
+  fill: var(--bg);
+}
+.toy-slime[data-colour='bone'] .glitter circle {
+  fill: var(--accent);
+}
+.toy-slime[data-colour='bone'] .glitter circle:nth-child(3n) {
+  fill: var(--bg);
+}
+.toy-slime[data-colour='ink'] .glitter circle {
+  fill: var(--accent);
+}
+.toy-slime[data-colour='ink'] .glitter circle:nth-child(3n) {
+  fill: var(--fg);
+}
+.slime-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--f-hand);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--fg);
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+.slime-kit {
+  position: absolute;
+  bottom: calc(var(--s-3) + 30px); /* above the note */
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: 0 var(--s-3);
+}
+.slime-swatches {
+  display: flex;
+  gap: 2px;
+}
+.slime-swatch {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.slime-swatch::before {
+  content: '';
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--fg);
+}
+.slime-swatch[data-c='accent']::before {
+  background: var(--accent);
+}
+.slime-swatch[data-c='bone']::before {
+  background: var(--fg);
+}
+.slime-swatch[data-c='ink']::before {
+  background: var(--bg);
+}
+.slime-swatch[aria-checked='true']::before {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+.slime-name {
+  width: 15ch;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--f-hand);
+  font-weight: 700;
+  font-size: 16px;
+}
+.slime-name::placeholder {
+  color: var(--fg);
+  opacity: 0.6;
 }
 
 /* 32 cut the rope */
@@ -1203,4 +1306,100 @@
 }
 .toys-head.is-loading > :not(.fake-load) {
   visibility: hidden;
+}
+
+/* ==========================================================
+   v3 trays and canvas toys. A tray is a toy box right after
+   GRAVITY, RUBBER or CHAOS, in that chapter's colours. Each
+   canvas toy stays well under a screen.
+   ========================================================== */
+.tray {
+  position: relative;
+  display: grid;
+  row-gap: var(--s-6);
+  padding: var(--s-7) var(--s-4) var(--s-8);
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.toy-row:has(> .toy-solo:only-child) {
+  grid-template-columns: 1fr;
+}
+.toy-canvas {
+  display: block;
+  width: 100%;
+  touch-action: pan-y; /* a press on the toy itself stops the scroll (kit.js) */
+}
+.toy-slinky .toy-canvas { height: min(54dvh, 480px); }
+.toy-sling .toy-canvas { height: min(50dvh, 440px); }
+.toy-stress .toy-canvas { height: min(38dvh, 340px); }
+.toy-dough .toy-canvas { height: min(46dvh, 420px); }
+.toy-popit .toy-canvas { height: min(40dvh, 380px); }
+.toy-jelly .toy-canvas { height: min(38dvh, 340px); }
+.toy-solo {
+  max-width: 980px;
+  justify-self: center;
+  width: 100%;
+}
+.toy-btn {
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--f-hand);
+  font-weight: 700;
+  font-size: 16px;
+}
+.toy-btn:active {
+  translate: 0 1px;
+}
+.toy-btn[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.dough-actions,
+.popit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+/* rate us: the low stars run away, five stays put */
+.stars-title {
+  font-weight: 700;
+  font-size: 20px;
+}
+.stars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 190px; /* room for the low stars to run, above and below */
+}
+.star {
+  width: 52px;
+  height: 52px;
+  background: var(--fg);
+  clip-path: polygon(50% 4%, 61.8% 37%, 96% 38%, 69% 59%, 79% 92%, 50% 72%, 21% 92%, 31% 59%, 4% 38%, 38.2% 37%);
+}
+.star.is-lit {
+  background: var(--accent);
+}
+.stars-note {
+  min-height: 2.8em;
+  max-width: 24ch;
+  font-family: var(--f-hand);
+}
+
+@media (min-width: 1024px) {
+  .tray {
+    padding: var(--s-7) 0 var(--s-8);
+  }
+  .toy-row:has(> .toy-solo:only-child) {
+    grid-template-columns: 1fr;
+  }
 }

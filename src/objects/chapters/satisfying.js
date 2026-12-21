@@ -23,9 +23,12 @@ export default function setup(ctx) {
     const b = boxIn(head, section);
     return b.y + b.h;
   };
-  // the blob's top, from the same numbers the slime toy builds with
+  // the blob's top: the slime toy publishes it once built (v3: its kit moved
+  // the blob), else the toy's old numbers
   const blob = () => {
     const b = boxIn(slimeToy, section);
+    const at = slimeToy.dataset.blob?.split(',').map(Number);
+    if (at) return { x: b.x + at[0], top: b.y + at[1], R: at[2] };
     const R = Math.min(b.w * 0.32, b.h * 0.3, 190);
     return { x: b.x + b.w / 2, top: b.y + b.h * 0.52 - R * 0.9, R };
   };

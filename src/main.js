@@ -21,6 +21,7 @@ import { find } from './core/finds.js';
 import { initSecrets } from './core/secrets.js';
 import { initGaps, startGaps } from './scroll/gaps.js';
 import { initEntrances } from './fx/entrance.js';
+import { initTrays } from './core/trays.js';
 
 // hints and counter use Shantell Sans; fetch it right after the arrival font
 loadFont('hand');
@@ -38,6 +39,7 @@ initScramble();
 initGaps(); // before chapters: deep links must land with the gaps in place
 initEntrances();
 initChapters();
+initTrays();
 startGaps();
 initWarp();
 initSecrets();

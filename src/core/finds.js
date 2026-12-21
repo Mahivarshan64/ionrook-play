@@ -69,6 +69,22 @@ export const FINDS = [
   { id: 'named', n: 54, ch: 'bad', name: 'the form knows your name now.', hint: 'tell the form your name.' },
   { id: 'mash', n: 55, ch: 'bad', name: 'keyboard smash. very human.', hint: 'answer the form with a keyboard smash.' },
   { id: 'gaveup', n: 56, ch: 'bad', name: 'the form gave up first.', hint: 'say no to the form. keep saying it.' },
+  // v3: squishy toys (the GRAVITY, RUBBER and CHAOS ones live in trays below their chapter)
+  { id: 'slinky', n: 57, ch: 'gravity', name: 'it walked. all the way down.', hint: 'below: tip the slinky off the top step.' },
+  { id: 'slinkyflick', n: 58, ch: 'gravity', name: 'boing. technically.', hint: 'below: pull the slinky’s top and let go.' },
+  { id: 'squeeze', n: 59, ch: 'rubber', name: 'squeezed. it felt that.', hint: 'below: squeeze the stress ball.' },
+  { id: 'please', n: 60, ch: 'rubber', name: 'it said please. you kept going.', hint: 'below: squeeze the stress ball. a lot. fast.' },
+  { id: 'launch', n: 61, ch: 'rubber', name: 'rook, airborne.', hint: 'below: pull the rook back in the slingshot.' },
+  { id: 'bullseye', n: 62, ch: 'rubber', name: 'direct hit. the target had it coming.', hint: 'below: hit the target with the rook.' },
+  { id: 'sculpt', n: 63, ch: 'chaos', name: 'sculptor. allegedly.', hint: 'below: push the play-dough around.' },
+  { id: 'bake', n: 64, ch: 'chaos', name: 'baked it. it’s art now. it’s permanent.', hint: 'below: bake your play-dough.' },
+  { id: 'popall', n: 65, ch: 'satisfying', name: 'every single one. you monster.', hint: 'pop every bubble on the pop-it.' },
+  { id: 'flipit', n: 66, ch: 'satisfying', name: 'flipped it. here we go again.', hint: 'flip the pop-it over.' },
+  { id: 'jiggle', n: 67, ch: 'satisfying', name: 'jiggled. it’s still going.', hint: 'poke the jelly.' },
+  { id: 'slice', n: 68, ch: 'satisfying', name: 'sliced the jelly. it’ll heal.', hint: 'swipe fast through the jelly.' },
+  { id: 'slimename', n: 69, ch: 'satisfying', name: 'named a slime. it answers to it.', hint: 'give the slime a name.' },
+  { id: 'glitter', n: 70, ch: 'satisfying', name: 'glitter. there’s no going back.', hint: 'add glitter to the slime.' },
+  { id: 'review', n: 71, ch: 'bad', name: 'five stars. forced, but five.', hint: 'rate us. honestly.' },
 ];
 
 export const TOTAL = FINDS.length;

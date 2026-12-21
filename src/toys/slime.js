@@ -3,6 +3,9 @@
 // matching) and tied to its neighbours, so it wobbles like jelly and always
 // reforms. The pointer is a solid ball that dents it; press on the blob and
 // drag to pull a handful of points out. The word inside stretches with it.
+//
+// v3: it's your slime. Pick its colour (the chapter's three), add glitter,
+// give it a name (16 characters) that floats above it. Kept for next visit.
 
 import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
@@ -10,6 +13,10 @@ import { ui } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { input } from '../core/input.js';
 import { wake } from '../core/loop.js';
+import { store } from './kit.js';
+
+const KEY = 'ionrook-play-slime';
+const SPECKS = 34;
 
 const SHAPE_K = 38; // pull back to the rest shape (slow reform)
 const EDGE_K = 220; // neighbour springs (wobble)
@@ -21,11 +28,20 @@ export default function slime(el) {
   const path = svg.querySelector('path');
   const word = el.querySelector('.slime-word');
   const hit = el.querySelector('.slime-hit');
+  const kit = el.querySelector('.slime-kit');
+  const tag = el.querySelector('.slime-tag');
+  const sparkle = svg.querySelector('.glitter');
+  const nameInput = el.querySelector('.slime-name');
+  const glitterBtn = el.querySelector('.slime-glitter');
+  const swatches = [...el.querySelectorAll('.slime-swatch')];
+  const mine = { colour: 'accent', glitter: false, name: '', ...store.get(KEY, {}) };
+  let specks = []; // { u, v, el } offsets in units of R
   const N = env.breakpoint === 'phone' ? 22 : 28;
   let W = 0;
   let H = 0;
   let R = 0;
   let pts = []; // {x, y, vx, vy, ox, oy}
+  let room = 130; // px kept above the blob for the rook (and the name above it)
   let rest = 0; // rest edge length
   const c = { x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0 };
   let grab = null; // {id, idx: [{i, w}], px, py}
@@ -36,10 +52,16 @@ export default function slime(el) {
   function build() {
     W = el.clientWidth;
     H = el.clientHeight;
-    R = Math.min(W * 0.32, H * 0.3, 190);
+    // the blob sits under room for the rook and its name, above the kit
+    room = Math.min(env.compact ? 130 : 170, H * 0.34);
+    const top = room;
+    const bottom = kit ? kit.offsetTop - 14 : H - 44;
+    R = Math.max(50, Math.min(W * 0.32, (bottom - top) / 2 / 0.95, 190));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     c.hx = c.x = W / 2;
-    c.hy = c.y = H * 0.52;
+    c.hy = c.y = (top + bottom) / 2;
+    // the rook lands on the blob: tell it where the top is (toy-local px)
+    el.dataset.blob = `${c.hx.toFixed(1)},${(c.hy - R * 0.9).toFixed(1)},${R.toFixed(1)}`;
     c.vx = c.vy = 0;
     pts = [];
     for (let i = 0; i < N; i++) {
@@ -155,10 +177,90 @@ export default function slime(el) {
     const sx = (maxX - minX) / (R * 2.16);
     const sy = (maxY - minY) / (R * 1.84);
     const m = centroid();
+    // glitter rides the blob, stretched with it; the name floats above it
+    for (const g of specks) {
+      g.el.setAttribute('cx', (m.x + g.u * R * 1.08 * sx).toFixed(1));
+      g.el.setAttribute('cy', (m.y + g.v * R * 0.92 * sy).toFixed(1));
+    }
+    if (mine.name) {
+      // high above the blob: clear of the rook, which lives on top of it
+      const y = Math.max(30, minY - room + 30);
+      tag.style.transform = `translate(${m.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    }
     word.style.transform = `translate(${(m.x - W / 2).toFixed(1)}px, ${(m.y - H * 0.52).toFixed(1)}px) scale(${Math.min(2.2, sx).toFixed(3)}, ${Math.min(2.2, sy).toFixed(3)})`;
     hit.style.transform = `translate(${(m.x - R).toFixed(1)}px, ${(m.y - R).toFixed(1)}px)`;
     return sx;
   }
+
+  // ---------- your slime ----------
+  function save() {
+    store.set(KEY, { colour: mine.colour, glitter: mine.glitter, name: mine.name });
+  }
+  function paintColour() {
+    el.dataset.colour = mine.colour;
+    swatches.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.c === mine.colour)));
+  }
+  function paintGlitter() {
+    glitterBtn.setAttribute('aria-pressed', String(mine.glitter));
+    sparkle.replaceChildren();
+    specks = [];
+    if (!mine.glitter) return;
+    for (let i = 0; i < SPECKS; i++) {
+      // spread evenly over the inside (sqrt for even density), off the very edge
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * 0.82;
+      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('r', (1.4 + Math.random() * 2.2).toFixed(1));
+      sparkle.append(dot);
+      specks.push({ u: Math.cos(a) * r, v: Math.sin(a) * r, el: dot });
+    }
+  }
+  function paintName() {
+    tag.textContent = mine.name;
+    tag.hidden = !mine.name;
+    nameInput.value = mine.name;
+  }
+  swatches.forEach((b) =>
+    b.addEventListener('click', () => {
+      mine.colour = b.dataset.c;
+      paintColour();
+      save();
+      sound.squeak(0.3);
+    })
+  );
+  glitterBtn.addEventListener('click', () => {
+    mine.glitter = !mine.glitter;
+    paintGlitter();
+    draw();
+    save();
+    if (mine.glitter) {
+      find('glitter');
+      sound.chime();
+    }
+  });
+  function commitName() {
+    const name = nameInput.value.replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (name === mine.name) return;
+    mine.name = name;
+    paintName();
+    draw();
+    save();
+    if (name) {
+      find('slimename');
+      sound.boing(160, 0.4);
+    }
+  }
+  nameInput.addEventListener('change', commitName);
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitName();
+      nameInput.blur();
+    }
+  });
+  paintColour();
+  paintGlitter();
+  paintName();
 
   hit.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;

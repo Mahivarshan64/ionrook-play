@@ -63,6 +63,15 @@
         </div>
         <div class="dominoes" aria-hidden="true"><span class="word">IIIIIIIIIIII</span></div>
       </section>
+      <div class="tray" data-chapter="gravity" role="group" aria-label="Gravity, more toys">
+        <div class="toy-row">
+        <div class="toy toy-slinky toy-solo" data-toy="slinky">
+          <p class="toy-title">a slinky. some stairs. physics did the rest.</p>
+          <canvas class="toy-canvas" aria-hidden="true"></canvas>
+          <p class="toy-note">tip it off the top step. or pull it and let go.</p>
+        </div>
+        </div>
+      </div>
 
       <section class="chapter" id="rubber" data-chapter="rubber" aria-labelledby="h-rubber">
         <div class="wipe" aria-hidden="true"></div>
@@ -75,6 +84,18 @@
           <p class="hint howto" aria-live="off"></p>
         </div>
       </section>
+      <div class="tray" data-chapter="rubber" role="group" aria-label="Rubber, more toys">
+        <div class="toy-row">
+        <div class="toy toy-sling toy-wide" data-toy="sling">
+          <canvas class="toy-canvas" aria-hidden="true"></canvas>
+          <p class="toy-note">pull the rook back. aim for the target. it’s been through worse.</p>
+        </div>
+        <div class="toy toy-stress toy-narrow" data-toy="stress" data-cursor="squeeze">
+          <canvas class="toy-canvas" aria-hidden="true"></canvas>
+          <p class="toy-note">squeeze it. it’s for stress. yours, not its.</p>
+        </div>
+        </div>
+      </div>
 
       <section class="chapter" id="magnet" data-chapter="magnet" aria-labelledby="h-magnet" data-play-right>
         <div class="wipe" aria-hidden="true"></div>
@@ -99,6 +120,18 @@
           <input class="type-input" id="chaos-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" />
         </div>
       </section>
+      <div class="tray" data-chapter="chaos" role="group" aria-label="Chaos, more toys">
+        <div class="toy-row">
+        <div class="toy toy-dough toy-solo" data-toy="dough" data-cursor="squeeze">
+          <p class="toy-title">play-dough. no instructions. no adults.</p>
+          <canvas class="toy-canvas" aria-hidden="true"></canvas>
+          <div class="dough-actions">
+            <button class="toy-btn dough-bake" type="button">bake it</button>
+            <button class="toy-btn dough-squash" type="button">squash it</button>
+          </div>
+        </div>
+        </div>
+      </div>
 
       <section class="chapter" id="world" data-chapter="world" aria-labelledby="h-world">
         <div class="wipe" aria-hidden="true"></div>
@@ -145,10 +178,31 @@
           <p class="toy-note">swipe a rope. what’s the worst that could happen.</p>
         </div>
         <div class="toy toy-slime toy-wide" data-toy="slime">
-          <svg aria-hidden="true"><path /></svg>
+          <svg aria-hidden="true"><path /><g class="glitter"></g></svg>
           <span class="slime-word" aria-hidden="true">SLIME</span>
+          <span class="slime-tag" aria-hidden="true"></span>
           <div class="slime-hit" aria-hidden="true"></div>
+          <div class="slime-kit">
+            <div class="slime-swatches" role="radiogroup" aria-label="Slime colour">
+              <button class="slime-swatch" type="button" role="radio" data-c="accent" aria-checked="true" aria-label="Butter"></button>
+              <button class="slime-swatch" type="button" role="radio" data-c="bone" aria-checked="false" aria-label="Bone"></button>
+              <button class="slime-swatch" type="button" role="radio" data-c="ink" aria-checked="false" aria-label="Ink"></button>
+            </div>
+            <button class="toy-btn slime-glitter" type="button" aria-pressed="false">glitter</button>
+            <label class="slime-name-wrap"><span class="sr-only">Name your slime</span><input class="slime-name" type="text" maxlength="16" placeholder="name it" autocomplete="off" spellcheck="false" enterkeyhint="done" /></label>
+          </div>
           <p class="toy-note">it’s fine. it’s clean.</p>
+        </div>
+        </div>
+        <div class="toy-row">
+        <div class="toy toy-popit toy-wide" data-toy="popit">
+          <canvas class="toy-canvas" aria-hidden="true"></canvas>
+          <div class="popit-actions"><button class="toy-btn popit-flip" type="button">flip it</button></div>
+          <p class="toy-note">pop them all. it flips. it never ends. that’s the point.</p>
+        </div>
+        <div class="toy toy-jelly toy-narrow" data-toy="jelly" data-cursor="squeeze">
+          <canvas class="toy-canvas" aria-hidden="true"></canvas>
+          <p class="toy-note">poke it. or slice it. it grows back. it’s jelly.</p>
         </div>
         </div>
       </section>
@@ -207,6 +261,17 @@
               <button class="form-next" type="submit">Next</button>
             </div>
           </form>
+        </div>
+        <div class="toy toy-stars toy-narrow" data-toy="stars">
+          <p class="stars-title" id="stars-title">how was your experience</p>
+          <div class="stars" role="group" aria-labelledby="stars-title">
+            <button class="star" type="button" data-n="1" aria-label="1 star"></button>
+            <button class="star" type="button" data-n="2" aria-label="2 stars"></button>
+            <button class="star" type="button" data-n="3" aria-label="3 stars"></button>
+            <button class="star" type="button" data-n="4" aria-label="4 stars"></button>
+            <button class="star" type="button" data-n="5" aria-label="5 stars"></button>
+          </div>
+          <p class="stars-note" aria-live="polite">your honest opinion matters to us.</p>
         </div>
         </div>
         <p class="bad-end">we build the opposite.</p>

@@ -95,7 +95,7 @@ function floorGivesWay(sc) {
 // else's transform is touched.
 function rubberStretch(sc, g) {
   sc.style.background = 'var(--gap-b)';
-  const A = g.a;
+  const A = g.prev || g.a; // what sits right above the gap: the chapter, or its tray
   const B = g.b;
   const SNAP = 0.44;
   const MAX = 0.6; // up to 60% longer before it gives

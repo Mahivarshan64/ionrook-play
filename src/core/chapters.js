@@ -213,10 +213,10 @@ export function initChapters() {
   const map = { end: 'end', ending: 'end', press: 'press', button: 'press', bad: 'bad', 'bad-website': 'bad' };
   const start = env.startChapter && (map[env.startChapter] || env.startChapter);
   // a single toy: ?ch=sand, ?ch=cookie ... lands on that station, centred
-  const TOYS = { close: 'closex', x: 'closex', bubble: 'bubbles', bubblewrap: 'bubbles', popup: 'popups', cookies: 'cookie', loading: 'loader' };
+  const TOYS = { close: 'closex', x: 'closex', bubble: 'bubbles', bubblewrap: 'bubbles', popup: 'popups', cookies: 'cookie', loading: 'loader', heavy: 'rope', slingshot: 'sling', stressball: 'stress', playdough: 'dough', 'pop-it': 'popit', rate: 'stars' };
   const toy = start && !state.has(start) && /^[a-z-]+$/.test(start) && document.querySelector(`[data-toy="${TOYS[start] || start}"]`);
   if (toy) {
-    const id = toy.closest('.chapter').id;
+    const id = toy.closest('.chapter, .tray').dataset.chapter;
     const centre = () => {
       CHAPTERS.slice(0, CHAPTERS.findIndex((c) => c.id === id) + 1).forEach((c) => wipe(state.get(c.id).section, true));
       toy.scrollIntoView({ behavior: 'auto', block: 'center' });
