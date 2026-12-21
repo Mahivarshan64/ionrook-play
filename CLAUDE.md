@@ -25,7 +25,7 @@ See PROJECT_STATE.md sections 1b to 1e. The interaction list below now runs 1 to
 
 Object layer + scroll story (2026-12-19, done and committed): a travelling rook, real-object props per chapter (`src/objects/`), a scroll-story scene in every gap between chapters with the next chapter's objects floating in it (`src/scroll/`), and 13 new finds (41 to 53, so the total is 53). Images: masters in `art/objects/` (git-ignored), `npm run objects` builds `public/objects/*.webp|png` and `src/objects/shapes.json`. Status and decisions: PROJECT_STATE.md section 1f.
 
-v3 polish pass (2026-12-20, in progress: parts 1 to 6 done, part 7 next; one commit per part): bugs, animation polish, a form that answers back, squishy toys, unlocks, a share card, copy, final QA. Rules it added:
+v3 polish pass (2026-12-20, in progress: parts 1 to 7 done, part 8 next; one commit per part): bugs, animation polish, a form that answers back, squishy toys, unlocks, a share card, copy, final QA. Rules it added:
 - HUD safe zones (each HUD element's box plus 21px, `src/core/safe.js`): nothing rests over them.
 - Toasts stack at top centre, at most 2.
 - The rebuild line rotates (`rebuilt()` in `src/core/ui.js`).
@@ -34,6 +34,7 @@ v3 polish pass (2026-12-20, in progress: parts 1 to 6 done, part 7 next; one com
 - Finds now total 72 (Part 4 added 57 to 71, Part 6 added 72 `share`). The slime's settings live in localStorage `ionrook-play-slime`.
 - Unlocks (`src/core/unlocks.js`): 10 finds chaos mode, 25 the golden rook, 40 the room (`?ch=room`), all: copper pulse + letter confetti. The chaos toggle is a HUD element (in `safe.js`).
 - The share card (`src/fx/mess.js`, lazy, from the ending's "Save my mess") is drawn on the visitor's screen and never uploaded.
+- Copy: find names are dry sentences about what you just did; hints keep the instruction first, joke second. The brief's own lines never change.
 - Status, the bug table and deviations: PROJECT_STATE.md section 1g.
 
 The commit author email is already set in this repo's git config. Never push; Mahi pushes.

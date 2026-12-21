@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 6 are done, and part 7 is next. Finds total: 72. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 7 are done, and part 8 (final QA) is next. Finds total: 72. Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -172,11 +172,71 @@ One accent: butter when the slime is butter, otherwise the brand's copper. The s
 
 **Checked** at 390x844, 768x1024 and 1440x900: cards with 0, 12, 30 and 71 finds, each slime colour, with and without glitter. Nothing overlaps; the share find fires; Escape closes and focus returns; no console errors.
 
+### Part 7: copy (done)
+
+Every find name and hint is now in one voice: dry, short, sentence case, no exclamation marks. The brief's own lines stay exactly as they are (the chapter hints, "fixed it. again.", the counter and the ending): they were the floor, and they already hold it. Names that read like badges ("bulldozer", "domino theory") became sentences about what you just did. Bare instructions ("double click.") kept the instruction and gained a dry tail, so they still tell you what to do. Toy notes, the unlock toasts, the form's lines and the rotating rebuild line were already written in this voice in Parts 2 to 5, and stay. Toast and sticker widths hold: the longest name is still 39 characters.
+
+**Find names changed (26).** A find's name is its toast, and its sticker on the share card.
+
+| # | Before | After |
+| --- | --- | --- |
+| 2 | gravity’s enemy | it fell. you were standing right there. |
+| 3 | bulldozer | pushing them while they’re down. |
+| 4 | heavy landing | it hit the floor. the floor won. |
+| 5 | it really does like you | it followed you. it’s attached now. |
+| 6 | restraining order | pushed it away. it took it well. |
+| 7 | rubber band menace | stretched it. it remembers. |
+| 9 | looked closer | looked closer. it looked back. |
+| 11 | jelly enthusiast | it wobbles. you checked. twice. |
+| 12 | puppeteer | over the top. it’s dizzy now. |
+| 13 | one-string orchestra | played the line. nobody clapped. |
+| 14 | domino theory | knocked over every i. one push. |
+| 15 | demolition expert | blew it up. it’s coming back slowly. |
+| 17 | event horizon | made a black hole. they came back. |
+| 19 | tilted | tilted the whole world. it noticed. |
+| 22 | speed reader | scrolled so fast the words bent. |
+| 23 | still scrolling | new chapter. same mess. |
+| 24 | ink blot test | ink blot. we see a rook. |
+| 25 | decoder ring | scrambled the small print. |
+| 29 | professional popper | popped a whole row. no regrets. |
+| 30 | sandcastle demolition | the word is sand now. thanks. |
+| 32 | cut loose | cut all three ropes. it fell. |
+| 33 | cookie catcher | caught the accept button. finally. |
+| 34 | popup assassin | closed the popups. more are coming. |
+| 36 | found the x. | hit the x. it didn’t survive. |
+| 38 | cheat code | you know the code. of course you do. |
+| 40 | seismic event | earthquake. you did that. |
+
+**Hints changed (19).** The rotating line under each chapter's hint. Where two are given, it's mouse / touch.
+
+| # | Before | After |
+| --- | --- | --- |
+| 2 | get close to a letter. / touch near a letter. | get close to a letter. closer. / put a finger near a letter. closer. |
+| 3 | push the fallen ones around. / drag a finger through the pile. | push the pile around. it’s already down. / drag through the pile. it’s already down. |
+| 5 | hover near the word. / rest a finger near the word. | hover near the word. let it follow you. / rest a finger near the word. let it follow. |
+| 6 | hold shift. / use two fingers. | hold shift. it needs space. / two fingers. it needs space. |
+| 8 | click one letter a lot. / tap one letter a lot. | click one letter. keep clicking. / tap one letter. keep tapping. |
+| 9 | sweep across the whole word. / slide a finger across the whole word. | sweep across the whole word. slowly. / slide a finger across the whole word. slowly. |
+| 10 | grab one and throw it. | grab one. throw it. we’ll wait. |
+| 11 | hover over a few letters. / tap a few letters. | run the cursor over the letters. they wobble. / tap a few letters. they wobble. |
+| 14 | knock over the row of i’s. | knock over the row of i’s. it’s asking for it. |
+| 15 | double click. / double tap. | double click. it can take it. / double tap. it can take it. |
+| 16 | try holding it. | hold it. long enough and it melts. |
+| 18 | press the moon. | press the moon. see what happens. |
+| 20 | shake the mouse. / shake your phone. | shake the mouse. like you mean it. / shake your phone. like you mean it. |
+| 21 | type something. / press type. type something. | type something. anything. / press type. type anything. |
+| 23 | keep scrolling. | keep scrolling. there’s more. |
+| 24 | tap the empty space. | click the empty space. it won’t stay empty. / tap the empty space. it won’t stay empty. |
+| 27 | drag the empty bits. | drag the empty bits. the whole thing turns. |
+| 28 | there’s a button at the end. | there’s a button at the end. don’t. |
+| 34 | smack the popups. | smack the popups. they deserve it. |
+
+**Checked** at 390x844 and 1440x900 (GRAVITY, MAGNET, CHAOS, WORLD): the longer hints sit on one or two lines under the chapter hint and clear the props; no console errors.
+
 ### Where v3 stopped (2026-12-21), and exactly what's next
 
-Parts 1 to 6 are committed (14123a7, 99e3196, 4329f4e, b31b808, 78204c6, then Part 6). Next is **Part 7**, then 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
+Parts 1 to 7 are committed (14123a7, 99e3196, 4329f4e, b31b808, 78204c6, 9a85308, then Part 7). Next is **Part 8**, checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
 
-- **Part 7: copy.** Rewrite every hint and toast, dry and funny; the brief's lines are the floor. Put a table of every changed line in this file. The rotating rebuild line is already done (`rebuilt()`).
 - **Part 8: final QA.**
   - Screenshot every chapter and every transition midpoint at 390x844 and 1440x900.
   - Trigger all finds.
