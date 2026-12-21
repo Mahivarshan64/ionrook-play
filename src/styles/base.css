@@ -181,6 +181,10 @@ html:not(.is-touch) .howto [data-touch] {
   font-size: var(--t-small);
   transition: color 260ms var(--ease-out);
 }
+/* over a gap the backdrop's edge sweeps past: switch with it, no fade */
+.ui[data-over] {
+  transition: none;
+}
 .ui-counter {
   top: max(var(--s-3), env(safe-area-inset-top));
   left: var(--s-4);

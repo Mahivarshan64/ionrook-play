@@ -9,7 +9,7 @@
 
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { env } from '../core/env.js';
+import { env, onEnvChange } from '../core/env.js';
 import { wake } from '../core/loop.js';
 import { manager } from '../core/chapters.js';
 
@@ -56,12 +56,64 @@ export function initGaps() {
   }
 }
 
+// ---------- HUD labels over a gap ----------
+// The fixed labels follow the active chapter's theme, but a gap's backdrop is
+// often the colour of A's text, so the labels vanish into it. While a gap is
+// on screen, each label takes the theme of whatever is behind its own spot:
+// A above the gap's box, B below it, and inside the box the scene's backdrop
+// (impl.back(p, x, y) says where it is B's colour; without it, B throughout;
+// the plain fade turns at its midpoint).
+const HUD = '.ui-counter, .ui-mute, .ui-chaos, .ui-chapter, .ui-skip';
+let hud = null;
+
+function measureHud() {
+  hud = [...document.querySelectorAll(HUD)].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { el, x: r.left + r.width / 2, y: r.top + r.height / 2, over: '' };
+  });
+}
+
+function backIsB(g, x, y) {
+  if (g.impl && !env.reduced) return g.impl.back ? g.impl.back(g.p, x, y) : true;
+  return g.p >= 0.5;
+}
+
+function paintHud(g) {
+  if (!hud) measureHud();
+  const r = g.el.getBoundingClientRect();
+  for (const h of hud) {
+    let id;
+    if (h.y < r.top) id = g.from;
+    else if (h.y > r.bottom) id = g.to;
+    else id = backIsB(g, h.x, h.y) ? g.to : g.from;
+    if (id !== h.over) {
+      h.over = id;
+      h.el.dataset.over = id;
+    }
+  }
+}
+
+// for a scene that moves between scroll events (a spring)
+export function hudNow() {
+  const g = gaps.find((x) => x.on);
+  if (g) paintHud(g);
+}
+
+function clearHud() {
+  if (!hud || gaps.some((g) => g.on)) return;
+  for (const h of hud) {
+    h.over = '';
+    delete h.el.dataset.over;
+  }
+}
+
 function setProgress(g, p) {
   g.p = p;
   // B's colour wipe (23) is now played by the gap itself
   if (p > 0.5) manager.markWiped(g.b);
   if (g.impl && !env.reduced) g.impl.progress(p);
   else g.fade.style.opacity = Math.min(1, Math.max(0, (p - 0.3) / 0.4)).toFixed(3);
+  if (g.on) paintHud(g);
   for (const fn of listeners) fn(g);
   wake();
 }
@@ -76,14 +128,30 @@ export function startGaps() {
         g.on = self.isActive;
         g.el.classList.toggle('is-on', g.on);
         g.impl?.toggle?.(g.on);
+        if (g.on) {
+          measureHud(); // the chaos toggle may have appeared since
+          paintHud(g);
+        } else clearHud();
         wake();
       },
       onUpdate: (self) => setProgress(g, self.progress),
     });
   }
+  onEnvChange((reason) => {
+    if (reason === 'resize') hud = null;
+  });
+  // Chapters and trays grow after load (lazy toys, a form that adds rows), and
+  // ScrollTrigger only re-measures on a window resize: without this, every
+  // gap below the growth turns on and off at the old scroll positions.
+  let t = 0;
+  new ResizeObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(() => ScrollTrigger.refresh(), 200);
+  }).observe(document.querySelector('main'));
+  if (import.meta.env.DEV) window.__gaps = gaps; // QA handle, dev server only
 }
 
-// Plug a scene in: impl = { progress(p), toggle?(on), rook?(t, A, B) }
+// Plug a scene in: impl = { progress(p), toggle?(on), rook?(t, A, B), back?(p, x, y) }
 export function setScene(from, impl) {
   const g = gaps.find((x) => x.from === from);
   if (!g) return;

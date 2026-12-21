@@ -91,35 +91,36 @@
 /* -------- chapter themes --------
    A section carries its own theme. :root[data-active] carries the
    theme of the chapter on screen so fixed UI (counter, cursor,
-   mute) always matches. */
-[data-chapter="arrival"], :root[data-active="arrival"] {
+   mute) always matches. While a scroll-story gap is on screen, a HUD
+   label carries data-over: the theme of what is behind it (gaps.js). */
+[data-chapter="arrival"], :root[data-active="arrival"], .ui[data-over="arrival"] {
   --bg: var(--ink); --fg: var(--bone); --accent: var(--copper); --hint: var(--bone);
 }
-[data-chapter="gravity"], :root[data-active="gravity"] {
+[data-chapter="gravity"], :root[data-active="gravity"], .ui[data-over="gravity"] {
   --bg: var(--bone); --fg: var(--ink); --accent: var(--tomato); --hint: var(--ink);
 }
-[data-chapter="rubber"], :root[data-active="rubber"] {
+[data-chapter="rubber"], :root[data-active="rubber"], .ui[data-over="rubber"] {
   --bg: var(--ink); --fg: var(--bone); --accent: var(--bubblegum); --hint: var(--bubblegum);
 }
-[data-chapter="magnet"], :root[data-active="magnet"] {
+[data-chapter="magnet"], :root[data-active="magnet"], .ui[data-over="magnet"] {
   --bg: var(--bone); --fg: var(--ink); --accent: var(--cobalt); --hint: var(--cobalt);
 }
-[data-chapter="chaos"], :root[data-active="chaos"] {
+[data-chapter="chaos"], :root[data-active="chaos"], .ui[data-over="chaos"] {
   --bg: var(--ink); --fg: var(--bone); --accent: var(--butter); --hint: var(--butter);
 }
-[data-chapter="world"], :root[data-active="world"] {
+[data-chapter="world"], :root[data-active="world"], .ui[data-over="world"] {
   --bg: var(--bone); --fg: var(--ink); --accent: var(--tomato); --hint: var(--ink);
 }
-[data-chapter="satisfying"], :root[data-active="satisfying"] {
+[data-chapter="satisfying"], :root[data-active="satisfying"], .ui[data-over="satisfying"] {
   --bg: var(--ink); --fg: var(--bone); --accent: var(--butter); --hint: var(--butter);
 }
-[data-chapter="bad"], :root[data-active="bad"] {
+[data-chapter="bad"], :root[data-active="bad"], .ui[data-over="bad"] {
   --bg: var(--bone); --fg: var(--ink); --accent: var(--tomato); --hint: var(--ink);
 }
-[data-chapter="press"], :root[data-active="press"] {
+[data-chapter="press"], :root[data-active="press"], .ui[data-over="press"] {
   --bg: var(--ink); --fg: var(--bone); --accent: var(--signal); --hint: var(--bone);
 }
-[data-chapter="end"], :root[data-active="end"] {
+[data-chapter="end"], :root[data-active="end"], .ui[data-over="end"] {
   --bg: var(--bone); --fg: var(--ink); --accent: var(--copper); --hint: var(--ink);
 }
 

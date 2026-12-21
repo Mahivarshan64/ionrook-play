@@ -10,7 +10,7 @@
 import { env, onEnvChange } from '../core/env.js';
 import { on, input, motion } from '../core/input.js';
 import { sound } from '../core/sound.js';
-import { setScene, gaps } from './gaps.js';
+import { setScene, gaps, hudNow } from './gaps.js';
 import { CHAPTER_PROPS } from '../objects/registry.js';
 import { addTick, wake } from '../core/loop.js';
 import { Spring } from '../core/spring.js';
@@ -84,6 +84,18 @@ function floorGivesWay(sc) {
         l.e.style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${(l.spin * k * 4).toFixed(3)}rad)`;
       }
     },
+    // A's colour wherever a floor tile still is (their small spin ignored)
+    back(p, px, py) {
+      const { h, w } = V();
+      for (let i = 0; i < tiles.length; i++) {
+        const x = tiles[i];
+        const k = Math.max(0, p - x.t0);
+        const left = ((i % cols) / cols) * w + x.drift * k * w;
+        const top = (Math.floor(i / cols) / rows) * h + k * k * h * 10;
+        if (px >= left && px < left + w / cols && py >= top && py < top + h / rows) return false;
+      }
+      return true;
+    },
   };
 }
 
@@ -121,6 +133,7 @@ function rubberStretch(sc, g) {
       A.style.zIndex = '2'; // the stretched sheet hangs over the gap
     }
     B.style.translate = Math.abs(bounce.x) < 0.3 ? '' : `0 ${bounce.x.toFixed(1)}px`;
+    if (on) hudNow(); // the sheet moves on its spring between scroll events
   }
   const stop = addTick((dt) => {
     if (!on && sheet.idle && bounce.idle) return false;
@@ -147,6 +160,10 @@ function rubberStretch(sc, g) {
     toggle(v) {
       on = v;
       wake();
+    },
+    // the stretched sheet (A) hangs over the gap; below it, B's colour
+    back(p, x, y) {
+      return y > A.getBoundingClientRect().bottom;
     },
     dispose() {
       stop();
@@ -189,6 +206,12 @@ function pullToCentre(sc) {
       const R = Math.hypot(w, h);
       disc.style.transform = `translate3d(${cx}px,${cy}px,0) translate(-50%,-50%) scale(${(easeOut(b) * R / 50).toFixed(4)})`;
     },
+    // B's colour is wherever the disc has reached (radius = easeOut(b) * R)
+    back(p, x, y) {
+      const { w, h } = V();
+      const r = easeOut(seg(p, 0.42, 0.62)) * Math.hypot(w, h);
+      return Math.hypot(x - w / 2, y - h * 0.55) < r;
+    },
     rook(t, A, B) {
       // dragged into the knot with everything else, then flung on
       const p = 0.3 + t * 0.4;
@@ -230,6 +253,17 @@ function flipTiles(sc) {
         x.t.style.transform = `scale(${(1 - split * 0.02).toFixed(4)}) rotateY(${(f * 180).toFixed(1)}deg)`;
       }
     },
+    // A's colour only while the tile's front face, narrowing as it turns,
+    // still covers the point; around it and on its back face, B's
+    back(p, x, y) {
+      const { w, h } = V();
+      const c = Math.min(cols - 1, Math.max(0, Math.floor((x / w) * cols)));
+      const r = Math.min(rows - 1, Math.max(0, Math.floor((y / h) * rows)));
+      const f = easeInOut(seg(p, tiles[r * cols + c].t0, tiles[r * cols + c].t0 + 0.1));
+      if (f >= 0.5) return true;
+      const half = w / cols / 2;
+      return Math.abs(x - (c + 0.5) * (w / cols)) > half * Math.cos(f * Math.PI);
+    },
   };
 }
 
@@ -258,6 +292,11 @@ function tinyPlanet(sc) {
       ring.style.width = (g.R0 * 3.6).toFixed(1) + 'px';
       ring.style.transform = `translate3d(${g.x.toFixed(1)}px,${g.y.toFixed(1)}px,0) translate(-50%,-50%) rotate(-12deg)`;
       ring.style.opacity = seg(p, 0.38, 0.46).toFixed(3);
+    },
+    // A's colour inside the planet, B's outside
+    back(p, x, y) {
+      const g = geo(p);
+      return Math.hypot(x - g.x, y - g.y) >= g.R;
     },
     rook(t, A, B, rook) {
       const p = 0.3 + t * 0.4;
@@ -298,25 +337,45 @@ function peel(sc) {
     return out;
   }
   const str = (poly) => poly.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
+  const shape = (p) => {
+    const { w, h } = V();
+    const len = Math.hypot(w, h);
+    const u = { x: w / len, y: h / len };
+    const s = easeIn(seg(p, 0.06, 0.52)) * len * 1.02;
+    // distance from the bottom-right corner, along the diagonal
+    const d = (q) => (w - q.x) * u.x + (h - q.y) * u.y;
+    const rect = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
+    const keep = clip(rect, (q) => d(q) - s);
+    const gone = clip(rect, (q) => s - d(q));
+    // the peeled part folds back over the sheet: mirror it across the fold
+    const mirror = gone.map((q) => {
+      const k = 2 * (s - d(q));
+      return { x: q.x + k * u.x, y: q.y + k * u.y };
+    });
+    return { w, h, s, d, keep, mirror };
+  };
+  // even-odd point in polygon
+  const inside = (poly, x, y) => {
+    let hit = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i];
+      const b = poly[j];
+      if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+    }
+    return hit;
+  };
   return {
     progress(p) {
-      const { w, h } = V();
+      const { w, h, keep, mirror } = shape(p);
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      const len = Math.hypot(w, h);
-      const u = { x: w / len, y: h / len };
-      const s = easeIn(seg(p, 0.06, 0.52)) * len * 1.02;
-      // distance from the bottom-right corner, along the diagonal
-      const d = (q) => (w - q.x) * u.x + (h - q.y) * u.y;
-      const rect = [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }];
-      const keep = clip(rect, (q) => d(q) - s);
-      const gone = clip(rect, (q) => s - d(q));
-      // the peeled part folds back over the sheet: mirror it across the fold
-      const mirror = gone.map((q) => {
-        const k = 2 * (s - d(q));
-        return { x: q.x + k * u.x, y: q.y + k * u.y };
-      });
       sheet.setAttribute('points', str(keep));
       flap.setAttribute('points', str(mirror));
+    },
+    // A's colour on the sheet and on its folded flap, B's where it has come away
+    back(p, x, y) {
+      const { s, d, mirror } = shape(p);
+      if (d({ x, y }) >= s) return false;
+      return mirror.length < 3 || !inside(mirror, x, y);
     },
   };
 }
@@ -366,6 +425,16 @@ function slimeAndLoader(sc) {
       note.textContent = pct >= 99 && pct < 100 ? 'nearly. keep scrolling.' : pct === 100 ? 'fine.' : '';
       done(p);
     },
+    // B's colour is above the slime front, drips included
+    back(p, x, y) {
+      const { w, h } = V();
+      let front = easeIn(seg(p, 0.02, 0.44)) * h * 1.15;
+      for (const k of drips) {
+        const dx = (x / w - k.x) / k.w;
+        if (dx > -1 && dx < 1) front += easeOut(seg(p, 0.02 + k.delay, 0.36)) * k.len * h * Math.sqrt(1 - dx * dx);
+      }
+      return y < front;
+    },
   };
 }
 
@@ -409,6 +478,10 @@ function popupsSlam(sc) {
       sc.style.transform = jolt ? `translateY(${jolt.toFixed(1)}px)` : '';
       // the last one shuts and the lights go off
       dark.style.opacity = seg(p, 0.48, 0.54).toFixed(3);
+    },
+    // A's colour until the lights go off, halfway through the fade
+    back(p) {
+      return p >= 0.51;
     },
   };
 }
@@ -535,6 +608,7 @@ export function initScenes() {
         toggle: scene.toggle,
         dispose: scene.dispose,
         rook: scene.rook,
+        back: scene.back,
         tilt: fl.tilt,
       };
       setScene(g.from, impl);

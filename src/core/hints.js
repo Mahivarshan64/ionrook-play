@@ -17,9 +17,11 @@ function write(text) {
     el.textContent = text;
     return;
   }
-  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in' }).onfinish = () => {
-    el.textContent = text;
-    el.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
+  // hold this line: the active chapter can change (or have none) mid-fade
+  const line = el;
+  line.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in' }).onfinish = () => {
+    line.textContent = text;
+    line.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], {
       duration: 260,
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
     });
