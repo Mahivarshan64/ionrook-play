@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 5 are done, and part 6 is next. Finds total: 71. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 6 are done, and part 7 is next. Finds total: 72. Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -159,11 +159,23 @@ Fixed while building it:
 
 **Checked** at 390x844 and 1440x900, and under reduced motion at 390x844. For each threshold, the test seeded finds one short of it, then fired one real find. Each time: the toast, the ticks, the toggle or the golden rook, the room (21 props in, closes on Escape), and the confetti with the pulsing copper button. No console errors. Build OK: the entry is 66.6 KB gzip, the room a 0.8 KB chunk.
 
+### Part 6: the "MY MESS" share card (done)
+
+`src/fx/mess.js`, lazy: the ending's "Save my mess" button loads it on first click. It draws a 1080x1920 PNG on a canvas, top to bottom:
+- "I BROKE / {n} / THINGS" in Anybody 900, the number in the accent. {n} is this visit's broken counter.
+- "found x of 72." and the ending's verdict for that count.
+- The slime in its saved colour (and glitter), with its name above (or "unnamed slime"). The rook stands in it, gold once 25 finds are in; the plain rook gets a Bone outline so it reads on Ink.
+- The three newest finds as tilted stickers with their numbers ("hm. nothing yet. suspicious." with none).
+- "IONROOK." / "We build systems that sell." (Instrument Serif italic) / "play.ionrook.com" underlined.
+
+One accent: butter when the slime is butter, otherwise the brand's copper. The sheet shows the picture with "save it" (a download link to the blob, `my-mess-ionrook.png`), "share it" (only where `navigator.canShare({files})` says yes: the Web Share sheet with the PNG) and "close". Escape closes; focus is trapped and returns to the button. Nothing is uploaded, and the sheet says so. Saving or a finished share is find **72 `share`**, so the total is **72**.
+
+**Checked** at 390x844, 768x1024 and 1440x900: cards with 0, 12, 30 and 71 finds, each slime colour, with and without glitter. Nothing overlaps; the share find fires; Escape closes and focus returns; no console errors.
+
 ### Where v3 stopped (2026-12-21), and exactly what's next
 
-Parts 1 to 5 are committed (14123a7, 99e3196, 4329f4e, b31b808, then Part 5). Next is **Part 6**, then 7 and 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
+Parts 1 to 6 are committed (14123a7, 99e3196, 4329f4e, b31b808, 78204c6, then Part 6). Next is **Part 7**, then 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
 
-- **Part 6: the "MY MESS" share card.** A 1080x1920 canvas PNG: "I BROKE {n} THINGS", "found {x} of {TOTAL}", the slime's name and colour, the rook (gold if unlocked), 3 finds as stickers, "play.ionrook.com" and "IONROOK. We build systems that sell." Download it, plus Web Share with the file where supported. New find: shared the mess.
 - **Part 7: copy.** Rewrite every hint and toast, dry and funny; the brief's lines are the floor. Put a table of every changed line in this file. The rotating rebuild line is already done (`rebuilt()`).
 - **Part 8: final QA.**
   - Screenshot every chapter and every transition midpoint at 390x844 and 1440x900.
@@ -189,6 +201,7 @@ Parts 1 to 5 are committed (14123a7, 99e3196, 4329f4e, b31b808, then Part 5). Ne
 - **The pop-it is shaped like the rook,** not a plain hex board. Same hex grid, and it's ours.
 - **Chaos mode tilts gravity only on stages with their own engine** (ARRIVAL, RUBBER, MAGNET, SATISFYING, BAD WEBSITE, DON'T PRESS, the ending, the room). GRAVITY, CHAOS and WORLD share their engine with the headline's letters and WORLD has its own gravity tools; there chaos mode only makes props bouncier.
 - **The room link sits in the ending's button row,** not under it: below, it pushed the credits into the chapter label at 1440.
+- **The share card's number is this visit's broken count,** as the counter shows it; nothing about breaking is stored between visits.
 - **The flip find (`flipit`) is the button only.** The automatic flip after popping them all is part of `popall`, so the two finds stay different.
 
 ## 1f. Object layer + scroll story (2026-12-19, done)

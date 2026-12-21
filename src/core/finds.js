@@ -85,6 +85,7 @@ export const FINDS = [
   { id: 'slimename', n: 69, ch: 'satisfying', name: 'named a slime. it answers to it.', hint: 'give the slime a name.' },
   { id: 'glitter', n: 70, ch: 'satisfying', name: 'glitter. there’s no going back.', hint: 'add glitter to the slime.' },
   { id: 'review', n: 71, ch: 'bad', name: 'five stars. forced, but five.', hint: 'rate us. honestly.' },
+  { id: 'share', n: 72, ch: 'end', name: 'shared the mess. it’s evidence now.', hint: 'save your mess as a picture. it’s on the last page.' },
 ];
 
 export const TOTAL = FINDS.length;
@@ -121,6 +122,9 @@ export function find(id) {
   for (const fn of listeners) fn(f, found.size);
   return true;
 }
+
+// what was found, in the order it was found (oldest first)
+export const foundList = () => [...found].map((id) => byId.get(id));
 
 export const finds = {
   get count() {

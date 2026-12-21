@@ -17,6 +17,14 @@ export default function create(section) {
   write();
   onFind(write);
 
+  // the mess card: drawn on demand, in its own chunk
+  const messBtn = section.querySelector('.mess-open');
+  let mess = null;
+  messBtn?.addEventListener('click', () => {
+    sound.click();
+    (mess ||= import('../fx/mess.js').then((m) => m.createMess())).then((m) => m.open(messBtn));
+  });
+
   again.addEventListener('click', () => {
     sound.click();
     manager.resetAll();

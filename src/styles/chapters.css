@@ -1487,3 +1487,51 @@ html.is-room {
   position: absolute;
   inset: 0;
 }
+
+/* the mess card (v3 part 6): a sheet over the page with the picture */
+.mess {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: var(--bg);
+  color: var(--fg);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-4);
+  overscroll-behavior: contain;
+}
+.mess[hidden] {
+  display: none;
+}
+.mess-card {
+  width: auto;
+  height: min(68dvh, 820px);
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 2px solid var(--fg);
+}
+.mess-note {
+  font-family: var(--f-hand);
+  font-size: var(--t-hint);
+  text-align: center;
+}
+.mess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.mess-actions .toy-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+/* Bone, not the accent: the card may carry the slime's butter */
+.mess-save {
+  background: var(--fg);
+  color: var(--bg);
+}

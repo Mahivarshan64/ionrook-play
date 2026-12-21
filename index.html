@@ -293,6 +293,7 @@
         <div class="end-actions">
           <a class="btn btn-primary" href="https://ionrook.com/contact" data-scramble><span class="scr">Start a project</span></a>
           <button class="btn btn-ghost play-again" type="button" data-scramble><span class="scr">Play again</span></button>
+          <button class="btn btn-ghost mess-open" type="button" data-scramble><span class="scr">Save my mess</span></button>
           <a class="end-room" href="?ch=room" hidden>there’s a room we don’t talk about.</a>
         </div>
         <p class="end-credits">
@@ -300,6 +301,17 @@
         </p>
       </section>
     </main>
+
+    <div class="mess" data-chapter="arrival" role="dialog" aria-modal="true" aria-labelledby="mess-h" hidden>
+      <h2 class="sr-only" id="mess-h">Your mess, as a picture</h2>
+      <img class="mess-card" alt="" width="1080" height="1920" />
+      <p class="mess-note">made right here, on your screen. nothing gets uploaded.</p>
+      <div class="mess-actions">
+        <a class="toy-btn mess-save" href="#" download="my-mess-ionrook.png">save it</a>
+        <button class="toy-btn mess-share" type="button" hidden>share it</button>
+        <button class="toy-btn mess-close" type="button">close</button>
+      </div>
+    </div>
 
     <div class="room" data-chapter="arrival" role="dialog" aria-modal="true" aria-labelledby="room-h" hidden>
       <div class="room-head">
