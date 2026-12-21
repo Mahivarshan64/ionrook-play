@@ -11,7 +11,7 @@
 import { env } from './env.js';
 
 export const PAD = 21;
-const SEL = ['.ui-counter', '.ui-mute', '.ui-chapter', '.ui-skip'];
+const SEL = ['.ui-counter', '.ui-mute', '.ui-chaos', '.ui-chapter', '.ui-skip'];
 
 // The HUD's boxes on screen, inflated by PAD. Hidden parts (reel mode) are
 // skipped. Cached for a quarter second: callers may ask every frame.

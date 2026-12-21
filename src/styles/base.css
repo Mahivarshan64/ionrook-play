@@ -550,3 +550,60 @@ html.is-reel .ui-skip {
     transition: none;
   }
 }
+
+/* ==========================================================
+   v3 unlocks: ticks on the counter, the chaos mode toggle
+   ========================================================== */
+.ui-ticks {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: var(--s-2);
+  vertical-align: -1px;
+}
+.ui-ticks i {
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.28;
+  transition: opacity 300ms var(--ease-out), background-color 300ms var(--ease-out);
+}
+.ui-ticks i.is-on {
+  background: var(--accent);
+  opacity: 1;
+}
+.ui-chaos {
+  top: calc(max(var(--s-2), env(safe-area-inset-top)) + 52px);
+  right: var(--s-2);
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  font-weight: 700;
+  line-height: 1;
+}
+.ui-chaos[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+/* phone: no room beside the sound toggle; it sits under the counter, and
+   the toasts start below it */
+@media (max-width: 639px) {
+  .ui-chaos {
+    right: auto;
+    left: var(--s-4);
+    top: calc(max(var(--s-3), env(safe-area-inset-top)) + 48px);
+  }
+  html.has-chaos:not(.is-reel) {
+    --safe-top: max(14dvh, 116px); /* chapter content clears the toggle */
+  }
+  html.has-chaos:not(.is-reel) .ui-toasts {
+    top: calc(max(var(--s-3), env(safe-area-inset-top)) + 106px);
+  }
+}
+html.is-reel .ui-chaos,
+html.is-room .ui-chaos {
+  display: none;
+}

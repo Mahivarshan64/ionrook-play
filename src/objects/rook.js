@@ -17,6 +17,9 @@ import { createProp } from './stage.js';
 import { unit } from './registry.js';
 import { PA, PB, gapNow, scrollAt } from '../scroll/gaps.js';
 import { zonesFor, pushOut } from '../core/safe.js';
+import { modes } from '../core/chaosmode.js';
+import { burst } from '../fx/particles.js';
+import { theme } from '../fx/canvas.js';
 
 const { Body, Sleeping } = Matter;
 
@@ -171,6 +174,12 @@ function paintGap(g) {
   const x = pose.x - prop.cx;
   const y = pose.y - prop.cy;
   prop.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(pose.a || 0).toFixed(4)}rad) scale(${(pose.s ?? 1).toFixed(3)})`;
+  // the golden rook leaves sparks between chapters too
+  const now = performance.now();
+  if (modes.gold && !env.reduced && st.pose && now - (st.sparkAt || 0) > 70 && Math.hypot(pose.x - st.pose.x, pose.y - st.pose.y) > 3) {
+    st.sparkAt = now;
+    burst(pose.x, pose.y, { count: 3, speed: 70, size: 3.5, gravity: 160, life: 0.55, shape: 'square', color: theme.accent });
+  }
   st.pose = pose;
 }
 

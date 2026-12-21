@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 4 are done, and part 5 is next. Finds total: 71. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 5 are done, and part 6 is next. Finds total: 71. Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -146,15 +146,23 @@ Fixed while building it:
 - The rook sat on top of the slime's new controls. The kit moved under the blob, and the slime now publishes its blob position (`data-blob`), which the rook's landing spot reads.
 - Tracking the rook for the slime's name cost 60 to 130ms frames. The name now floats at a fixed height above the rook's room.
 
+### Part 5: unlocks (done)
+
+`src/core/unlocks.js`. Progress is the finds count itself. localStorage `ionrook-play-unlocks` (try/catch, cleared by `&fresh=1`) remembers which unlocks were already announced, so a returning visitor isn't told twice, and whether chaos mode is on. Four ticks after "found N of 71" fill with the accent, one per unlock; a screen reader hears ", N of 4 unlocks".
+
+| At | Unlock | Toast |
+| --- | --- | --- |
+| 10 finds | **Chaos mode toggle** (`.ui-chaos`, a HUD safe zone). On laptop and tablet it sits under the sound button; on phone it sits under the counter, and the toasts and the chapter content (`--safe-top`) move down to clear it. While on, every props stage with its own engine tilts gravity up to about 50 degrees, to a new angle every 2.6 to 5s, and every prop's bounce goes up to at least 0.72. Under reduced motion only the bounce applies. Shared flag: `src/core/chaosmode.js`. | chaos mode unlocked. you did this. |
+| 25 finds | **The golden rook** (a CSS filter on its image), with a spark trail of accent squares when it moves fast, in a chapter and between chapters. No sparks under reduced motion. | the rook respects you now. |
+| 40 finds | **The room we don't talk about** (`src/fx/room.js`, lazy). A link in the ending's button row opens a dark room over the page; every prop on the site except the rook and the red button falls in at once. Grab and throw them; nothing goes home. "leave quietly" or Escape closes it, and focus returns to the link. `?ch=room` opens it directly, for recording. | there’s a room we don’t talk about. it’s on the last page. |
+| all 71 | The ending already reads "you touched everything. we should talk."; now the primary button turns copper and pulses, and confetti of tiny letters (IONROOK, WE BUILD SYSTEMS THAT SELL) falls once a visit when the ending opens. No pulse and no confetti under reduced motion. | none: the ending says it |
+
+**Checked** at 390x844 and 1440x900, and under reduced motion at 390x844. For each threshold, the test seeded finds one short of it, then fired one real find. Each time: the toast, the ticks, the toggle or the golden rook, the room (21 props in, closes on Escape), and the confetti with the pulsing copper button. No console errors. Build OK: the entry is 66.6 KB gzip, the room a 0.8 KB chunk.
+
 ### Where v3 stopped (2026-12-21), and exactly what's next
 
-Parts 1 to 4 are committed (14123a7, 99e3196, 4329f4e, then Part 4). Next is **Part 5**, then 6 to 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
+Parts 1 to 5 are committed (14123a7, 99e3196, 4329f4e, b31b808, then Part 5). Next is **Part 6**, then 7 and 8, each checked at 390x844, 768x1024 and 1440x900 with screenshots, then committed, with this file and CLAUDE.md updated.
 
-- **Part 5: unlocks**, with progress in localStorage (try/catch), shown as ticks on the counter. `ui.announce(title, note)` is ready for the toasts.
-  - 10 finds: a CHAOS MODE toggle (gravity shifts at random, bouncier props); toast "chaos mode unlocked. you did this."
-  - 25 finds: a golden rook with a sparkle trail; toast "the rook respects you now."
-  - 40 finds: a link to the secret mini-chapter "THE ROOM WE DON'T TALK ABOUT", where every prop falls in at once.
-  - All finds: the ending's copper button pulses, and confetti made of tiny letters falls.
 - **Part 6: the "MY MESS" share card.** A 1080x1920 canvas PNG: "I BROKE {n} THINGS", "found {x} of {TOTAL}", the slime's name and colour, the rook (gold if unlocked), 3 finds as stickers, "play.ionrook.com" and "IONROOK. We build systems that sell." Download it, plus Web Share with the file where supported. New find: shared the mess.
 - **Part 7: copy.** Rewrite every hint and toast, dry and funny; the brief's lines are the floor. Put a table of every changed line in this file. The rotating rebuild line is already done (`rebuilt()`).
 - **Part 8: final QA.**
@@ -179,6 +187,8 @@ Parts 1 to 4 are committed (14123a7, 99e3196, 4329f4e, then Part 4). Next is **P
 - **Part 4 toys for GRAVITY, RUBBER and CHAOS live in trays after those chapters, not inside them.** Inside, they would fight the headline's physics, the floor and the HUD zones.
 - **The slime's colours are the chapter's three (butter, bone, ink), not a free palette.** One accent on screen at a time.
 - **The pop-it is shaped like the rook,** not a plain hex board. Same hex grid, and it's ours.
+- **Chaos mode tilts gravity only on stages with their own engine** (ARRIVAL, RUBBER, MAGNET, SATISFYING, BAD WEBSITE, DON'T PRESS, the ending, the room). GRAVITY, CHAOS and WORLD share their engine with the headline's letters and WORLD has its own gravity tools; there chaos mode only makes props bouncier.
+- **The room link sits in the ending's button row,** not under it: below, it pushed the credits into the chapter label at 1440.
 - **The flip find (`flipit`) is the button only.** The automatic flip after popping them all is part of `popall`, so the two finds stay different.
 
 ## 1f. Object layer + scroll story (2026-12-19, done)

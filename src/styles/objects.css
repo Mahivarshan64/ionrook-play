@@ -367,3 +367,8 @@
 #end.has-rook .end-brand {
   margin-top: var(--rook-room, 0px);
 }
+
+/* ---------------- v3: the golden rook (25 finds) ---------------- */
+html.is-gold .is-rook img {
+  filter: sepia(1) saturate(4.2) hue-rotate(-12deg) brightness(1.18) contrast(1.05);
+}

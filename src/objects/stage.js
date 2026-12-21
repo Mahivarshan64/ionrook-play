@@ -17,6 +17,9 @@ import { Spring } from '../core/spring.js';
 import { OBJECTS, unit } from './registry.js';
 import { shapeOf, makeImage } from './assets.js';
 import { zonesFor } from '../core/safe.js';
+import { modes } from '../core/chaosmode.js';
+import { burst } from '../fx/particles.js';
+import { theme } from '../fx/canvas.js';
 
 const { Engine, Bodies, Body, Composite, Events, Constraint, Vertices, Sleeping, Vector } = Matter;
 
@@ -436,6 +439,51 @@ export function createStage(section, opts = {}) {
     }
   });
 
+  // chaos mode (an unlock): on a stage with its own engine, gravity wanders
+  // up to about 50 degrees either way every few seconds, and props bounce.
+  // Under reduced motion only the bounce: nothing moves on its own.
+  let tilt = 0;
+  let tiltTo = 0;
+  let nextTilt = 0;
+  let wasChaos = false;
+  Events.on(engine, 'beforeUpdate', () => {
+    if (modes.chaos !== wasChaos) {
+      wasChaos = modes.chaos;
+      for (const p of props) {
+        if (p.body.isStatic) continue;
+        const r = modes.chaos ? Math.max(0.72, p.def.restitution ?? 0.1) : p.def.restitution ?? 0.1;
+        for (const part of p.body.parts) part.restitution = r;
+        Sleeping.set(p.body, false);
+      }
+    }
+    if (!own) return;
+    const now = performance.now();
+    if (modes.chaos && !env.reduced) {
+      if (now > nextTilt) {
+        nextTilt = now + 2600 + Math.random() * 2400;
+        tiltTo = (Math.random() - 0.5) * 1.75;
+        for (const p of props) if (!p.body.isStatic) Sleeping.set(p.body, false);
+      }
+    } else tiltTo = 0;
+    if (tilt === tiltTo) return;
+    tilt += (tiltTo - tilt) * 0.04;
+    if (Math.abs(tilt - tiltTo) < 0.002) tilt = tiltTo;
+    engine.gravity.x = Math.sin(tilt) * o.gravity;
+    engine.gravity.y = Math.cos(tilt) * o.gravity;
+  });
+
+  // the golden rook (an unlock) leaves a few sparks when it moves fast
+  let sparkAt = 0;
+  function sparkle(p) {
+    const v = p.body.velocity;
+    if (!modes.gold || env.reduced || Math.hypot(v.x, v.y) < 5) return;
+    const now = performance.now();
+    if (now - sparkAt < 70) return;
+    sparkAt = now;
+    const r = layer.getBoundingClientRect();
+    burst(r.left + p.body.position.x, r.top + p.body.position.y, { count: 3, speed: 70, size: 3.5, gravity: 160, life: 0.55, shape: 'square', color: theme.accent });
+  }
+
   // borrowed engines: letters still in the text have no body, so a fast prop
   // knocks them loose by overlap
   function sweepHomes() {
@@ -537,7 +585,10 @@ export function createStage(section, opts = {}) {
       }
       const resting = life && (b.isSleeping || b.isStatic) && !p.returning && grab?.prop !== p;
       const br = resting ? Math.sin(t * 1.9 + p.phase) * 0.014 : 0;
-      if (p.isRook) lookAround(p, dt, resting && bored ? now - handAt - BORED_MS : -1);
+      if (p.isRook) {
+        lookAround(p, dt, resting && bored ? now - handAt - BORED_MS : -1);
+        sparkle(p);
+      }
       p.tilt = p.look.x + (resting && !p.isRook ? Math.sin(t * 0.8 + p.phase * 2) * 0.01 : 0);
       p.sx = p.base * (1 + p.sq.x - br * 0.4) * p.flip * p.turn.x;
       p.sy = p.base * (1 - p.sq.x + br);

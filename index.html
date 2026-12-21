@@ -30,7 +30,7 @@
   <body>
     <p id="kbd-help" class="sr-only">Press Enter to break it. It fixes itself.</p>
     <a class="ui ui-skip" href="#press" data-scramble><span class="scr">skip to the button</span></a>
-    <p class="ui ui-counter"><span>things you broke: <b class="n-broke">0</b></span> <span class="ui-found">found <b class="n-found">0</b> of <span class="n-total">53</span></span></p>
+    <p class="ui ui-counter"><span>things you broke: <b class="n-broke">0</b></span> <span class="ui-found">found <b class="n-found">0</b> of <span class="n-total">71</span><span class="sr-only ui-ticks-label"></span></span> <span class="ui-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
     <button class="ui ui-mute" type="button" aria-pressed="true" aria-label="Sound is on. Mute">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" />
@@ -38,6 +38,7 @@
         <path class="cross" d="M16 9.5l5 5M21 9.5l-5 5" />
       </svg>
     </button>
+    <button class="ui ui-chaos" type="button" aria-pressed="false" aria-label="Chaos mode is off. Turn it on" hidden>chaos mode</button>
     <p class="ui ui-chapter" aria-hidden="true">arrival, 1 of 10</p>
     <div class="ui ui-toasts" role="status" aria-live="polite"></div>
 
@@ -292,12 +293,22 @@
         <div class="end-actions">
           <a class="btn btn-primary" href="https://ionrook.com/contact" data-scramble><span class="scr">Start a project</span></a>
           <button class="btn btn-ghost play-again" type="button" data-scramble><span class="scr">Play again</span></button>
+          <a class="end-room" href="?ch=room" hidden>there’s a room we don’t talk about.</a>
         </div>
         <p class="end-credits">
           Built by IONROOK. Set in Anybody, Shantell Sans, Bricolage Grotesque, Climate Crisis, Fraunces and Instrument Serif. Physics by matter-js. Sand, slime and bad websites by hand.
         </p>
       </section>
     </main>
+
+    <div class="room" data-chapter="arrival" role="dialog" aria-modal="true" aria-labelledby="room-h" hidden>
+      <div class="room-head">
+        <h2 class="room-title" id="room-h">the room we don’t talk about.</h2>
+        <p class="room-note">every prop on the site. all at once. we never speak of this.</p>
+      </div>
+      <button class="toy-btn room-leave" type="button">leave quietly</button>
+      <div class="room-stage"></div>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
