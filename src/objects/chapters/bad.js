@@ -28,7 +28,7 @@ export default function setup(ctx) {
     return b.y + b.h;
   };
   const spotsFor = (s, names) =>
-    names.map((n, i) => ({ x: s.width * (env.compact ? [0.2, 0.8][i] ?? 0.5 : [0.6, 0.76, 0.9][i] ?? 0.5), on: ledge() }));
+    names.map((n, i) => ({ x: s.width * (env.compact ? [0.2, 0.8][i] ?? 0.5 : [0.58, 0.72, 0.85][i] ?? 0.5), on: ledge() }));
   const bannerUp = () => !banner.classList.contains('is-gone');
   const bannerBox = () => boxIn(banner, section);
   const toyFloor = () => {

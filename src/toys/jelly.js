@@ -10,7 +10,9 @@ import { env } from '../core/env.js';
 import { sound } from '../core/sound.js';
 import { ui } from '../core/ui.js';
 import { find } from '../core/finds.js';
+import { wake } from '../core/loop.js';
 import { stageCanvas, palette, gesture, clamp } from './kit.js';
+import { mix, alpha, dish, shine } from './gloss.js';
 
 const K = 900; // spring stiffness (per unit mass)
 const DAMP = 4;
@@ -258,6 +260,10 @@ export default function jelly(el) {
   });
 
   // ---------- drawing ----------
+  // somebody has set the rook in it. it isn't coming out.
+  const inside = new Image();
+  inside.src = '/objects/rook.webp';
+  inside.onload = () => wake();
   function outline(c0, c1) {
     // around a block of columns: top edge, right side, bottom, left side
     const ring = [];
@@ -280,16 +286,91 @@ export default function jelly(el) {
     ctx.quadraticCurveTo(a.x, a.y, (a.x + b.x) / 2, (a.y + b.y) / 2);
     ctx.closePath();
   }
+  // a block of jelly with a back, a top and a side: the light goes through it
+  function block(c0, c1) {
+    const dx = size * 0.15;
+    const dy = -size * 0.13;
+    const P = (c, r) => pts[idx(c, r)];
+    const deep = mix(col.accent, '#7a2a00', 0.5);
+    const face = (list, fill) => {
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      list.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+      ctx.closePath();
+      ctx.fill();
+    };
+    const top = [];
+    for (let c = c0; c <= c1; c++) top.push([P(c, 0).x, P(c, 0).y]);
+    const right = [];
+    for (let r = 0; r < R; r++) right.push([P(c1, r).x, P(c1, r).y]);
+    const back = (l, k = 1) => l.map(([x, y]) => [x + dx * k, y + dy * k]);
+    // the far faces, seen through the near ones
+    ctx.save();
+    ctx.translate(dx, dy);
+    outline(c0, c1);
+    ctx.fillStyle = alpha(deep, 0.75);
+    ctx.fill();
+    ctx.restore();
+    // the thing inside
+    if (inside.complete && inside.naturalWidth && c1 - c0 >= 2) {
+      const a = P(Math.floor((c0 + c1) / 2), 1);
+      const b = P(Math.floor((c0 + c1) / 2), R - 2);
+      const hh = size * 0.56;
+      const ww = (hh * inside.naturalWidth) / inside.naturalHeight;
+      ctx.save();
+      ctx.translate((a.x + b.x) / 2 + dx * 0.5 + (P(c1, 2).x - P(c0, 2).x) / (c1 - c0) / 2 * ((c0 + c1) % 2), (a.y + b.y) / 2 + dy * 0.4);
+      ctx.rotate(Math.atan2(a.x - b.x, b.y - a.y) + 0.12);
+      ctx.drawImage(inside, -ww / 2, -hh / 2, ww, hh);
+      ctx.restore();
+    }
+    // near face: brightest low down, where the plate throws light back into it
+    const y0 = P(c0, 0).y;
+    const y1 = P(c0, R - 1).y;
+    outline(c0, c1);
+    let g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, alpha(mix(col.accent, '#ff9a00', 0.25), 0.62));
+    g.addColorStop(0.55, alpha(col.accent, 0.6));
+    g.addColorStop(1, alpha(mix(col.accent, '#fff6c8', 0.45), 0.78));
+    ctx.fillStyle = g;
+    ctx.fill();
+    // top and side
+    face([...top, ...back(top).reverse()], alpha(mix(col.accent, '#ffffff', 0.45), 0.86));
+    g = ctx.createLinearGradient(right[0][0], 0, right[0][0] + dx, 0);
+    g.addColorStop(0, alpha(deep, 0.5));
+    g.addColorStop(1, alpha(deep, 0.86));
+    face([...right, ...back(right).reverse()], g);
+    // wet edges
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const edge = (l, w, a) => {
+      ctx.strokeStyle = `rgba(255,255,255,${a})`;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      l.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])));
+      ctx.stroke();
+    };
+    edge(top, 3, 0.9);
+    edge(right, 2, 0.45);
+    edge(back(top), 1.5, 0.5);
+    edge([top[0], back([top[0]])[0]], 1.5, 0.6);
+    edge([top[top.length - 1], back([top[top.length - 1]])[0]], 2, 0.8);
+    // a long window down the left of the front
+    const w1 = P(c0, 1);
+    const w2 = P(c0, R - 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = size * 0.05;
+    ctx.beginPath();
+    ctx.moveTo(w1.x + size * 0.09, w1.y);
+    ctx.quadraticCurveTo(P(c0, 3).x + size * 0.09, P(c0, 3).y, w2.x + size * 0.09, w2.y - size * 0.06);
+    ctx.stroke();
+    shine(ctx, w2.x + size * 0.09, w2.y + size * 0.04, size * 0.03, size * 0.03, 0, 0.6);
+  }
   function draw() {
     cv.clear();
     if (!pts.length) return;
     const bb = bbox();
     canvas.dataset.at = `${((bb.x0 + bb.x1) / 2 / cv.w).toFixed(3)},${((bb.y0 + bb.y1) / 2 / cv.h).toFixed(3)},${((bb.x1 - bb.x0) / cv.w).toFixed(3)},${((bb.y1 - bb.y0) / cv.h).toFixed(3)}`;
-    // plate
-    ctx.fillStyle = col.fg;
-    ctx.beginPath();
-    ctx.ellipse(plate.x, plate.y + 6, plate.w / 2, 9, 0, 0, Math.PI * 2);
-    ctx.fill();
+    dish(ctx, plate.x, plate.y + 2, plate.w, col.fg);
     // blocks between open cuts
     const open = cuts.filter((c) => c.t < HEAL_S + 0.4).map((c) => c.gap).sort((a, b) => a - b);
     const blocks = [];
@@ -306,21 +387,7 @@ export default function jelly(el) {
         ctx.fillRect(pts[idx(c0, 0)].x - 4, pts[idx(c0, 0)].y, 8, pts[idx(c0, R - 1)].y - pts[idx(c0, 0)].y);
         continue;
       }
-      outline(c0, c1);
-      ctx.fillStyle = col.accent;
-      ctx.globalAlpha = 0.92;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      // a shine on the top-left, riding the lattice
-      const p = pts[idx(c0, 1)];
-      const q = pts[idx(Math.min(c1, c0 + 1), 0)];
-      ctx.strokeStyle = 'rgba(237,232,223,0.7)';
-      ctx.lineWidth = Math.max(3, size * 0.03);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(p.x + 10, p.y + 4);
-      ctx.quadraticCurveTo(p.x + 10, q.y + 10, q.x + 6, q.y + 10);
-      ctx.stroke();
+      block(c0, c1);
     }
   }
 

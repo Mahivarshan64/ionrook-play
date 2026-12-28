@@ -26,6 +26,9 @@ const DAMP = 5.5;
 export default function slime(el) {
   const svg = el.querySelector('svg');
   const path = svg.querySelector('path');
+  const layers = [...svg.querySelectorAll('.slime-l')]; // light and shade, same outline
+  const gleam = svg.querySelector('.slime-shine');
+  const floor = svg.querySelector('.slime-floor');
   const word = el.querySelector('.slime-word');
   const hit = el.querySelector('.slime-hit');
   const kit = el.querySelector('.slime-kit');
@@ -169,6 +172,7 @@ export default function slime(el) {
       d += `C${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${(p1.y + (p2.y - p0.y) / 6).toFixed(1)} ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${(p2.y - (p3.y - p1.y) / 6).toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
     }
     path.setAttribute('d', d + 'Z');
+    for (const l of layers) l.setAttribute('d', d + 'Z');
     // the word rides the blob: centred on it, stretched by its bounding box
     let minX = Infinity;
     let maxX = -Infinity;
@@ -183,6 +187,11 @@ export default function slime(el) {
     const sx = (maxX - minX) / (R * 2.16);
     const sy = (maxY - minY) / (R * 1.84);
     const m = centroid();
+    gleam.setAttribute('transform', `translate(${(m.x - R * 0.72 * sx).toFixed(1)} ${(m.y - R * 0.2 * sy).toFixed(1)}) rotate(-58) scale(${(R * 0.2).toFixed(1)})`);
+    floor.setAttribute('cx', (m.x + R * 0.08).toFixed(1));
+    floor.setAttribute('cy', (c.hy + R * 0.93).toFixed(1));
+    floor.setAttribute('rx', (R * 1.2 * sx).toFixed(1));
+    floor.setAttribute('ry', (R * 0.14).toFixed(1));
     // glitter rides the blob, stretched with it; the name floats above it
     for (const g of specks) {
       g.el.setAttribute('cx', (m.x + g.u * R * 1.08 * sx).toFixed(1));

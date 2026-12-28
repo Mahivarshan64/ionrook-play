@@ -11,6 +11,8 @@ import { sound } from '../core/sound.js';
 import { ui } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { stageCanvas, palette, gesture, clamp } from './kit.js';
+import { lit, floorShadow, alpha } from './gloss.js';
+import { input } from '../core/input.js';
 
 const N = 30;
 const SHAPE_K = 60;
@@ -39,9 +41,9 @@ export default function stress(el) {
   function build() {
     cv.fit();
     col = palette(el);
-    R = clamp(Math.min(cv.w, cv.h) * 0.3, 44, 110);
+    R = clamp(Math.min(cv.w, cv.h) * 0.36, 50, 130);
     home.x = cv.w / 2;
-    home.y = cv.h * 0.56;
+    home.y = cv.h * 0.54;
     pts = [];
     for (let i = 0; i < N; i++) {
       const a = (i / N) * Math.PI * 2;
@@ -196,67 +198,141 @@ export default function stress(el) {
   function draw() {
     cv.clear();
     if (!pts.length) return;
-    // the shadow: an ink ellipse on the floor, wider when squashed
     const m = centroid();
-    ctx.fillStyle = col.fg;
-    ctx.globalAlpha = 0.18;
-    ctx.beginPath();
-    ctx.ellipse(home.x, home.y + R * 1.12, R * (0.85 + 0.3 * squash), R * 0.12, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    // body: closed Catmull-Rom through the ring
-    ctx.beginPath();
+    floorShadow(ctx, home.x + R * 0.1, home.y + R * 1.08, R * (1.05 + 0.35 * squash), R * 0.2, 0.95);
+    // pink light on the floor under it
+    ctx.save();
+    ctx.translate(home.x, home.y + R * 1.12);
+    ctx.scale(1.5, 0.22);
+    const fl = ctx.createRadialGradient(0, 0, R * 0.5, 0, 0, R);
+    fl.addColorStop(0, alpha(col.accent, 0.3));
+    fl.addColorStop(1, alpha(col.accent, 0));
+    ctx.fillStyle = fl;
+    ctx.fillRect(-R, -R, R * 2, R * 2);
+    ctx.restore();
+    const body = new Path2D();
+    let x0 = 1e9;
+    let x1 = -1e9;
+    let y0 = 1e9;
+    let y1 = -1e9;
     for (let i = 0; i < N; i++) {
       const p0 = pts[(i + N - 1) % N];
       const p1 = pts[i];
       const p2 = pts[(i + 1) % N];
       const p3 = pts[(i + 2) % N];
-      if (i === 0) ctx.moveTo(p1.x, p1.y);
-      ctx.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y);
+      if (i === 0) body.moveTo(p1.x, p1.y);
+      body.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y);
+      x0 = Math.min(x0, p1.x);
+      x1 = Math.max(x1, p1.x);
+      y0 = Math.min(y0, p1.y);
+      y1 = Math.max(y1, p1.y);
     }
-    ctx.closePath();
-    ctx.fillStyle = col.accent;
-    ctx.fill();
-    // face, riding the blob's middle and squashing with it
+    body.closePath();
+    // squeezed, it goes red
+    lit(cv, body, col.accent, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, { deep: '#b3265f' });
     const sq = squash;
-    const eyeDx = R * (0.32 + 0.1 * sq);
+    if (sq > 0.02) {
+      ctx.fillStyle = `rgba(255,46,31,${0.32 * sq})`;
+      ctx.fill(body);
+    }
+    ctx.save();
+    ctx.clip(body);
+    // cheeks
+    for (const s of [-1, 1]) {
+      const bx = m.x + s * R * (0.56 + 0.1 * sq);
+      const by = m.y + R * 0.2;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, R * 0.24);
+      g.addColorStop(0, 'rgba(255,60,90,0.55)');
+      g.addColorStop(1, 'rgba(255,60,90,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(bx - R * 0.3, by - R * 0.3, R * 0.6, R * 0.6);
+    }
+    ctx.restore();
+    const eyeDx = R * (0.31 + 0.08 * sq);
     const eyeY = m.y - R * 0.12;
-    // the face is always Ink: it sits on the accent, never on the page
+    const rc = canvas.getBoundingClientRect();
+    const see = input.present || input.down;
+    const lx = see ? input.x - rc.left - m.x : Math.sin(performance.now() / 1900) * 90;
+    const ly = see ? input.y - rc.top - eyeY : 10;
+    const ld = Math.hypot(lx, ly) || 1;
+    const look = Math.min(1, ld / 80);
     ctx.strokeStyle = '#16130F';
-    ctx.fillStyle = '#16130F';
     ctx.lineWidth = Math.max(2.5, R * 0.06);
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
     for (const s of [-1, 1]) {
       const ex = m.x + s * eyeDx;
+      const k = R * 0.12;
       if (sq > 0.4) {
-        // squint: > <
-        const k = R * 0.09;
+        // screwed shut: > <
         ctx.beginPath();
         ctx.moveTo(ex - s * k, eyeY - k);
         ctx.lineTo(ex + s * k, eyeY);
         ctx.lineTo(ex - s * k, eyeY + k);
         ctx.stroke();
       } else {
+        const er = R * 0.2;
+        ctx.fillStyle = '#fffdf6';
         ctx.beginPath();
-        ctx.ellipse(ex, eyeY, R * 0.065, R * 0.09 * (1 - sq), 0, 0, Math.PI * 2);
+        ctx.ellipse(ex, eyeY, er, er * 1.12 * (1 - sq), 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = '#16130F';
+        const px = ex + (lx / ld) * look * er * 0.42;
+        const py = eyeY + (ly / ld) * look * er * 0.46;
+        ctx.beginPath();
+        ctx.arc(px, py, er * 0.54, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(px + er * 0.17, py - er * 0.2, er * 0.17, 0, Math.PI * 2);
+        ctx.fill();
+        // worried brows
+        ctx.beginPath();
+        ctx.moveTo(ex - s * er * 0.8, eyeY - er * 1.75);
+        ctx.lineTo(ex + s * er * 0.9, eyeY - er * 1.4);
+        ctx.stroke();
       }
     }
-    // mouth: a calm line, a wobbly grimace when squeezed, an "o" when pleading
-    const my = m.y + R * 0.22;
-    const mw = R * (0.22 + 0.16 * sq);
-    ctx.beginPath();
+    const my = m.y + R * 0.32;
     if (please > 0) {
-      ctx.ellipse(m.x, my, R * 0.07, R * 0.09, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.fillStyle = '#16130F';
+      ctx.beginPath();
+      ctx.ellipse(m.x, my, R * 0.1, R * 0.13, 0, 0, Math.PI * 2);
+      ctx.fill();
     } else if (sq > 0.3) {
-      const waves = 4;
-      ctx.moveTo(m.x - mw, my);
-      for (let i = 1; i <= waves * 2; i++) ctx.lineTo(m.x - mw + (i / (waves * 2)) * mw * 2, my + (i % 2 ? -1 : 1) * R * 0.05);
+      // clenched teeth
+      const w = R * (0.22 + 0.2 * sq);
+      const h = R * 0.15;
+      const mouth = new Path2D();
+      mouth.ellipse(m.x, my, w, h, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffdf6';
+      ctx.fill(mouth);
+      ctx.save();
+      ctx.clip(mouth);
+      ctx.lineWidth = Math.max(1.5, R * 0.025);
+      ctx.beginPath();
+      ctx.moveTo(m.x - w, my);
+      ctx.lineTo(m.x + w, my);
+      for (let i = -2; i <= 2; i++) {
+        ctx.moveTo(m.x + (i * w) / 2.5, my - h);
+        ctx.lineTo(m.x + (i * w) / 2.5, my + h);
+      }
       ctx.stroke();
+      ctx.restore();
+      ctx.lineWidth = Math.max(2.5, R * 0.05);
+      ctx.stroke(mouth);
+      // sweat
+      ctx.fillStyle = '#bfe6ff';
+      for (const [sx, sy] of [[-0.92, -0.62], [0.98, -0.5], [0.72, -0.9]]) {
+        ctx.beginPath();
+        ctx.ellipse(m.x + sx * R * (1.1 + sq * 0.2), m.y + sy * R, R * 0.05, R * 0.085, sx * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
-      ctx.moveTo(m.x - mw * 0.7, my);
-      ctx.quadraticCurveTo(m.x, my + R * 0.08, m.x + mw * 0.7, my);
+      const mw = R * 0.17;
+      ctx.beginPath();
+      ctx.moveTo(m.x - mw, my);
+      ctx.quadraticCurveTo(m.x, my + R * 0.1, m.x + mw, my);
       ctx.stroke();
     }
     // the bubble
@@ -308,7 +384,7 @@ export default function stress(el) {
       for (let i = 0; i < n; i++) step(dt / n);
       please = Math.max(0, please - dt);
       draw();
-      return !!press || energy > N * 0.8 || Math.abs(squash - squashT) > 0.01 || please > 0;
+      return true; // it watches you
     },
     deactivate() {
       if (press) letGo();

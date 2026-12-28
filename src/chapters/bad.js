@@ -9,7 +9,9 @@ import loader from '../toys/loader.js';
 import closex from '../toys/closex.js';
 import form from '../toys/form.js';
 import stars from '../toys/stars.js';
+import volume from '../toys/volume.js';
+import captcha from '../toys/captcha.js';
 
 export default function create(section) {
-  return toyChapter(section, { cookie, popups, loader, closex, form, stars }, { fill: 0.92, maxVh: 0.16 });
+  return toyChapter(section, { cookie, popups, loader, closex, form, stars, volume, captcha }, { fill: 0.92, maxVh: 0.16 });
 }

@@ -2,7 +2,7 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 7 are done, and part 8 (final QA) is next. Finds total: 83 (v4). Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 7 are done, and part 8 (final QA) is next. Finds total: 89 (v4.1). Nothing has been pushed; Mahi pushes.
 
 ---
 
@@ -19,6 +19,7 @@ Built and tested in a headless browser at 390, 1280 to 1920 wide. Not yet tried 
 - **Fixed:** toasts (one at a time, bottom of the screen on phone, none in reel mode; `?toasts=1` brings them back), filming one toy hides its neighbours, dragging never selects text, HUD labels have their own ground, the domino row stays frozen until the visitor comes near it, GRAVITY and MAGNET no longer cut off on laptop, deep links re-land while toys above them load.
 - **Ending:** WhatsApp button first, then ionrook.com, @ionrook, play again, save my mess. Real favicon.
 - Finds total: 83. All v4 styles are in `src/styles/v4.css`.
+- **v4.1, the same night:** every flat canvas toy redrawn with light and depth (`src/toys/gloss.js`: jelly with the rook set in it, dough on a tray, stress ball, slinky and stairs, slingshot, rainbow pop-it, slime, HEAVY). Bubble wrap is real bubble wrap over a word (`src/toys/bubbles.js`). Two new toys in BAD WEBSITE: `volume.js` (see-saw volume, sets the real volume, resets to 80% when you scroll away) and `captcha.js`. Site-wide pranks in `src/fx/pranks.js`: the fly, the free-scroll limit, the peeking rook, the tab title. All can be dismissed, none run in reel mode or with reduced motion. To film or test one: `?fly=1`, `?limit=1`, `?peek=1`. Finds total: 89.
 - Sections 1 onward describe v1 to v3; where they disagree with this section, this section wins.
 
 ---

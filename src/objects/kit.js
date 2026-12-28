@@ -88,8 +88,12 @@ export function chapterKit(ctx, { stage: stageOpts = {}, spots, proxies, placed 
     kit.props = names.map((n, i) => {
       const s = list[i] || { x: stage.width * (0.2 + 0.6 * (i / Math.max(1, names.length - 1))), on: stage.floorY };
       const p = stage.add(n, s.x, s.y ?? 0, { angle: s.a || 0, home: { x: s.x, y: s.y ?? 0, a: s.a || 0 } });
+      // nobody stands half off the page (or on the path down the right edge)
+      const half = (p.body.bounds.max.x - p.body.bounds.min.x) / 2;
+      p.home.x = Math.max(half + 8, Math.min(stage.width - half - (env.width < 640 ? 26 : 44), p.home.x));
       if (s.on != null) restOn(p, s.on);
       clearHud(p);
+      p.home.x = Math.max(half + 8, Math.min(stage.width - half - (env.width < 640 ? 26 : 44), p.home.x));
       Matter.Body.setPosition(p.body, { x: p.home.x, y: p.home.y });
       return p;
     });

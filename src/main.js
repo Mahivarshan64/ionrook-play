@@ -46,6 +46,8 @@ initUnlocks();
 startGaps();
 initWarp();
 initSecrets();
+// the annoying bits: after the page has settled
+setTimeout(() => import('./fx/pranks.js').then((m) => m.initPranks()), 1200);
 
 // Ink drop (24): a tap on empty space inside a chapter. Chapters that used the
 // tap for something else mark the event with playClaimed.

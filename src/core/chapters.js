@@ -232,7 +232,7 @@ export function initChapters() {
   // a link that carries a name (?word=MAHI) opens on the balloons
   const start = env.startChapter ? map[env.startChapter] || env.startChapter : new URLSearchParams(location.search).get('word') ? 'yours' : null;
   // a single toy: ?ch=sand, ?ch=cookie ... lands on that station, centred
-  const TOYS = { close: 'closex', x: 'closex', bubble: 'bubbles', bubblewrap: 'bubbles', popup: 'popups', cookies: 'cookie', loading: 'loader', heavy: 'rope', slingshot: 'sling', stressball: 'stress', playdough: 'dough', 'pop-it': 'popit', rate: 'stars' };
+  const TOYS = { robot: 'captcha', sound: 'volume',  close: 'closex', x: 'closex', bubble: 'bubbles', bubblewrap: 'bubbles', popup: 'popups', cookies: 'cookie', loading: 'loader', heavy: 'rope', slingshot: 'sling', stressball: 'stress', playdough: 'dough', 'pop-it': 'popit', rate: 'stars' };
   const toy = start && !state.has(start) && /^[a-z-]+$/.test(start) && document.querySelector(`[data-toy="${TOYS[start] || start}"]`);
   if (toy) {
     const id = toy.closest('.chapter, .tray').dataset.chapter;

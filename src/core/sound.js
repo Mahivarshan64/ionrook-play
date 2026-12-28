@@ -8,6 +8,7 @@ let ctx = null;
 let master = null;
 let noiseBuf = null;
 let muted = false;
+let level = 0.8;
 let voices = 0;
 const MAX_VOICES = 14;
 const lastPlayed = new Map();
@@ -30,7 +31,7 @@ function ensure() {
   comp.knee.value = 12;
   comp.ratio.value = 6;
   master = ctx.createGain();
-  master.gain.value = muted ? 0 : 0.8;
+  master.gain.value = muted ? 0 : level;
   master.connect(comp).connect(ctx.destination);
   const len = ctx.sampleRate;
   noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -152,8 +153,30 @@ export const sound = {
     } catch {
       /* ignore */
     }
-    if (ctx) master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.02);
+    if (ctx) master.gain.setTargetAtTime(muted ? 0 : level, ctx.currentTime, 0.02);
     for (const fn of listeners) fn(muted);
+  },
+
+  // the worst volume slider sets this (0 to 1)
+  level(v) {
+    level = clamp(v, 0, 1);
+    if (ctx && !muted) master.gain.setTargetAtTime(level, ctx.currentTime, 0.03);
+  },
+
+  // an air horn, politely limited
+  horn() {
+    if (!ready() || !gate('horn', 500)) return;
+    const t = ctx.currentTime;
+    for (const [at, dur] of [[0, 0.16], [0.2, 0.16], [0.4, 0.62]]) {
+      for (const f of [466, 470, 587]) tone(t + at, { type: 'sawtooth', from: f * 0.97, to: f, dur, gain: 0.1, glide: 0.03 });
+    }
+  },
+
+  // a fly, near
+  fly(amt = 0.4, dur = 0.16) {
+    if (!ready() || !gate('fly', 110)) return;
+    const f = 176 + Math.random() * 46;
+    tone(ctx.currentTime, { type: 'sawtooth', from: f, to: f * (0.92 + Math.random() * 0.16), dur, gain: 0.035 * amt });
   },
 
   onMute(fn) {

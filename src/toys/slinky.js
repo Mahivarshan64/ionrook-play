@@ -12,8 +12,9 @@ import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { Spring } from '../core/spring.js';
 import { stageCanvas, palette, gesture, clamp, ease } from './kit.js';
+import { mix, floorShadow } from './gloss.js';
 
-const COILS = 26;
+const COILS = 17;
 const FLIP_S = 0.5; // one end-over-end flip
 const STEPS = 4;
 
@@ -45,8 +46,8 @@ export default function slinky(el) {
     const x0 = Math.max(12, (w - stepW * (STEPS + 1)) / 2);
     stairs = [];
     for (let i = 0; i <= STEPS; i++) stairs.push({ x: x0 + i * stepW, y: h - 10 - (STEPS - i) * stepH, w: stepW });
-    width = clamp(stepW * 0.42, 34, 70);
-    tall = clamp(stepH * 1.5, 56, 110);
+    width = clamp(stepW * 0.56, 42, 100);
+    tall = clamp(stepH * 1.6, 64, 124);
     stand(at);
   }
 
@@ -186,12 +187,25 @@ export default function slinky(el) {
   function draw() {
     cv.clear();
     canvas.dataset.at = `${(ends.a.x / cv.w).toFixed(3)},${((ends.a.y - tall / 2) / cv.h).toFixed(3)}`;
-    // stairs: solid ink blocks
-    ctx.fillStyle = col.fg;
+    // stairs: lit treads, dark risers, each step shading the one below
+    const lip = 15;
     for (let i = 0; i < stairs.length; i++) {
       const s = stairs[i];
       const right = i === stairs.length - 1 ? cv.w : stairs[i + 1].x;
-      ctx.fillRect(s.x, s.y, right - s.x + 1, cv.h - s.y);
+      const w = right - s.x;
+      const f = ctx.createLinearGradient(0, s.y, 0, cv.h);
+      f.addColorStop(0, '#2d2721');
+      f.addColorStop(1, '#0f0d0a');
+      ctx.fillStyle = f;
+      ctx.fillRect(s.x, s.y, w + 1, cv.h - s.y);
+      const t = ctx.createLinearGradient(s.x, 0, right, 0);
+      t.addColorStop(0, i ? '#3a322a' : '#7d7063');
+      t.addColorStop(0.3, '#7d7063');
+      t.addColorStop(1, '#96887a');
+      ctx.fillStyle = t;
+      ctx.fillRect(s.x, s.y - lip, w + 1, lip + 2);
+      ctx.fillStyle = col.accent;
+      ctx.fillRect(s.x, s.y + 1, w + 1, 4);
     }
     const a = ends.a;
     const b = state === 'stand' ? topEnd() : ends.b;
@@ -200,18 +214,38 @@ export default function slinky(el) {
     const sideways = Math.abs(b.x - a.x);
     const lift = state === 'stand' ? 0 : Math.max(0, tall * 0.8 - span * 0.15) + sideways * 0.35;
     const c = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - lift };
-    ctx.lineWidth = Math.max(2.5, width * 0.07);
+    const feet = state === 'stand' ? [a] : [a, b];
+    for (const f of feet) floorShadow(ctx, f.x + width * 0.15, f.y - lip * 0.3, width * 0.72, 9, 0.7);
+    // steel wire: the far half of every coil first, then the near half on top
+    const coils = [];
     for (let i = 0; i <= COILS; i++) {
       const t = i / COILS;
       const p = curvePoint(a, c, b, t);
-      // tangent from a short step either side (the end coils included)
       const p0 = curvePoint(a, c, b, Math.max(0, t - 0.01));
       const p1 = curvePoint(a, c, b, Math.min(1, t + 0.01));
-      const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x) + Math.PI / 2;
-      ctx.strokeStyle = i % 2 ? col.accent : col.fg;
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, width / 2, Math.max(2, width * 0.12), ang, 0, Math.PI * 2);
-      ctx.stroke();
+      coils.push({ x: p.x, y: p.y - lip * 0.45, a: Math.atan2(p1.y - p0.y, p1.x - p0.x) + Math.PI / 2 });
+    }
+    const wire = clamp((tall / COILS) * 0.6, 3, 5);
+    const hw = width / 2;
+    const far = ctx.createLinearGradient(-hw, 0, hw, 0);
+    [mix(col.accent, '#200600', 0.55), mix(col.accent, '#200600', 0.72), mix(col.accent, '#200600', 0.5)].forEach((k, i) => far.addColorStop(i / 2, k));
+    const near = ctx.createLinearGradient(-hw, 0, hw, 0);
+    [[0, mix(col.accent, '#200600', 0.35)], [0.2, mix(col.accent, '#ffffff', 0.35)], [0.3, '#fff4ee'], [0.42, col.accent], [0.78, mix(col.accent, '#200600', 0.35)], [0.92, mix(col.accent, '#ffffff', 0.25)], [1, mix(col.accent, '#200600', 0.4)]].forEach(([o, k]) => near.addColorStop(o, k));
+    ctx.lineCap = 'round';
+    for (const [style, s0, s1] of [[far, Math.PI, Math.PI * 2], [near, 0, Math.PI]]) {
+      for (const q of coils) {
+        ctx.save();
+        ctx.translate(q.x, q.y);
+        // keep the near side near, whichever way the arch is running
+        const flat = Math.cos(q.a) < 0 ? q.a + Math.PI : q.a;
+        ctx.rotate(flat);
+        ctx.strokeStyle = style;
+        ctx.lineWidth = wire;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, hw, Math.max(3, width * 0.15), 0, s0, s1);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 

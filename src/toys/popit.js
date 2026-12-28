@@ -9,6 +9,10 @@ import { ui } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { wake } from '../core/loop.js';
 import { stageCanvas, palette, gesture, clamp } from './kit.js';
+import { mix, shine, floorShadow } from './gloss.js';
+
+// silicone rainbow, top to bottom: every colour the site owns
+const BANDS = ['#ff4a2b', '#ff7eb6', '#ffd02e', '#ede8df', '#2d4bff'];
 
 // the rook, in a 0..1 box: battlements, neck, body, foot
 const ROOK = [
@@ -68,7 +72,7 @@ export default function popit(el) {
     const rowH = s * 0.88;
     for (let y = box.y + r * 1.25, row = 0; y < box.y + H - r; y += rowH, row++) {
       for (let x = box.x + r * 1.2 + (row % 2 ? s / 2 : 0); x < box.x + W - r; x += s) {
-        if (inShape(x, y) && distToEdge(x, y) > r * 1.08) bubbles.push({ x, y, popped: false, sq: 0 });
+        if (inShape(x, y) && distToEdge(x, y) > r * 1.08) bubbles.push({ x, y, popped: false, sq: 0, c: BANDS[clamp(Math.floor(((y - box.y) / H) * BANDS.length), 0, BANDS.length - 1)] });
       }
     }
     // a resize keeps what was popped, as far as the count allows
@@ -151,43 +155,69 @@ export default function popit(el) {
     ctx.translate(cv.w / 2, 0);
     ctx.scale(sx, 1);
     ctx.translate(-cv.w / 2, 0);
-    // board: the rook, corners rounded by a fat stroke of the same colour
-    ctx.beginPath();
-    shape.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.closePath();
-    ctx.fillStyle = col.accent;
-    ctx.strokeStyle = col.accent;
+    const board = new Path2D();
+    shape.forEach(([x, y], i) => (i ? board.lineTo(x, y) : board.moveTo(x, y)));
+    board.closePath();
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 12;
-    ctx.fill();
-    ctx.stroke();
+    floorShadow(ctx, cv.w / 2 + 10, box.y + box.h + 8, box.w * 0.6, 14, 0.9);
+    // its thickness, then the face in bands
+    ctx.save();
+    ctx.translate(4, 7);
+    ctx.fillStyle = ctx.strokeStyle = '#4a1712';
+    ctx.lineWidth = 14;
+    ctx.fill(board);
+    ctx.stroke(board);
+    ctx.restore();
+    const g = ctx.createLinearGradient(0, box.y - 7, 0, box.y + box.h + 7);
+    BANDS.forEach((c, i) => {
+      const a = i / BANDS.length;
+      const b = (i + 1) / BANDS.length;
+      g.addColorStop(a + (i ? 0.012 : 0), mix(c, '#2a0d00', 0.08));
+      g.addColorStop(b - 0.012, mix(c, '#2a0d00', 0.16));
+    });
+    ctx.fillStyle = ctx.strokeStyle = g;
+    ctx.lineWidth = 14;
+    ctx.fill(board);
+    ctx.stroke(board);
+    // a lit edge along the top left
+    ctx.save();
+    ctx.translate(-1.5, -2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.stroke(board);
+    ctx.restore();
     for (const b of bubbles) {
-      const k = 1 - 0.18 * b.sq;
-      const rr = r * k;
+      const rr = r * (1 - 0.18 * b.sq);
+      const dark = mix(b.c, '#2a0d00', 0.55);
       if (b.popped) {
-        // pushed in: a dish
-        ctx.fillStyle = 'rgba(22,19,15,0.26)';
+        // pushed in: dark at the lamp's side, light on the far wall
+        const k = ctx.createRadialGradient(b.x + rr * 0.3, b.y + rr * 0.36, rr * 0.05, b.x, b.y, rr);
+        k.addColorStop(0, mix(b.c, '#ffffff', 0.12));
+        k.addColorStop(0.55, mix(b.c, '#2a0d00', 0.26));
+        k.addColorStop(1, dark);
+        ctx.fillStyle = k;
         ctx.beginPath();
         ctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(22,19,15,0.35)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(b.x, b.y, rr * 0.78, Math.PI * 1.05, Math.PI * 1.75);
+        ctx.arc(b.x, b.y, rr, 0.25, 1.5);
         ctx.stroke();
       } else {
-        // a dome: rim, then a bright crescent top-left
-        ctx.strokeStyle = 'rgba(22,19,15,0.32)';
-        ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(20,5,0,0.34)';
+        ctx.beginPath();
+        ctx.arc(b.x + 2, b.y + 3.5, rr * 1.04, 0, Math.PI * 2);
+        ctx.fill();
+        const k = ctx.createRadialGradient(b.x - rr * 0.34, b.y - rr * 0.4, rr * 0.05, b.x, b.y, rr * 1.05);
+        k.addColorStop(0, mix(b.c, '#ffffff', 0.55));
+        k.addColorStop(0.45, b.c);
+        k.addColorStop(1, dark);
+        ctx.fillStyle = k;
         ctx.beginPath();
         ctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(237,232,223,0.75)';
-        ctx.lineWidth = Math.max(2, rr * 0.16);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, rr * 0.62, Math.PI * 1.1, Math.PI * 1.45);
-        ctx.stroke();
+        ctx.fill();
+        shine(ctx, b.x - rr * 0.34, b.y - rr * 0.44, rr * 0.28, rr * 0.16, -0.6, 0.95);
       }
     }
     ctx.restore();

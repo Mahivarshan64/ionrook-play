@@ -13,6 +13,7 @@ import { ui, rebuilt } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { wake } from '../core/loop.js';
 import { stageCanvas, palette, gesture, clamp, ease } from './kit.js';
+import { lit, mix, floorShadow } from './gloss.js';
 
 const SCULPT_AT = 320; // px of clay moved before it counts as sculpting
 const BAKED_FOR = 8; // seconds a bake lasts before it's squashed back
@@ -311,17 +312,21 @@ export default function dough(el) {
 
   // ---------- drawing ----------
   function outline() {
-    ctx.beginPath();
+    const p = new Path2D();
     for (let i = 0; i < N; i++) {
       const p0 = pts[(i + N - 1) % N];
       const p1 = pts[i];
       const p2 = pts[(i + 1) % N];
       const p3 = pts[(i + 2) % N];
-      if (i === 0) ctx.moveTo(p1.x, p1.y);
-      ctx.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y);
+      if (i === 0) p.moveTo(p1.x, p1.y);
+      p.bezierCurveTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y);
     }
-    ctx.closePath();
+    p.closePath();
+    return p;
   }
+  // thumb prints and flecks, fixed to the lump
+  const prints = Array.from({ length: 4 }, (_, i) => ({ u: -0.75 + i * 0.42 + Math.random() * 0.2, v: Math.random() * 0.5 - 0.3, r: 0.2 + Math.random() * 0.1, a: Math.random() * 3 }));
+  const flecks = Array.from({ length: 40 }, () => ({ u: Math.random() * 2.2 - 1.1, v: Math.random() * 1.5 - 0.8, r: 0.5 + Math.random() * 1.1, l: Math.random() < 0.5 }));
   function draw() {
     cv.clear();
     if (!pts.length) return;
@@ -332,28 +337,75 @@ export default function dough(el) {
       cy += p.y;
     }
     canvas.dataset.at = `${(cx / N / cv.w).toFixed(3)},${(cy / N / cv.h).toFixed(3)},${(R0 / cv.w).toFixed(3)}`;
-    outline();
-    ctx.fillStyle = col.accent;
-    ctx.fill();
-    if (baked > 0) {
-      // browned: Ink laid over the accent, then the cracks
-      ctx.save();
-      outline();
-      ctx.clip();
-      ctx.globalAlpha = 0.42 * baked;
-      ctx.fillStyle = '#16130F';
-      ctx.fillRect(0, 0, cv.w, cv.h);
-      ctx.globalAlpha = baked;
-      ctx.strokeStyle = '#16130F';
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = 'round';
-      for (const line of cracks) {
-        ctx.beginPath();
-        line.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-        ctx.stroke();
-      }
-      ctx.restore();
+    let x0 = 1e9;
+    let x1 = -1e9;
+    let y0 = 1e9;
+    let y1 = -1e9;
+    for (const p of pts) {
+      x0 = Math.min(x0, p.x);
+      x1 = Math.max(x1, p.x);
+      y0 = Math.min(y0, p.y);
+      y1 = Math.max(y1, p.y);
     }
+    // a steel tray under it
+    const ty = cv.h * 0.55 + R0 * 0.66;
+    const tw = Math.min(cv.w * 0.94, R0 * 4.6);
+    const tx = cv.w / 2;
+    floorShadow(ctx, tx, ty + 22, tw * 0.55, 16, 0.9);
+    const st = ctx.createLinearGradient(tx - tw / 2, 0, tx + tw / 2, 0);
+    ['#8d8880', '#d9d4ca', '#7c776f', '#bdb8ae', '#5d5952'].forEach((c, i) => st.addColorStop(i / 4, c));
+    ctx.fillStyle = '#3a3630';
+    ctx.beginPath();
+    ctx.ellipse(tx, ty + 9, tw / 2, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = st;
+    ctx.beginPath();
+    ctx.ellipse(tx, ty, tw / 2, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4c4841';
+    ctx.beginPath();
+    ctx.ellipse(tx, ty + 2, tw * 0.465, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    floorShadow(ctx, (x0 + x1) / 2 + 8, Math.min(y1, ty + 6), (x1 - x0) * 0.56, 15, 0.75);
+    const path = outline();
+    const crust = mix(col.accent, '#9a4a12', baked * 0.8);
+    lit(cv, path, crust, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, { gloss: 0.16, depth: 1.25, deep: mix(crust, '#5a2600', 0.5) });
+    ctx.save();
+    ctx.clip(path);
+    const mx = cx / N;
+    const my = cy / N;
+    for (const q of prints) {
+      const px = mx + q.u * R0;
+      const py = my + q.v * R0;
+      const g = ctx.createRadialGradient(px + q.r * R0 * 0.3, py + q.r * R0 * 0.35, 0, px, py, q.r * R0);
+      g.addColorStop(0, 'rgba(255,255,255,0.16)');
+      g.addColorStop(0.75, 'rgba(120,60,0,0.09)');
+      g.addColorStop(1, 'rgba(90,40,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(px, py, q.r * R0, q.r * R0 * 0.8, q.a, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const q of flecks) {
+      ctx.fillStyle = q.l ? 'rgba(255,255,255,0.22)' : 'rgba(90,40,0,0.12)';
+      ctx.beginPath();
+      ctx.arc(mx + q.u * R0, my + q.v * R0, q.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (baked > 0) {
+      ctx.globalAlpha = baked;
+      ctx.lineJoin = 'round';
+      for (const [c, w, o] of [['rgba(255,220,160,0.5)', 2, 2], ['#3a1a06', 3.5, 0]]) {
+        ctx.strokeStyle = c;
+        ctx.lineWidth = w;
+        for (const line of cracks) {
+          ctx.beginPath();
+          line.forEach((p, i) => (i ? ctx.lineTo(p.x + o, p.y + o) : ctx.moveTo(p.x + o, p.y + o)));
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
     // a press mark under the finger while pulling
     if (tool && tool.mode === 'pull') {
       ctx.fillStyle = '#16130F';

@@ -97,6 +97,13 @@ export const FINDS = [
   { id: 'cleared', n: 81, ch: 'board', name: 'cleared the board. all ten.', hint: 'knock down all ten. in one go.' },
   { id: 'harp', n: 82, ch: 'cross', name: 'played the gaps. nice.', hint: 'there are strings between the chapters. pluck them.' },
   { id: 'needles', n: 83, ch: 'magnet', name: 'they’re all looking at you.', hint: 'scroll up a bit. move around the needles.' },
+  // v4.1: the annoying ones
+  { id: 'fly', n: 84, ch: 'cross', name: 'got the fly. it had a family.', hint: ['there’s a fly. get it.', 'there’s a fly. get it.'] },
+  { id: 'peek', n: 85, ch: 'cross', name: 'nearly caught the rook looking.', hint: 'something keeps looking in from the side.' },
+  { id: 'premium', n: 86, ch: 'bad', name: 'scroll premium member. congratulations.', hint: 'you’ll run out of scrolls. everyone does.' },
+  { id: 'human', n: 87, ch: 'bad', name: 'human. there was some doubt.', hint: 'prove you’re not a robot. try.' },
+  { id: 'horn', n: 88, ch: 'bad', name: 'the neighbours heard that.', hint: 'test the sound. once.' },
+  { id: 'balance', n: 89, ch: 'bad', name: 'fifty percent. steady hands.', hint: 'keep the volume at 50 for three seconds.' },
   { id: 'share', n: 72, ch: 'end', name: 'shared the mess. it’s evidence now.', hint: 'save your mess as a picture. it’s on the last page.' },
 ];
 

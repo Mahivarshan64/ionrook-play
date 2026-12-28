@@ -8,6 +8,7 @@ import { ui } from '../core/ui.js';
 import { find } from '../core/finds.js';
 import { Spring } from '../core/spring.js';
 import { stageCanvas, palette, gesture, clamp } from './kit.js';
+import { mix, shine, floorShadow } from './gloss.js';
 
 const ROOK_RATIO = 466 / 768; // width / height of the rook art
 const DOTS = 18;
@@ -73,14 +74,14 @@ export default function sling(el) {
     col = palette(el);
     const { w, h } = cv;
     ground = h - 18;
-    rookH = clamp(h * 0.15, 40, 72);
-    fork = { x: w * (w < 520 ? 0.2 : 0.18), y: ground - clamp(h * 0.36, 90, 170), gap: rookH * 0.95, h: 0 };
+    rookH = clamp(h * 0.21, 52, 104);
+    fork = { x: w * (w < 520 ? 0.2 : 0.18), y: ground - clamp(h * 0.36, 90, 170), gap: rookH * 1.05, h: 0 };
     fork.h = ground - fork.y;
     rest = { x: fork.x, y: fork.y + rookH * 0.1 };
     pullMax = clamp(Math.min(w, h) * 0.3, 70, 150);
     g = 1500 * (h / 440);
     // full pull at 45 degrees carries well past the target
-    target = { x: w * (w < 520 ? 0.8 : 0.82), y: ground - clamp(h * 0.42, 110, 200), r: clamp(Math.min(w, h) * 0.1, 30, 52) };
+    target = { x: w * (w < 520 ? 0.8 : 0.82), y: ground - clamp(h * 0.42, 110, 200), r: clamp(Math.min(w, h) * 0.15, 40, 78) };
     // a three-quarter pull at 45 degrees lands on the target; more overshoots
     const aim = aimPull();
     const lx = rest.x - aim * Math.SQRT1_2;
@@ -262,41 +263,70 @@ export default function sling(el) {
     ctx.globalAlpha = 1;
   }
   function band(fromX, toX, toY) {
-    ctx.strokeStyle = col.accent;
-    ctx.lineWidth = Math.max(4, rookH * 0.09);
+    const w = Math.max(6, rookH * 0.12);
     ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(fromX, fork.y);
-    ctx.lineTo(toX, toY);
-    ctx.stroke();
+    for (const [c, k, o] of [[mix(col.accent, '#3a0018', 0.45), 1, 1.5], [col.accent, 0.82, 0], ['rgba(255,255,255,0.55)', 0.2, -w * 0.22]]) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = w * k;
+      ctx.beginPath();
+      ctx.moveTo(fromX, fork.y + o);
+      ctx.lineTo(toX, toY + o);
+      ctx.stroke();
+    }
+  }
+  // turned wood: a dark edge, the body, a lit side, grain
+  function wood(points, w) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const [c, k, o] of [['#5c3218', 1, 0], ['#a8693a', 0.8, -0.05], ['#cf9258', 0.42, -0.16], ['rgba(255,235,200,0.5)', 0.1, -0.25]]) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = w * k;
+      ctx.beginPath();
+      points.forEach((q, i) => (i ? ctx.lineTo(q[0] + w * o, q[1]) : ctx.moveTo(q[0] + w * o, q[1])));
+      ctx.stroke();
+    }
   }
   function draw() {
     cv.clear();
     if (!cv.w) return;
     canvas.dataset.at = `${(rook.x / cv.w).toFixed(3)},${(rook.y / cv.h).toFixed(3)},${state}`;
-    const lw = Math.max(5, rookH * 0.13);
-    // ground line
-    ctx.fillStyle = col.fg;
-    ctx.fillRect(0, ground, cv.w, 2);
-    // target: pole, then the disc (tilting back when hit)
-    ctx.fillRect(target.x - 3, target.y, 6, ground - target.y);
+    const lw = Math.max(12, rookH * 0.24);
+    // the floor: a strip of light that fades into the dark
+    const fl = ctx.createLinearGradient(0, ground, 0, cv.h);
+    fl.addColorStop(0, 'rgba(237,232,223,0.3)');
+    fl.addColorStop(1, 'rgba(237,232,223,0)');
+    ctx.fillStyle = fl;
+    ctx.fillRect(0, ground, cv.w, cv.h - ground);
+    floorShadow(ctx, target.x, ground + 5, target.r * 0.8, 6, 0.9);
+    floorShadow(ctx, fork.x, ground + 5, rookH * 0.6, 6, 0.9);
+    wood([[target.x, ground], [target.x, target.y]], 10);
     ctx.save();
     ctx.translate(target.x, target.y);
     ctx.scale(Math.cos(clamp(reel.x * 0.12, -1.2, 1.2)), 1);
-    for (let i = 4; i >= 1; i--) {
-      ctx.fillStyle = i % 2 ? col.accent : col.fg;
-      if (i === 4) ctx.fillStyle = col.fg;
-      ctx.beginPath();
-      ctx.arc(0, 0, (target.r * i) / 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = col.bg;
+    // straw board with painted rings
+    ctx.fillStyle = '#4a2a14';
     ctx.beginPath();
-    ctx.arc(0, 0, (target.r * 3) / 4 - Math.max(2, target.r * 0.08), 0, Math.PI * 2);
+    ctx.arc(4, 5, target.r * 1.04, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = flash > 0 ? col.fg : col.accent;
+    for (let i = 5; i >= 1; i--) {
+      const rr = (target.r * i) / 5;
+      const base = i % 2 ? col.fg : col.accent;
+      const k = ctx.createRadialGradient(-target.r * 0.35, -target.r * 0.4, 0, 0, 0, target.r * 1.15);
+      k.addColorStop(0, mix(base, '#ffffff', 0.4));
+      k.addColorStop(0.5, base);
+      k.addColorStop(1, mix(base, '#2a0d00', 0.5));
+      ctx.fillStyle = k;
+      ctx.beginPath();
+      ctx.arc(0, 0, rr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(42,13,0,0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    shine(ctx, -target.r * 0.42, -target.r * 0.55, target.r * 0.3, target.r * 0.14, -0.7, 0.5);
+    ctx.fillStyle = flash > 0 ? '#ffffff' : '#ff2e1f';
     ctx.beginPath();
-    ctx.arc(0, 0, target.r / 4, 0, Math.PI * 2);
+    ctx.arc(0, 0, target.r / 6, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -304,15 +334,8 @@ export default function sling(el) {
     const L = fork.x - fork.gap / 2;
     const Rt = fork.x + fork.gap / 2;
     const joint = fork.y + fork.h * 0.45;
-    ctx.strokeStyle = col.fg;
-    ctx.lineWidth = lw;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
     // back prong
-    ctx.beginPath();
-    ctx.moveTo(fork.x, joint);
-    ctx.lineTo(Rt, fork.y);
-    ctx.stroke();
+    wood([[fork.x, joint], [Rt, fork.y]], lw * 0.86);
     // pouch: back band, rook, front band
     const inPouch = state === 'rest' || state === 'pull';
     const pouch = inPouch ? { x: rook.x - (rook.x - rest.x) * 0.15, y: rook.y + rookH * 0.12 } : { x: fork.x, y: fork.y + 6 };
@@ -321,13 +344,7 @@ export default function sling(el) {
     drawRook(rook.x, rook.y, rook.a);
     band(L, pouch.x, pouch.y);
     // stem and front prong
-    ctx.strokeStyle = col.fg;
-    ctx.lineWidth = lw;
-    ctx.beginPath();
-    ctx.moveTo(fork.x, ground);
-    ctx.lineTo(fork.x, joint);
-    ctx.lineTo(L, fork.y);
-    ctx.stroke();
+    wood([[fork.x, ground], [fork.x, joint], [L, fork.y]], lw);
   }
 
   return {

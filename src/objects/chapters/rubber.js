@@ -44,7 +44,7 @@ export default function setup(ctx) {
     },
     proxies: () => letterProxies(letters),
     spots: (s, names) =>
-      names.map((n, i) => ({ x: s.width * (env.compact ? [0.2, 0.8][i] ?? 0.5 : [0.1, 0.9, 0.78][i] ?? 0.5), on: s.floorY })),
+      names.map((n, i) => ({ x: s.width * (env.compact ? [0.2, 0.8][i] ?? 0.5 : [0.2, 0.88, 0.76][i] ?? 0.5), on: s.floorY })),
     placed(k) {
       for (const p of k.props) wire(p);
     },
