@@ -21,7 +21,7 @@
     <meta name="twitter:description" content="A page made of letters you can break. They fix themselves." />
     <meta name="twitter:image" content="https://play.ionrook.com/og.png" />
 
-    <!-- PLACEHOLDER favicon: replace with the IONROOK mark -->
+    <!-- the IONROOK mark, same as ionrook.com -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
     <link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
@@ -39,7 +39,7 @@
       </svg>
     </button>
     <button class="ui ui-chaos" type="button" aria-pressed="false" aria-label="Chaos mode is off. Turn it on" hidden>chaos mode</button>
-    <p class="ui ui-chapter" aria-hidden="true">arrival, 1 of 10</p>
+    <p class="ui ui-chapter" aria-hidden="true">1 of 12. next: gravity</p>
     <div class="ui ui-toasts" role="status" aria-live="polite"></div>
 
     <main>
@@ -97,6 +97,24 @@
         </div>
         </div>
       </div>
+
+      <section class="chapter" id="yours" data-chapter="yours" aria-labelledby="h-yours">
+        <div class="wipe" aria-hidden="true"></div>
+        <canvas class="yours-strings" aria-hidden="true"></canvas>
+        <div class="yours-stage"></div>
+        <div class="chapter-copy yours-copyline">
+          <h2 class="sr-only" id="h-yours">Yours</h2>
+          <p class="hint hint-main">this one’s got your name on it.</p>
+          <p class="hint howto" aria-live="off"></p>
+        </div>
+        <form class="yours-form" autocomplete="off" novalidate>
+          <label class="sr-only" for="yours-field">Your name</label>
+          <input class="yours-field" id="yours-field" type="text" maxlength="14" placeholder="your name" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+          <button class="tool yours-go" type="submit">blow it up</button>
+          <button class="tool yours-copy" type="button">copy the link</button>
+          <p class="yours-note" aria-live="polite">four taps and it goes. don’t get attached.</p>
+        </form>
+      </section>
 
       <section class="chapter" id="magnet" data-chapter="magnet" aria-labelledby="h-magnet" data-play-right>
         <div class="wipe" aria-hidden="true"></div>
@@ -180,6 +198,7 @@
         </div>
         <div class="toy toy-slime toy-wide" data-toy="slime">
           <svg aria-hidden="true"><path /><g class="glitter"></g></svg>
+          <div class="slime-face" aria-hidden="true"><i class="eye"><b></b></i><i class="eye"><b></b></i></div>
           <span class="slime-word" aria-hidden="true">SLIME</span>
           <span class="slime-tag" aria-hidden="true"></span>
           <div class="slime-hit" aria-hidden="true"></div>
@@ -278,6 +297,20 @@
         <p class="bad-end">we build the opposite.</p>
       </section>
 
+      <section class="chapter" id="board" data-chapter="board" aria-labelledby="h-board">
+        <div class="wipe" aria-hidden="true"></div>
+        <div class="board-stage"></div>
+        <div class="chapter-copy board-copy">
+          <h2 class="sr-only" id="h-board">The board</h2>
+          <p class="hint hint-main">chess. but faster.</p>
+          <p class="hint howto" aria-live="off"></p>
+        </div>
+        <div class="board-foot">
+          <p class="board-score">0 of 10</p>
+          <p class="board-line" aria-live="polite"></p>
+        </div>
+      </section>
+
       <section class="chapter" id="press" data-chapter="press" aria-labelledby="h-press">
         <div class="wipe" aria-hidden="true"></div>
         <h2 class="sr-only" id="h-press">Don’t press</h2>
@@ -287,17 +320,20 @@
 
       <section class="chapter" id="end" data-chapter="end" aria-labelledby="h-end">
         <div class="wipe" aria-hidden="true"></div>
+        <div class="end-stage" aria-hidden="true"></div>
         <h2 class="end-line" id="h-end">We build websites people can’t stop touching.</h2>
         <p class="end-score" aria-live="polite"></p>
         <p class="end-brand"><span class="end-mark">IONROOK.</span> <span class="end-tag">We build systems that sell.</span></p>
         <div class="end-actions">
-          <a class="btn btn-primary" href="https://ionrook.com/contact" data-scramble><span class="scr">Start a project</span></a>
+          <a class="btn btn-primary" href="https://wa.me/917200828977?text=Hello%20Mahi%2C%20I%20played%20with%20your%20website.%20I%20want%20one%20for%20my%20business." target="_blank" rel="noopener" data-scramble><span class="scr">I want one. WhatsApp Mahi</span></a>
+          <a class="btn btn-ghost" href="https://ionrook.com" target="_blank" rel="noopener" data-scramble><span class="scr">See what we do</span></a>
+          <a class="btn btn-ghost" href="https://instagram.com/ionrook" target="_blank" rel="noopener" data-scramble><span class="scr">@ionrook</span></a>
           <button class="btn btn-ghost play-again" type="button" data-scramble><span class="scr">Play again</span></button>
           <button class="btn btn-ghost mess-open" type="button" data-scramble><span class="scr">Save my mess</span></button>
           <a class="end-room" href="?ch=room" hidden>there’s a room we don’t talk about.</a>
         </div>
         <p class="end-credits">
-          Built by IONROOK. Set in Anybody, Shantell Sans, Bricolage Grotesque, Climate Crisis, Fraunces and Instrument Serif. Physics by matter-js. Sand, slime and bad websites by hand.
+          Built by IONROOK. Set in Anybody, Shantell Sans, Bricolage Grotesque, Climate Crisis, Fraunces and Instrument Serif. Physics by matter-js and cannon-es, 3D by three.js. Sand, slime and bad websites by hand.
         </p>
       </section>
     </main>

@@ -35,13 +35,19 @@ export default function slime(el) {
   const glitterBtn = el.querySelector('.slime-glitter');
   const swatches = [...el.querySelectorAll('.slime-swatch')];
   const mine = { colour: 'accent', glitter: false, name: '', ...store.get(KEY, {}) };
+  // two googly eyes that ride the blob: pupils roll toward the pointer, the lids
+  // blink, a poke shuts one and a hard pull opens both wide
+  const eyes = [...el.querySelectorAll('.eye')].map((e, i) => ({ el: e, b: e.firstElementChild, side: i ? 1 : -1, x: 0, y: 0, vx: 0, vy: 0, lid: 1, shut: 0 }));
+  const face = el.querySelector('.slime-face');
+  let blink = 2;
+  let lastM = null;
   let specks = []; // { u, v, el } offsets in units of R
   const N = env.breakpoint === 'phone' ? 22 : 28;
   let W = 0;
   let H = 0;
   let R = 0;
   let pts = []; // {x, y, vx, vy, ox, oy}
-  let room = 130; // px kept above the blob for the rook (and the name above it)
+  let room = 74; // px kept above the blob for its name
   let rest = 0; // rest edge length
   const c = { x: 0, y: 0, vx: 0, vy: 0, hx: 0, hy: 0 };
   let grab = null; // {id, idx: [{i, w}], px, py}
@@ -52,16 +58,14 @@ export default function slime(el) {
   function build() {
     W = el.clientWidth;
     H = el.clientHeight;
-    // the blob sits under room for the rook and its name, above the kit
-    room = Math.min(env.compact ? 130 : 170, H * 0.34);
+    // the blob sits between its name and the kit
+    room = env.compact ? 74 : 84; // the name floats up there
     const top = room;
     const bottom = kit ? kit.offsetTop - 14 : H - 44;
     R = Math.max(50, Math.min(W * 0.32, (bottom - top) / 2 / 0.95, 190));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     c.hx = c.x = W / 2;
     c.hy = c.y = (top + bottom) / 2;
-    // the rook lands on the blob: tell it where the top is (toy-local px)
-    el.dataset.blob = `${c.hx.toFixed(1)},${(c.hy - R * 0.9).toFixed(1)},${R.toFixed(1)}`;
     c.vx = c.vy = 0;
     pts = [];
     for (let i = 0; i < N; i++) {
@@ -74,6 +78,8 @@ export default function slime(el) {
     rest = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
     hit.style.width = hit.style.height = R * 2 + 'px';
     draw();
+    lastM = null;
+    look(1 / 60, centroid(), 1, 1);
   }
 
   const local = (x, y) => {
@@ -183,13 +189,48 @@ export default function slime(el) {
       g.el.setAttribute('cy', (m.y + g.v * R * 0.92 * sy).toFixed(1));
     }
     if (mine.name) {
-      // high above the blob: clear of the rook, which lives on top of it
-      const y = Math.max(30, minY - room + 30);
+      const y = Math.max(28, minY - 12);
       tag.style.transform = `translate(${m.x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
     }
-    word.style.transform = `translate(${(m.x - W / 2).toFixed(1)}px, ${(m.y - H * 0.52).toFixed(1)}px) scale(${Math.min(2.2, sx).toFixed(3)}, ${Math.min(2.2, sy).toFixed(3)})`;
+    word.style.transform = `translate(${(m.x - W / 2).toFixed(1)}px, ${(m.y + R * 0.28 * sy - H * 0.52).toFixed(1)}px) scale(${Math.min(2.2, sx).toFixed(3)}, ${Math.min(2.2, sy).toFixed(3)})`;
     hit.style.transform = `translate(${(m.x - R).toFixed(1)}px, ${(m.y - R).toFixed(1)}px)`;
     return sx;
+  }
+
+  function look(dt, m, sx, sy) {
+    const live = input.present || input.down;
+    const pp = live ? local(input.x, input.y) : { x: m.x + Math.sin(performance.now() / 1700) * R, y: m.y + R * 0.4 };
+    const mv = lastM ? { x: m.x - lastM.x, y: m.y - lastM.y } : { x: 0, y: 0 };
+    lastM = m;
+    blink -= dt;
+    if (blink < 0) blink = 1.6 + Math.random() * 3.4;
+    const wide = grab ? Math.min(1.4, 0.95 + (Math.max(sx, sy) - 1) * 0.8) : 1;
+    for (const e of eyes) {
+      const r = R * (e.side < 0 ? 0.25 : 0.29);
+      const ex = m.x + e.side * R * 0.32 * sx;
+      const ey = m.y - R * 0.5 * sy;
+      const dx = pp.x - ex;
+      const dy = pp.y - ey;
+      const d = Math.hypot(dx, dy) || 1;
+      const reach = Math.min(1, d / 60) * r * 0.5;
+      // the pupil is loose: it lags behind when the slime moves
+      e.vx += ((dx / d) * reach - e.x) * 260 * dt - e.vx * 11 * dt - mv.x * 9;
+      e.vy += ((dy / d) * reach - e.y) * 260 * dt - e.vy * 11 * dt - mv.y * 9;
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      const l = Math.hypot(e.x, e.y);
+      if (l > r * 0.54) {
+        e.x *= (r * 0.54) / l;
+        e.y *= (r * 0.54) / l;
+      }
+      if (e.shut > 0) e.shut -= dt;
+      const lid = e.shut > 0 || blink < 0.12 ? 0.08 : 1;
+      e.lid += (lid - e.lid) * Math.min(1, dt * 30);
+      e.at = { x: ex, y: ey, r };
+      e.el.style.width = e.el.style.height = (r * 2).toFixed(1) + 'px';
+      e.el.style.transform = `translate(${(ex - r).toFixed(1)}px, ${(ey - r).toFixed(1)}px) scale(${wide.toFixed(3)}, ${(e.lid * wide).toFixed(3)})`;
+      e.b.style.translate = `${e.x.toFixed(1)}px ${e.y.toFixed(1)}px`;
+    }
   }
 
   // ---------- your slime ----------
@@ -266,6 +307,12 @@ export default function slime(el) {
     if (e.button > 0) return;
     e.playClaimed = true;
     const p = local(e.clientX, e.clientY);
+    for (const q of eyes) {
+      if (!q.at || Math.hypot(p.x - q.at.x, p.y - q.at.y) > q.at.r) continue;
+      q.shut = 0.9;
+      sound.duck(0.4);
+      find('eye');
+    }
     // grab the points nearest the press, weighted by distance
     const near = pts
       .map((q, i) => ({ i, d: Math.hypot(q.x - p.x, q.y - p.y) }))
@@ -306,6 +353,7 @@ export default function slime(el) {
       const n = Math.ceil(dt / (1 / 240));
       for (let i = 0; i < n; i++) step(dt / n);
       const sx = draw();
+      look(dt, centroid(), Math.min(1.7, sx), 1);
       if (grab && sx > 1.45) {
         if (!stretchedCounted) {
           stretchedCounted = true;
@@ -314,7 +362,7 @@ export default function slime(el) {
         }
         sound.squeak(Math.min(1, (sx - 1) / 1.5));
       }
-      return !!grab || energy > N * 0.6 || input.present;
+      return true; // on screen, it keeps blinking
     },
     resize(reason) {
       if (reason === 'resize') build();

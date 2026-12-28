@@ -7,6 +7,7 @@ import './core/env.js';
 import { loadFont } from './core/fonts.js';
 import { initUI } from './core/ui.js';
 import { initCursor } from './core/cursor.js';
+import './styles/v4.css';
 import { initReel } from './core/reel.js';
 import { on } from './core/input.js';
 import { sound } from './core/sound.js';
@@ -48,7 +49,7 @@ initSecrets();
 
 // Ink drop (24): a tap on empty space inside a chapter. Chapters that used the
 // tap for something else mark the event with playClaimed.
-const NOT_EMPTY = '.ltr, .prop, button, a, input, label, .pluck, .big-red, [data-noink], [data-toy]';
+const NOT_EMPTY = '.ltr, .prop, .yours-stage, .board-stage, .end-stage, button, a, input, label, .pluck, .big-red, [data-noink], [data-toy]';
 on('down', (e) => {
   if (e.playClaimed || e.button > 0) return;
   const t = e.target;

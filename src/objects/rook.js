@@ -36,6 +36,16 @@ const st = {
   seen: new Set(), // chapters the rook has arrived in this visit
 };
 
+// chapters with no object layer: the 2D rook waits outside
+const AWAY = new Set(['yours', 'board']);
+function hide() {
+  leaveStage();
+  layer.appendChild(prop.el);
+  prop.el.style.opacity = '0';
+  st.mode = 'none';
+  st.gap = null;
+}
+
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -153,6 +163,7 @@ function enterGap(g) {
   st.B = fromB ? here : kB ? edgePose(kB, g, 'B') : fallback;
   leaveStage();
   layer.appendChild(prop.el);
+  prop.el.style.opacity = '';
   st.mode = 'gap';
   st.gap = g;
 }
@@ -185,6 +196,10 @@ function paintGap(g) {
 
 function leaveGap(g) {
   const side = g.p >= PB ? 'B' : 'A';
+  if (AWAY.has(side === 'B' ? g.to : g.from)) {
+    hide();
+    return;
+  }
   const kit = objects.kit(side === 'B' ? g.to : g.from);
   if (!kit) {
     st.mode = 'wait'; // the next chapter is still loading; hang at the door
@@ -224,6 +239,10 @@ export const rook = {
       return true;
     }
     const want = manager.active;
+    if (AWAY.has(want)) {
+      if (st.mode === 'chapter') hide();
+      return false;
+    }
     if (st.mode === 'chapter' && st.kit?.id === want) return false;
     const kit = objects.kit(want);
     if (!kit) return false;

@@ -43,7 +43,9 @@ export function fit(headline, { fill = 0.92, maxVh = 0.24, tabletFill = 0.86, al
     return;
   }
   if (!env.compact) maxVh = wideMaxVh ?? maxVh;
-  const target = innerWidth * (env.breakpoint === 'tablet' ? tabletFill : fill);
+  // phone: stop short of the path down the right edge (not there when filming)
+  const clear = env.breakpoint === 'phone' && !env.reel ? 0.945 : 1;
+  const target = innerWidth * (env.breakpoint === 'tablet' ? tabletFill : fill * clear);
   const cs = getComputedStyle(headline);
   const ls = parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize) || 0; // em
   const ctx = measureCtx();

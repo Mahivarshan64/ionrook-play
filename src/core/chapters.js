@@ -13,16 +13,19 @@ import { theme } from '../fx/canvas.js';
 import { setTrailWord } from '../fx/trail.js';
 import { showHints, primeHints } from './hints.js';
 import { find } from './finds.js';
+import { path } from './path.js';
 
 export const CHAPTERS = [
   { id: 'arrival', name: 'arrival', fonts: ['anybody', 'hand'], font: '"Anybody"', load: () => import('../chapters/arrival.js') },
   { id: 'gravity', name: 'gravity', fonts: ['anybody'], font: '"Anybody"', load: () => import('../chapters/gravity.js') },
   { id: 'rubber', name: 'rubber', fonts: ['hand'], font: '"Shantell Sans"', load: () => import('../chapters/rubber.js') },
+  { id: 'yours', name: 'yours', fonts: ['anybody', 'hand'], font: '"Anybody"', load: () => import('../chapters/yours.js') },
   { id: 'magnet', name: 'magnet', fonts: ['magnet'], font: '"Bricolage Grotesque"', load: () => import('../chapters/magnet.js') },
   { id: 'chaos', name: 'chaos', fonts: ['chaos'], font: '"Climate Crisis"', load: () => import('../chapters/chaos.js') },
   { id: 'world', name: 'world', fonts: ['world'], font: '"Fraunces"', load: () => import('../chapters/world.js') },
   { id: 'satisfying', name: 'satisfying', fonts: ['anybody', 'hand'], font: '"Anybody"', load: () => import('../chapters/satisfying.js') },
   { id: 'bad', name: 'bad website', fonts: ['magnet', 'serif', 'hand'], font: '"Bricolage Grotesque"', load: () => import('../chapters/bad.js') },
+  { id: 'board', name: 'the board', fonts: ['anybody', 'hand'], font: '"Anybody"', load: () => import('../chapters/board.js') },
   { id: 'press', name: "don't press", fonts: ['serif', 'anybody'], font: '"Instrument Serif"', load: () => import('../chapters/press.js') },
   { id: 'end', name: 'behind the glass', fonts: ['serif', 'anybody'], font: '"Instrument Serif"', load: () => import('../chapters/ending.js') },
 ];
@@ -92,7 +95,8 @@ function setActive(id) {
   document.documentElement.dataset.active = id;
   theme.refresh();
   const idx = CHAPTERS.findIndex((c) => c.id === id);
-  ui.setChapter(idx + 1, CHAPTERS.length, s.def.name);
+  ui.setChapter(idx + 1, CHAPTERS.length, s.def.name, CHAPTERS[idx + 1]?.name);
+  path.set(idx);
   setTrailWord(word(s.section), s.def.font + ', sans-serif');
   showHints(id, s.section);
   if (s.instance) s.instance.activate?.();
@@ -157,6 +161,18 @@ export const manager = {
   },
 };
 
+// Toys above the target grow as they load and push it down the page: land
+// again a few times, until the visitor does anything at all.
+function settle(land) {
+  let mine = true;
+  for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown']) addEventListener(ev, () => (mine = false), { once: true, passive: true });
+  const go = () => mine && land();
+  setTimeout(go, 400);
+  const ro = new ResizeObserver(go);
+  ro.observe(document.querySelector('main'));
+  setTimeout(() => ro.disconnect(), 9000);
+}
+
 export function initChapters() {
   primeHints();
   for (const def of CHAPTERS) {
@@ -191,6 +207,8 @@ export function initChapters() {
     { rootMargin: '0px 0px -30% 0px' }
   );
 
+  path.init(CHAPTERS, (id) => manager.goTo(id));
+
   for (const s of state.values()) {
     near.observe(s.section);
     vis.observe(s.section);
@@ -210,23 +228,29 @@ export function initChapters() {
 
   // deep link
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  const map = { end: 'end', ending: 'end', press: 'press', button: 'press', bad: 'bad', 'bad-website': 'bad' };
-  const start = env.startChapter && (map[env.startChapter] || env.startChapter);
+  const map = { chess: 'board', bowling: 'board', name: 'yours', balloons: 'yours', end: 'end', ending: 'end', press: 'press', button: 'press', bad: 'bad', 'bad-website': 'bad' };
+  // a link that carries a name (?word=MAHI) opens on the balloons
+  const start = env.startChapter ? map[env.startChapter] || env.startChapter : new URLSearchParams(location.search).get('word') ? 'yours' : null;
   // a single toy: ?ch=sand, ?ch=cookie ... lands on that station, centred
   const TOYS = { close: 'closex', x: 'closex', bubble: 'bubbles', bubblewrap: 'bubbles', popup: 'popups', cookies: 'cookie', loading: 'loader', heavy: 'rope', slingshot: 'sling', stressball: 'stress', playdough: 'dough', 'pop-it': 'popit', rate: 'stars' };
   const toy = start && !state.has(start) && /^[a-z-]+$/.test(start) && document.querySelector(`[data-toy="${TOYS[start] || start}"]`);
   if (toy) {
     const id = toy.closest('.chapter, .tray').dataset.chapter;
+    // filming one toy: its neighbours step out of the shot
+    if (env.reel) {
+      toy.classList.add('is-solo');
+      document.documentElement.classList.add('is-solo-toy');
+    }
     const centre = () => {
       CHAPTERS.slice(0, CHAPTERS.findIndex((c) => c.id === id) + 1).forEach((c) => wipe(state.get(c.id).section, true));
       toy.scrollIntoView({ behavior: 'auto', block: 'center' });
     };
     ensure(id).then(centre);
-    setTimeout(centre, 400);
+    settle(centre);
   } else if (start && state.has(start)) {
     ensure(start).then(() => manager.goTo(start, { instant: true }));
     // fonts may shift layout once more after load
-    setTimeout(() => manager.goTo(start, { instant: true }), 400);
+    settle(() => manager.goTo(start, { instant: true }));
   } else {
     window.scrollTo(0, 0);
   }

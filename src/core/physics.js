@@ -141,6 +141,7 @@ export function createRig(section, letters, opts = {}) {
     if (l.state === 'home' && !silent && !quiet) {
       ui.broke(1);
       o.onLoosen?.(l);
+      handIn();
     }
     l.state = 'loose';
     l.counted = !silent && !quiet;
@@ -266,7 +267,11 @@ export function createRig(section, letters, opts = {}) {
     }
     cur.x = p.x;
     cur.y = p.y;
-    handIn();
+    // a cursor merely resting over the chapter is not a hand: the row stays
+    // frozen until it comes near (or a letter is knocked loose, or grabbed),
+    // or the props dropping in on arrival tip it before anyone has played
+    if (handSeen) lastUser = performance.now();
+    else if (letters.some((l) => l.keepBody && l.rest && Math.abs(p.x - l.rest.x) < 90 && Math.abs(p.y - l.rest.y) < l.h * 0.5 + 70)) handIn();
   }
 
   // ---------- impacts: squash + sound ----------

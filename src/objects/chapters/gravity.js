@@ -64,6 +64,6 @@ export default function setup(ctx) {
   });
   // clear of the domino row, so the landing knocks letters, not dominoes
   // (the row's left edge moves with the breakpoint: measure it, don't guess)
-  kit.rookSpot = () => ({ x: Math.min(kit.stage.width * (env.compact ? 0.3 : 0.34), rowLeft() - 70), on: rig.floorY });
+  kit.rookSpot = () => ({ x: Math.min(kit.stage.width * (env.compact ? 0.3 : 0.34), rowLeft() - kit.stage.unit * 0.55 - 60), on: rig.floorY });
   return kit;
 }

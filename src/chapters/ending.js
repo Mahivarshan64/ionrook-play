@@ -31,6 +31,15 @@ export default function create(section) {
     document.querySelector('#arrival .enter')?.focus({ preventScroll: true });
   });
 
+  // laptop: the empty half of the page gets the rook itself
+  const stage = section.querySelector('.end-stage');
+  let big = null;
+  const bring = () => {
+    if (big || !matchMedia('(min-width: 1024px)').matches) return;
+    big = import('../gl/endrook.js').then((m) => m.default(stage));
+  };
+  new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && bring(), { rootMargin: '60% 0px' }).observe(section);
+
   return {
     activate: write,
   };

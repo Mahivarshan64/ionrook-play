@@ -1,0 +1,143 @@
+/* ==========================================================
+   v4 (28 Dec 2026): two 3D chapters (YOURS, THE BOARD), lines to play in the
+   gaps, the path down the right edge, a cleaner frame for filming.
+   ========================================================== */
+:root { --felt: #1d5c45; }
+
+[data-chapter="yours"], :root[data-active="yours"], .ui[data-over="yours"] {
+  --bg: var(--tomato); --fg: var(--ink); --accent: var(--bone); --hint: var(--ink);
+}
+[data-chapter="board"], :root[data-active="board"], .ui[data-over="board"] {
+  --bg: var(--felt); --fg: var(--bone); --accent: var(--butter); --hint: var(--bone);
+}
+.gap[data-from="yours"] { --gap-a: var(--tomato); }
+.gap[data-to="yours"] { --gap-b: var(--tomato); }
+.gap[data-from="board"] { --gap-a: var(--felt); --gap-b: var(--ink); }
+.gap[data-to="board"] { --gap-b: var(--felt); }
+.gap[data-to="magnet"] { --gap-b: var(--bone); }
+.gap { height: 84svh; }
+@media (max-width: 639px) { .gap { height: 74svh; } }
+
+/* dragging is how this site is played: it must never select the words */
+body { user-select: none; -webkit-user-select: none; }
+input { user-select: text; -webkit-user-select: text; }
+
+.s-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl-canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; pointer-events: none; }
+
+/* the HUD carries its own ground, so words can scroll under it */
+.ui-counter, .ui-chapter {
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 0 12px;
+  margin-left: -12px;
+  line-height: 32px;
+}
+.ui-counter { margin-top: 6px; }
+.ui-chapter { margin-bottom: 6px; opacity: 1; }
+.ui-skip { background: var(--bg); border-radius: 999px; padding: 0 12px; min-height: 32px; margin: 0 14px 6px 0; }
+.ui-mute { background: var(--bg); border-radius: 50%; width: 44px; height: 44px; }
+
+/* one toast, one line */
+.toast { font-size: 14px; padding-block: 6px; box-shadow: 0 0 0 2px var(--bg); }
+@media (max-width: 639px) {
+  .toast .find-count { display: none; }
+  /* phone: at the bottom, where the page keeps nothing to play with */
+  .ui-toasts, html.has-chaos:not(.is-reel) .ui-toasts { top: auto; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 44px); }
+}
+
+/* ---------------- the path ---------------- */
+.ui-path { right: 0; top: 18%; height: 64%; width: 28px; }
+.ui-path svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ui-path path { fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.55; }
+.path-bead { position: absolute; left: 0; width: 28px; height: 30px; margin-top: -15px; display: grid; place-items: center; }
+.ui-path { filter: drop-shadow(0 0 1.5px var(--bg)); }
+.path-bead::before { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 2px solid currentColor; background: var(--bg); transition: scale 200ms var(--ease-out); }
+.path-bead.is-done::before { background: currentColor; }
+.path-bead.is-red::before { background: var(--signal); width: 13px; height: 13px; }
+.path-bead:hover::before { scale: 1.7; }
+.path-bead::after {
+  content: attr(data-name); position: absolute; right: 32px; white-space: nowrap; padding: 2px 10px; border-radius: 999px;
+  background: var(--fg); color: var(--bg); font-size: 14px; opacity: 0; translate: 6px 0; pointer-events: none;
+  transition: opacity 160ms var(--ease-out), translate 200ms var(--ease-out);
+}
+@media (hover: hover) { .path-bead:hover::after { opacity: 1; translate: 0 0; } }
+.path-bead:focus-visible::after { opacity: 1; translate: 0 0; }
+.path-man { position: absolute; left: 14px; top: 0; width: 24px; height: 34px; margin: -17px 0 0 -12px; z-index: 1; pointer-events: none; background: url(/objects/rook.webp) center / contain no-repeat; filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg)); }
+html.is-gold .path-man { filter: sepia(1) saturate(4) brightness(1.7); }
+:root[data-active="arrival"]:not(.is-moving) .ui-path { opacity: 1; }
+
+/* ---------------- YOURS ---------------- */
+#yours, #board { padding: 0; height: 100svh; min-height: 560px; display: block; }
+.yours-stage, .board-stage { position: absolute; inset: 0; touch-action: pan-y; z-index: 1; }
+.yours-strings { position: absolute; inset: 0; width: 100%; height: 100%; }
+#yours .chapter-copy, #board .chapter-copy { position: absolute; left: 4vw; top: max(9svh, 72px); z-index: 2; pointer-events: none; }
+#yours .hint-main { text-decoration-color: var(--bone); }
+.yours-form {
+  position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: max(7svh, 64px); width: min(92vw, 620px);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+}
+.yours-field {
+  flex: 1 1 200px; min-width: 0; min-height: 52px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--ink);
+  background: var(--bone); color: var(--ink); font: 700 18px var(--f-hand);
+}
+.yours-field::placeholder { color: var(--ink); opacity: 0.62; }
+.yours-form .tool { min-height: 52px; font-weight: 700; background: var(--tomato); color: var(--ink); }
+.yours-form .yours-go { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+.yours-note { flex-basis: 100%; text-align: center; font-size: var(--t-hint); font-weight: 500; user-select: text; -webkit-user-select: text; }
+#yours:not(.has-word) .yours-copy { display: none; }
+@media (max-width: 639px) {
+  .yours-form { bottom: max(13svh, 112px); left: 4vw; translate: none; width: calc(96vw - 40px); }
+}
+html.is-reel #yours.has-word .yours-form { display: none; }
+
+/* ---------------- THE BOARD ---------------- */
+.board-foot { position: absolute; z-index: 2; left: 4vw; top: calc(max(9svh, 72px) + 72px); pointer-events: none; }
+.board-score { font: 900 clamp(2.6rem, 6vw, 5.5rem) / 0.9 var(--f-arrival); font-stretch: 120%; letter-spacing: -0.01em; }
+.board-line { min-height: 1.5em; margin-top: 6px; font-size: calc(var(--t-hint) * 1.15); font-weight: 600; }
+.no-gl .board-foot::before, .no-gl .yours-form::before { content: 'your browser said no to 3D. keep scrolling.'; }
+
+/* ---------------- the slime has a face now ---------------- */
+.slime-face { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.eye {
+  position: absolute; border-radius: 50%; background: #fffdf6; box-shadow: inset 0 -5px 0 rgb(22 19 15 / 0.12), 0 0 0 3px var(--ink);
+  overflow: hidden; transform-origin: 50% 55%;
+}
+.eye b { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; margin: -23% 0 0 -23%; border-radius: 50%; background: var(--ink); }
+.eye b::after { content: ''; position: absolute; left: 54%; top: 16%; width: 28%; height: 28%; border-radius: 50%; background: #fff; }
+
+/* ---------------- filming one toy: nothing else in the shot ---------------- */
+html.is-solo-toy .toy:not(.is-solo), html.is-solo-toy .toys-head, html.is-solo-toy .props, html.is-solo-toy .bad-end { visibility: hidden !important; }
+
+/* ---------------- the ending ---------------- */
+.end-stage { display: none; }
+@media (min-width: 1024px) {
+  .end-stage { display: block; position: absolute; right: 0; top: 0; width: 46%; height: 100%; touch-action: pan-y; }
+  #end > :not(.end-stage):not(.wipe) { max-width: 52vw; }
+  #end .props { max-width: none !important; }
+  /* the opening letters stay on the page */
+  #gravity .headline { margin-left: 0; }
+  #magnet .headline { margin-left: 0; }
+}
+@media (max-width: 639px) {
+  .btn { font-size: 17px; }
+  /* tighter toys: less empty page between things to play with */
+  .toy { padding-bottom: 52px; }
+  .toys-head { min-height: 0; padding-top: 10px; }
+  .tray { padding-block: 24px 40px; row-gap: 16px; }
+  .toy-row, .chapter-toys { row-gap: 14px; }
+  .toy-slinky .toy-canvas { height: 44svh; }
+  .toy-sling .toy-canvas { height: 40svh; }
+  .toy-dough .toy-canvas { height: 38svh; }
+  .toy-stress .toy-canvas, .toy-jelly .toy-canvas { height: 32svh; }
+  .toy-rope { min-height: 48svh; }
+}
+/* the popups shut and the board is behind them */
+.gap[data-to="board"] .s-dark { background: repeating-conic-gradient(#26694f 0 25%, var(--felt) 0 50%) 50% 50% / 24vmin 24vmin; }
+@media (min-width: 1024px) {
+  /* one rook is enough on the last page: the big one */
+  #end .is-rook { visibility: hidden; }
+  #end { --rook-room: 0px !important; }
+}
+#yours .chapter-copy, #board .chapter-copy { padding: 0; margin: 0; }
+.no-gl .board-foot, .no-gl .yours-strings { visibility: hidden; }

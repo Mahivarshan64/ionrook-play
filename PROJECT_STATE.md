@@ -2,7 +2,24 @@
 
 Handoff file for play.ionrook.com ("Don't touch anything"). It is enough to continue with no other context. CLAUDE.md is the original brief. This file says what was actually built, and where and why the build differs from the brief.
 
-Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 7 are done, and part 8 (final QA) is next. Finds total: 72. Nothing has been pushed; Mahi pushes.
+Last updated: 2026-12-21. All six build phases, the toy-box pass and the object layer + scroll story are done and committed. The v3 polish pass (section 1g) is in progress: parts 1 to 7 are done, and part 8 (final QA) is next. Finds total: 83 (v4). Nothing has been pushed; Mahi pushes.
+
+---
+
+## 0. v4 (2026-12-28, done outside Claude Code, read this first)
+
+Built and tested in a headless browser at 390, 1280 to 1920 wide. Not yet tried on a real phone. Not pushed by the builder; Mahi pushes.
+
+- **Two new 3D chapters**, now 12 in total. `YOURS` (`src/chapters/yours.js`, after RUBBER): any word as inflated balloons on strings. `THE BOARD` (`src/chapters/board.js`, after BAD WEBSITE): chess played as bowling, cannon-es physics.
+- `src/gl/`: `gl.js` = the one shared WebGL renderer (moves between hosts, lowers its resolution on slow phones), `inflate.js` = glyph outline to balloon mesh, `pieces.js` = lathe chess pieces, `endrook.js` = the big rook on the last page (laptop only), `glyphs.json` made by `scripts/glyphs.py`.
+- **Name link:** `?word=mahi` opens on the balloons with that word (max 14, A to Z and 0 to 9). Add `&reel=1` to film it without the form.
+- **Lines to play in the gaps** (`src/scroll/lines.js`): harp, needles, orbits, curtain. Gaps are 84svh, 74svh on phone.
+- **The path** (`src/core/path.js`): cord on the right edge, a bead per chapter, tap to jump. The label bottom-left now says what is next.
+- **Slime:** the rook is gone from it. It has googly eyes; find `rescue` became `eye`. In SATISFYING the rook stands under the headline.
+- **Fixed:** toasts (one at a time, bottom of the screen on phone, none in reel mode; `?toasts=1` brings them back), filming one toy hides its neighbours, dragging never selects text, HUD labels have their own ground, the domino row stays frozen until the visitor comes near it, GRAVITY and MAGNET no longer cut off on laptop, deep links re-land while toys above them load.
+- **Ending:** WhatsApp button first, then ionrook.com, @ionrook, play again, save my mess. Real favicon.
+- Finds total: 83. All v4 styles are in `src/styles/v4.css`.
+- Sections 1 onward describe v1 to v3; where they disagree with this section, this section wins.
 
 ---
 

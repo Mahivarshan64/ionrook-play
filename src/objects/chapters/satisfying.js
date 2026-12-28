@@ -1,6 +1,5 @@
 // SATISFYING: slime jar, bubble wrap roll, sand timer on shelves under the
-// headline. The roll trundles in when you arrive. The rook lives in the
-// slime: it lands on the blob and slowly sinks in; pull it out.
+// headline, the rook between them. The roll trundles in when you arrive.
 
 import Matter from 'matter-js';
 import { env } from '../../core/env.js';
@@ -12,35 +11,22 @@ import { chapterKit, shelves } from '../kit.js';
 import { squish } from '../stage.js';
 import { boxIn } from '../util.js';
 
-const { Body, Sleeping } = Matter;
-const SINK = 0.42; // how much of the rook disappears
+const { Body } = Matter;
+const ROOK_X = () => (env.compact ? 0.5 : 0.47);
 
 export default function setup(ctx) {
   const { section } = ctx;
   const head = section.querySelector('.toys-head');
-  const slimeToy = section.querySelector('.toy-slime');
   const ledge = () => {
     const b = boxIn(head, section);
     return b.y + b.h;
-  };
-  // the blob's top: the slime toy publishes it once built (v3: its kit moved
-  // the blob), else the toy's old numbers
-  const blob = () => {
-    const b = boxIn(slimeToy, section);
-    const at = slimeToy.dataset.blob?.split(',').map(Number);
-    if (at) return { x: b.x + at[0], top: b.y + at[1], R: at[2] };
-    const R = Math.min(b.w * 0.32, b.h * 0.3, 190);
-    return { x: b.x + b.w / 2, top: b.y + b.h * 0.52 - R * 0.9, R };
   };
   const spotsFor = (s, names) =>
     names.map((n, i) => ({ x: s.width * (env.compact ? [0.2, 0.8][i] ?? 0.5 : [0.62, 0.78, 0.92][i] ?? 0.5), on: ledge() }));
 
   const kit = chapterKit(ctx, {
     stage: { gravity: 2.2, floor: () => section.clientHeight - 4 },
-    proxies: (st, names) => {
-      const s = blob();
-      return [...shelves(st, spotsFor(st, names), ledge()), { x: s.x, y: s.top + 12, w: s.R * 1.1, h: 24, ref: 'slime' }];
-    },
+    proxies: (st, names) => shelves(st, [...spotsFor(st, names), { x: st.width * ROOK_X() }], ledge()),
     spots: spotsFor,
     placed(k) {
       for (const p of k.props) wire(p);
@@ -90,63 +76,8 @@ export default function setup(ctx) {
     });
   };
 
-  // ---------- the rook in the slime ----------
-  function sink(r, dt) {
-    const s = blob();
-    const near = Math.abs(r.body.position.x - s.x) < s.R * 0.8 && Math.abs(r.body.position.y + r.h - r.cy - s.top) < r.h * 0.7;
-    const held = stage.grabbing === r;
-    if (held) {
-      if (r.data.sunk > 0.15) find('rescue');
-      surface(r);
-      return;
-    }
-    if (!near || r.returning) return;
-    const still = Math.hypot(r.body.velocity.x, r.body.velocity.y) < 0.6;
-    if (!r.data.sunk && !still) return;
-    if (!r.data.sunk) {
-      r.body.collisionFilter.mask = 0;
-      r.homing = false;
-      sound.boing(160, 0.25);
-    }
-    const target = SINK;
-    r.data.sunk = Math.min(target, (r.data.sunk || 0) + dt * (env.reduced ? 10 : 0.12));
-    Body.setVelocity(r.body, { x: 0, y: 0 });
-    Body.setAngularVelocity(r.body, 0);
-    Body.setPosition(r.body, { x: r.body.position.x, y: s.top - (r.h - r.cy) + r.h * r.data.sunk });
-    Body.setAngle(r.body, r.body.angle * 0.95);
-    Sleeping.set(r.body, false);
-    const cut = (1 - r.data.sunk) * 100;
-    r.el.style.setProperty('--sink', cut.toFixed(1) + '%');
-    r.el.classList.add('is-sunk');
-  }
-
-  function surface(r) {
-    if (!r.data.sunk) return;
-    r.data.sunk = 0;
-    r.body.collisionFilter.mask = 0xffffffff;
-    r.homing = true;
-    r.el.classList.remove('is-sunk');
-    sound.pop(90);
-  }
-
-  const base = kit.update;
-  kit.update = (dt) => {
-    const busy = base(dt);
-    const r = kit.rook;
-    if (r) sink(r, dt);
-    return busy || (r && r.data.sunk > 0 && r.data.sunk < SINK);
-  };
-  kit.rookIn = (rook) => {
-    kit.rook = rook;
-    rook.data.sunk = 0;
-  };
-  kit.rookOut = (rook) => {
-    surface(rook);
-    kit.rook = null;
-  };
-  kit.rookSpot = () => {
-    const s = blob();
-    return { x: s.x, on: s.top };
-  };
+  // the rook stands with the others under the headline (it used to sit in the
+  // slime: the slime has a face now, and nobody stands on a face)
+  kit.rookSpot = () => ({ x: stage.width * ROOK_X(), on: ledge() });
   return kit;
 }

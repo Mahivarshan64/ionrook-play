@@ -10,8 +10,10 @@
     "objects": "python scripts/objects.py"
   },
   "dependencies": {
+    "cannon-es": "^0.20.0",
     "gsap": "^3.15.1",
-    "matter-js": "^0.20.0"
+    "matter-js": "^0.20.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "vite": "^8.4.4"

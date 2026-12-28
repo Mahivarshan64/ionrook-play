@@ -15,6 +15,7 @@ import { CHAPTER_PROPS } from '../objects/registry.js';
 import { addTick, wake } from '../core/loop.js';
 import { Spring } from '../core/spring.js';
 import { makeImage, shapeOf } from '../objects/assets.js';
+import { harp, needles, orbits, curtain } from './lines.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -121,6 +122,7 @@ function rubberStretch(sc, g) {
     bounce.v -= 1100; // RUBBER comes in with too much bounce
     sound.boing(120, 0.5);
   });
+  const strings = harp(sc); // the space the sheet leaves behind is strung
   let on = false;
   function paint() {
     const s = sheet.x;
@@ -148,6 +150,7 @@ function rubberStretch(sc, g) {
     progress(p) {
       twang(p);
       land(p);
+      strings.progress(p);
       // held: the sheet follows the scroll; past SNAP it springs home
       sheet.target = p < SNAP ? easeIn(seg(p, 0.04, SNAP)) * MAX : 0;
       if (env.reduced) {
@@ -159,6 +162,7 @@ function rubberStretch(sc, g) {
     },
     toggle(v) {
       on = v;
+      strings.toggle(v);
       wake();
     },
     // the stretched sheet (A) hangs over the gap; below it, B's colour
@@ -167,6 +171,7 @@ function rubberStretch(sc, g) {
     },
     dispose() {
       stop();
+      strings.dispose();
       sheet.set(0);
       bounce.set(0);
       paint();
@@ -176,7 +181,7 @@ function rubberStretch(sc, g) {
 
 // ---------- 3. RUBBER -> MAGNET: everything is pulled to the centre, then let go ----------
 function pullToCentre(sc) {
-  const glyphs = [...'RUBBERMAGNETRUBBERMAGNET'].slice(0, env.compact ? 14 : 24).map((ch) => {
+  const glyphs = [...'RUBBERYOURSRUBBERYOURSRU'].slice(0, env.compact ? 14 : 24).map((ch) => {
     const e = el('span', 's-glyph', sc);
     e.textContent = ch;
     e.style.fontSize = rand(4, 11).toFixed(1) + 'vmin';
@@ -273,8 +278,6 @@ function tinyPlanet(sc) {
   const planet = el('div', 's-planet', sc);
   const word = el('span', 's-planet-word', planet);
   word.textContent = 'CHAOS';
-  const ring = svgEl('svg', sc, { class: 's-ring', viewBox: '-100 -40 200 80' });
-  svgEl('ellipse', ring, { cx: 0, cy: 0, rx: 96, ry: 22, fill: 'none', stroke: 'var(--gap-a)', 'stroke-width': 2.5 });
   const geo = (p) => {
     const { w, h } = V();
     const R0 = Math.min(w, h) * 0.14;
@@ -283,15 +286,16 @@ function tinyPlanet(sc) {
     const lift = easeIn(seg(p, 0.55, 0.85)) * h * 0.7;
     return { x: w / 2, y: h * 0.52 - lift, R, R0, z };
   };
+  const rings = orbits(sc, geo);
   return {
+    toggle: rings.toggle,
+    dispose: rings.dispose,
     progress(p) {
+      rings.progress(p);
       const g = geo(p);
       planet.style.width = planet.style.height = (g.R0 * 2).toFixed(1) + 'px';
       planet.style.transform = `translate3d(${g.x.toFixed(1)}px,${g.y.toFixed(1)}px,0) translate(-50%,-50%) scale(${(g.R / g.R0).toFixed(4)}) rotate(${(-g.z * 40).toFixed(1)}deg)`;
       word.style.fontSize = (g.R0 * 0.42).toFixed(1) + 'px';
-      ring.style.width = (g.R0 * 3.6).toFixed(1) + 'px';
-      ring.style.transform = `translate3d(${g.x.toFixed(1)}px,${g.y.toFixed(1)}px,0) translate(-50%,-50%) rotate(-12deg)`;
-      ring.style.opacity = seg(p, 0.38, 0.46).toFixed(3);
     },
     // A's colour inside the planet, B's outside
     back(p, x, y) {
@@ -486,6 +490,25 @@ function popupsSlam(sc) {
   };
 }
 
+// ---------- YOURS -> MAGNET: a field of needles, all looking at you ----------
+function needleField(sc) {
+  sc.style.background = 'var(--gap-a)';
+  const n = needles(sc);
+  return {
+    ...n,
+    back(p, x, y) {
+      const { w, h } = V();
+      return Math.hypot(x - w / 2, y - h * 0.55) < easeOut(seg(p, 0.42, 0.62)) * Math.hypot(w, h);
+    },
+  };
+}
+
+// ---------- THE BOARD -> DON'T PRESS: cords to brush through, and the lights go ----------
+function lightsOut(sc) {
+  sc.style.background = 'var(--gap-a)';
+  return { ...curtain(sc), back: (p) => p >= 0.42 };
+}
+
 // ---------- floating objects from the next chapter ----------
 // Parallax depths, a slight tilt with the mouse or the phone. On phone: fewer,
 // smaller, and only at the sides, so nothing covers text.
@@ -501,6 +524,9 @@ const FLOAT = {
   world: ['planet', 'moon', 'paper-plane'],
   satisfying: ['slime-jar', 'bubble-wrap-roll', 'sand-timer'],
   bad: ['cookie', 'popup-stack', 'loading-wheel'],
+  // balloons on the way to the balloons
+  yours: ['balloon', 'balloon', 'balloon'],
+  board: [],
   press: ['red-button'],
 };
 // visible window (gap progress): the gap covers 80% of the screen or more
@@ -573,11 +599,13 @@ const SCENES = {
   arrival: floorGivesWay,
   gravity: rubberStretch,
   rubber: pullToCentre,
+  yours: needleField,
   magnet: flipTiles,
   chaos: tinyPlanet,
   world: peel,
   satisfying: slimeAndLoader,
   bad: popupsSlam,
+  board: lightsOut,
 };
 
 export function initScenes() {

@@ -26,8 +26,9 @@ function bump(el) {
 // ---- toasts: one stack at the top centre (phone: just under the counter).
 // At most two on screen; a third pushes the oldest out early. Finds get the
 // solid pill, the rebuild line ("fixed it. again.") a quiet one. ----
-const MAX_TOASTS = 2;
+// one at a time: two stacked covered the very thing being played with
 const OUT_MS = 260;
+const SHOW_IN_REEL = new URLSearchParams(location.search).get('toasts') === '1';
 let stackEl = null;
 const live = []; // { el, key, timer }
 
@@ -42,7 +43,8 @@ function dismiss(t) {
 }
 
 function pushToast(build, { key, ms, quiet = false }) {
-  if (!stackEl) return null;
+  // filming: nothing slides over the shot (?toasts=1 brings them back)
+  if (!stackEl || (env.reel && !SHOW_IN_REEL)) return null;
   // the same line again: keep the one on screen up a little longer
   const same = key && live.find((t) => t.key === key);
   if (same) {
@@ -50,7 +52,7 @@ function pushToast(build, { key, ms, quiet = false }) {
     same.timer = setTimeout(() => dismiss(same), ms);
     return same;
   }
-  while (live.length >= MAX_TOASTS) dismiss(live[0]);
+  while (live.length >= 1) dismiss(live[0]);
   const el = document.createElement('p');
   el.className = 'toast' + (quiet ? ' is-quiet' : '');
   build(el);
@@ -124,9 +126,9 @@ export const ui = {
     );
   },
 
-  setChapter(index, total, name) {
+  setChapter(index, total, name, next) {
     const el = $('.ui-chapter');
-    if (el) el.textContent = `${name}, ${index} of ${total}`;
+    if (el) el.textContent = next ? `${index} of ${total}. next: ${next}` : `${name}, ${index} of ${total}`;
   },
 };
 

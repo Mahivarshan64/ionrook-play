@@ -61,7 +61,7 @@ export const FINDS = [
   { id: 'stamp', n: 47, ch: 'chaos', name: 'officially a mess.', hint: ['click the stamp.', 'tap the stamp.'] },
   { id: 'buried', n: 48, ch: 'chaos', name: 'buried the rook. it’ll be fine.', hint: ['type a lot. the rook is under there.', 'press type. type a lot.'] },
   { id: 'plane', n: 49, ch: 'world', name: 'air traffic control.', hint: 'scroll fast. catch the plane.' },
-  { id: 'rescue', n: 50, ch: 'satisfying', name: 'it was fine in there.', hint: 'pull the rook out of the slime.' },
+  { id: 'eye', n: 50, ch: 'satisfying', name: 'poked it in the eye. it saw that.', hint: ['poke the slime in the eye.', 'poke the slime in the eye.'] },
   { id: 'roll', n: 51, ch: 'satisfying', name: 'bubble wrap, to go.', hint: ['click the bubble wrap roll.', 'tap the bubble wrap roll.'] },
   { id: 'bite', n: 52, ch: 'bad', name: 'you ate the cookie. the real one.', hint: ['click a cookie. twice.', 'tap a cookie. twice.'] },
   { id: 'guilty', n: 53, ch: 'press', name: 'it was the rook. obviously.', hint: 'throw the rook at the button.' },
@@ -85,6 +85,18 @@ export const FINDS = [
   { id: 'slimename', n: 69, ch: 'satisfying', name: 'named a slime. it answers to it.', hint: 'give the slime a name.' },
   { id: 'glitter', n: 70, ch: 'satisfying', name: 'glitter. there’s no going back.', hint: 'add glitter to the slime.' },
   { id: 'review', n: 71, ch: 'bad', name: 'five stars. forced, but five.', hint: 'rate us. honestly.' },
+  // v4: your name in balloons, the board, and the lines in between
+  { id: 'yourname', n: 73, ch: 'yours', name: 'your name. our problem now.', hint: 'type your name. go on.' },
+  { id: 'namepop', n: 74, ch: 'yours', name: 'popped a letter. nobody needed it.', hint: ['click one letter four times. quickly.', 'tap one letter four times. quickly.'] },
+  { id: 'nametug', n: 75, ch: 'yours', name: 'pulled it. it pulled back.', hint: 'drag a letter off its string.' },
+  { id: 'namestring', n: 76, ch: 'yours', name: 'played the strings. badly.', hint: ['run the cursor across the strings.', 'run a finger across the strings.'] },
+  { id: 'nameall', n: 77, ch: 'yours', name: 'popped the lot. feel better?', hint: 'pop more than one. you know you want to.' },
+  { id: 'sendname', n: 78, ch: 'yours', name: 'sent it to someone. poor them.', hint: 'copy the link. it has the name in it.' },
+  { id: 'bowl', n: 79, ch: 'board', name: 'that’s not how chess works.', hint: 'pull the rook back. let go.' },
+  { id: 'mate', n: 80, ch: 'board', name: 'checkmate. technically.', hint: 'hit the king. he’s the gold one.' },
+  { id: 'cleared', n: 81, ch: 'board', name: 'cleared the board. all ten.', hint: 'knock down all ten. in one go.' },
+  { id: 'harp', n: 82, ch: 'cross', name: 'played the gaps. nice.', hint: 'there are strings between the chapters. pluck them.' },
+  { id: 'needles', n: 83, ch: 'magnet', name: 'they’re all looking at you.', hint: 'scroll up a bit. move around the needles.' },
   { id: 'share', n: 72, ch: 'end', name: 'shared the mess. it’s evidence now.', hint: 'save your mess as a picture. it’s on the last page.' },
 ];
 
